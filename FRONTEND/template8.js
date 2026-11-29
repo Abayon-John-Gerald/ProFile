@@ -10,7 +10,7 @@ initResumeEditor({
         );
 
         const accent = data.accentDark || '#3A5F3E';
-        const accentLight = data.accentLight || '#D6E4D6';
+        const sidebarDark = '#29452D';
 
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;')
@@ -86,11 +86,11 @@ initResumeEditor({
         // COLUMN-AWARE STYLES
         // ==========================================
 
-        const isSidebar = sectionId => columns[sectionId] === 'side';
+        const isSidebar = sectionId =>
+            columns[sectionId] === 'side';
 
-        const getTextColor = sectionId => {
-            return isSidebar(sectionId) ? '#263626' : '#222222';
-        };
+        const getTextColor = sectionId =>
+            isSidebar(sectionId) ? '#FFFFFF' : '#222222';
 
         const getHeading = (title, sectionId) => {
             if (isSidebar(sectionId)) {
@@ -98,10 +98,10 @@ initResumeEditor({
                     <div style="
                         font-size:${fontSize + 5}px;
                         font-weight:bold;
-                        color:${accent};
+                        color:#FFFFFF;
                         margin-bottom:10px;
                         padding-bottom:4px;
-                        border-bottom:2px solid ${accent};
+                        border-bottom:2px solid rgba(255,255,255,0.75);
                     ">
                         ${title}
                     </div>
@@ -217,7 +217,7 @@ initResumeEditor({
                                 l.level
                                     ? `<span style="
                                         font-size:${fontSize}px;
-                                        opacity:0.8;
+                                        opacity:0.85;
                                     ">(${esc(l.level)})</span>`
                                     : ''
                             }
@@ -260,7 +260,10 @@ initResumeEditor({
 
                             ${
                                 c.org
-                                    ? `<div style="font-size:${fontSize}px;">
+                                    ? `<div style="
+                                        font-size:${fontSize}px;
+                                        opacity:0.9;
+                                    ">
                                         ${esc(c.org)}
                                     </div>`
                                     : ''
@@ -268,7 +271,10 @@ initResumeEditor({
 
                             ${
                                 c.date
-                                    ? `<div style="font-size:${fontSize}px;">
+                                    ? `<div style="
+                                        font-size:${fontSize}px;
+                                        opacity:0.9;
+                                    ">
                                         ${esc(c.date)}
                                     </div>`
                                     : ''
@@ -500,7 +506,7 @@ initResumeEditor({
                 <div style="
                     width:280px;
                     height:1123px;
-                    background:white;
+                    background:${sidebarDark};
                     position:relative;
                 ">
                     <div style="
@@ -518,7 +524,7 @@ initResumeEditor({
                         left:0;
                         width:100%;
                         height:58%;
-                        background:${accentLight};
+                        background:${sidebarDark};
                     "></div>
                 </div>
             `
