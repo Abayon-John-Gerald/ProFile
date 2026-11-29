@@ -1,16 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -89,6 +76,12 @@
     .custom-entry { display: flex; align-items: flex-start; gap: 6px; }
     .custom-entry textarea { flex: 1; }
     .preview-error { padding: 24px; font: 13px/1.5 "DM Sans", sans-serif; color: #c0392b; }
+
+    /* Template picker + clear */
+    .template-row { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .template-row select { font-family: "DM Sans", sans-serif; font-size: 12px; border: 1px solid #D4CFC4; border-radius: 6px; padding: 5px 8px; background: white; color: #1A1A18; cursor: pointer; }
+    .btn-clear-all { font-family: "DM Sans", sans-serif; font-size: 12px; color: #c0392b; background: white; border: 1px solid #E8B4B4; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+    .btn-clear-all:hover { background: #fff5f5; }
   </style>
 </head>
 
@@ -110,6 +103,11 @@
             <button class="paper-btn active" id="btn-a4" onclick="setPaper('a4')">A4</button>
             <button class="paper-btn" id="btn-letter" onclick="setPaper('letter')">Letter</button>
           </div>
+        </div>
+        <div class="template-row">
+          <span class="paper-label">Template</span>
+          <select id="templatePicker" onchange="switchTemplate(this.value)" aria-label="Change template"></select>
+          <button type="button" class="btn-clear-all" onclick="clearForm()">Clear all</button>
         </div>
       </div>
 
@@ -565,6 +563,13 @@
     const PAPER_SPECS = { a4: { w: 794, h: 1123 }, letter: { w: 816, h: 1056 } }
     const FONT_BASE = 12, FONT_MIN = 9, FONT_MAX = 15
 
+    // Storage keys.
+    // OWN_DRAFT_KEY: this template's draft (also holds this template's colours/columns).
+    // LATEST_KEY: the most recent content saved from ANY template. Every template opens from this,
+    //             so what you typed under template 1 is already there when you open template 2.
+    const OWN_DRAFT_KEY = 'profile_form_draft_t' + templateNum
+    const LATEST_KEY = 'profile_form_latest'
+
     /* ===================================================================
        STATE
        =================================================================== */
@@ -590,6 +595,11 @@
       try { localStorage.setItem(key, value); return true } catch (e) { console.warn('localStorage write failed for', key, e); return false }
     }
     function removeStored(key) { try { localStorage.removeItem(key) } catch (e) { } }
+    function readJson(key) {
+      const raw = readStored(key)
+      if (!raw) return null
+      try { const d = JSON.parse(raw); return d && typeof d === 'object' ? d : null } catch (e) { return null }
+    }
     function escapeHtml(v) {
       return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
     }
@@ -1323,15 +1333,21 @@
       }
     }
 
+    // Writes the draft to this template's own key AND to the shared "latest" key.
+    function persistDraft(json) {
+      const a = writeStored(OWN_DRAFT_KEY, json)
+      const b = writeStored(LATEST_KEY, json)
+      return a && b
+    }
+
     function saveDraft() {
       if (!initialised) return     // never overwrite a saved draft with a half-restored/empty form
       const data = collectFormData()
       let json = JSON.stringify(data)
-      if (!writeStored('profile_form_draft_t' + templateNum, json) || !writeStored('profile_form_data', json)) {
+      if (!persistDraft(json)) {
         // quota problem: keep everything except the photo rather than losing the whole draft
         json = JSON.stringify({ ...data, photo: null })
-        writeStored('profile_form_draft_t' + templateNum, json)
-        writeStored('profile_form_data', json)
+        persistDraft(json)
       }
     }
     function scheduleSave() {
@@ -1339,10 +1355,29 @@
       saveTimer = setTimeout(saveDraft, 250)
     }
 
+    // What this template opens with:
+    //  - CONTENT (name, entries, skills, photo, fonts, section order...) = the latest save from ANY template
+    //  - LOOK settings (accent colours, column map) = this template's own, if it has any
     function readDraft() {
-      const raw = readStored('profile_form_draft_t' + templateNum) || readStored('profile_form_data')
-      if (!raw) return null
-      try { const d = JSON.parse(raw); return d && typeof d === 'object' ? d : null } catch (e) { return null }
+      const own = readJson(OWN_DRAFT_KEY)
+      const latest = readJson(LATEST_KEY)
+      const legacy = readJson('profile_form_data')    // older saves / a build that hasn't been consumed yet
+      const base = latest || own || legacy
+      if (!base) return null
+
+      const merged = { ...base }
+      if (String(base.templateNum) !== templateNum) {
+        // those belong to another template
+        delete merged.sectionColumns
+        delete merged.accentDark
+        delete merged.accentLight
+      }
+      if (own && String(own.templateNum) === templateNum) {
+        if (own.sectionColumns) merged.sectionColumns = own.sectionColumns
+        if (own.accentDark) { merged.accentDark = own.accentDark; merged.accentLight = own.accentLight }
+      }
+      merged.templateNum = templateNum
+      return merged
     }
     // Data saved by another template must not donate its colours or column map to this one.
     function dataIsForThisTemplate(data) {
@@ -1362,6 +1397,7 @@
         // font
         const fontSel = document.getElementById('fontFamily')
         if (data?.fontFamily && Array.from(fontSel.options).some(o => o.value === data.fontFamily)) fontSel.value = data.fontFamily
+        else fontSel.selectedIndex = 0
         const slider = document.getElementById('fontSize')
         slider.value = String(clampFontSize(data?.fontSize))
         applyCustomizations()
@@ -1432,7 +1468,7 @@
       initialised = true
       const formData = collectFormData()      // exactly what the preview rendered
       const json = JSON.stringify(formData)
-      const ok = writeStored('profile_form_data', json) && writeStored('profile_form_draft_t' + templateNum, json)
+      const ok = writeStored('profile_form_data', json) && persistDraft(json)
       if (!ok) {
         alert('Your browser storage is full, so the resume cannot be built. Try removing the profile photo or clearing old data, then build again.')
         return
@@ -1455,6 +1491,32 @@
         } catch (e) { console.warn('Could not save to server:', e) }
       }
       window.location.href = 'template' + templateNum + '.html'
+    }
+
+    /* ===================================================================
+       CHANGE TEMPLATE + CLEAR
+       =================================================================== */
+    // Saves what is on screen, then opens the form for another template. That template
+    // opens from the latest save, so everything already entered is there.
+    function switchTemplate(n) {
+      if (!VALID_TEMPLATES.includes(String(n)) || String(n) === templateNum) return
+      clearTimeout(saveTimer)
+      saveDraft()
+      window.location.href = '?template=' + n
+    }
+
+    // Wipes every saved draft (all templates) and empties the form.
+    function clearForm() {
+      if (!confirm('Clear everything you entered, for all templates? This cannot be undone.')) return
+      clearTimeout(saveTimer)
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith('profile_form_draft_t') || k.startsWith('profile_canvas_state') || k === LATEST_KEY || k === 'profile_form_data') localStorage.removeItem(k)
+        })
+      } catch (e) { }
+      document.getElementById('aiAssistPanel').style.display = 'none'
+      aiLastResult = ''
+      loadSavedForm(null)      // nothing saved any more, so this resets every field to its default
     }
 
     /* ===================================================================
@@ -1544,6 +1606,16 @@
     async function initForm() {
       if (!supportsAccent) { const g = document.getElementById('accentColorGroup'); if (g) g.style.display = 'none' }   // Template 3
       document.getElementById('templateLabel').textContent = templateNames[templateNum] || 'Classic Sidebar'
+
+      const picker = document.getElementById('templatePicker')
+      VALID_TEMPLATES.forEach(n => {
+        const o = document.createElement('option')
+        o.value = n
+        o.textContent = n + ' - ' + templateNames[n]
+        if (n === templateNum) o.selected = true
+        picker.appendChild(o)
+      })
+
       showActivePreviewRoot()
       setupDragAndDrop()
       scalePreview()
@@ -1561,7 +1633,3 @@
 </body>
 
 </html>
-
-
-
-
