@@ -10,7 +10,7 @@ initResumeEditor({
         );
 
         const accent = data.accentDark || '#3A5F3E';
-        const sidebarDark = data.accentLight || '#3A5F3E';
+        const sidebarBottom = data.accentLight || '#A3B89F';
 
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;')
@@ -506,27 +506,15 @@ initResumeEditor({
                 <div style="
                     width:280px;
                     height:1123px;
-                    background:${sidebarDark};
                     position:relative;
-                ">
-                    <div style="
-                        position:absolute;
-                        top:0;
-                        left:0;
-                        width:100%;
-                        height:42%;
-                        background:${accent};
-                    "></div>
-
-                    <div style="
-                        position:absolute;
-                        bottom:0;
-                        left:0;
-                        width:100%;
-                        height:58%;
-                        background:${sidebarDark};
-                    "></div>
-                </div>
+                    background:linear-gradient(
+                        to bottom,
+                        ${accent} 0%,
+                        ${accent} 34%,
+                        ${sidebarBottom} 72%,
+                        ${sidebarBottom} 100%
+                    );
+                "></div>
             `
         });
 
