@@ -7,61 +7,61 @@ initResumeEditor({
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-        const secHead = title => `<div style="background:${accent};border-radius:6px;color:white;font-size:${fontSize + 4}px;text-align:center;padding:5px 0;margin-bottom:10px;">${title}</div>`
+        const secHead = title => `<div data-pg-heading="true" style="background:${accent};border-radius:6px;color:white;font-size:${fontSize + 4}px;text-align:center;padding:5px 0;margin-bottom:10px;">${title}</div>`
         const bar = 'border-left:2px solid #A0A0A0;padding-left:12px;'
         const spacer = '<div style="height:8px;"></div>'
 
         // Fixed header and About Me area remain outside the movable section list.
-        let html = `<div style="width:794px;height:1123px;padding:30px 40px;box-sizing:border-box;font-family:'DM Serif Display',serif;color:#111;overflow:hidden;">`
-        html += `<div style="text-align:center;margin-bottom:12px;">`
+        let html = `<div data-pg-page-content="true" style="width:794px;height:1123px;padding:30px 40px;box-sizing:border-box;font-family:'DM Serif Display',serif;color:#111;overflow:hidden;">`
+        html += `<div data-pg-fixed="header" style="text-align:center;margin-bottom:12px;">`
         html += `<div style="font-family:'Playfair Display',serif;font-size:${fontSize * 2.4}px;font-weight:700;color:${accent};letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">${esc(data.name || 'Your Name')}</div>`
         html += `<div style="font-size:${fontSize + 3}px;color:#333;margin-bottom:10px;">${esc(data.jobtitle || 'Job Title')}</div>`
         const contacts = [data.email, data.location, data.phone].filter(Boolean).map(esc)
         html += `<div style="display:flex;justify-content:center;gap:20px;font-size:${fontSize}px;flex-wrap:wrap;">${contacts.map(c => `<span>${c}</span>`).join('')}</div>`
         html += `</div>`
 
-        html += `<div style="position:relative;height:4px;background:${accent};margin:20px 0 18px;">`
+        html += `<div data-pg-fixed="about-heading" style="position:relative;height:4px;background:${accent};margin:20px 0 18px;">`
         html += `<div style="position:absolute;left:50%;transform:translateX(-50%);top:-14px;background:${accent};color:white;padding:3px 22px;border-radius:20px;font-size:${fontSize + 1}px;letter-spacing:1px;white-space:nowrap;">ABOUT ME</div>`
         html += `</div>`
         if (data.summary && String(data.summary).trim()) {
-            html += `<div style="text-align:center;font-size:${fontSize + 2}px;line-height:1.4;margin-bottom:16px;padding:0 16px;">${esc(data.summary)}</div>`
+            html += `<div data-pg-fixed="summary" style="text-align:center;font-size:${fontSize + 2}px;line-height:1.4;margin-bottom:16px;padding:0 16px;">${esc(data.summary)}</div>`
         }
 
         const renderers = {
             'sec-edu': () => {
                 const entries = (data.edu || []).filter(e => e && (e.school || e.course))
                 if (!entries.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead('Education')}${entries.map(e => `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:${fontSize + 2}px;color:${accent};"><span>${esc(e.school)}</span><span style="white-space:nowrap;">${esc(e.year)}</span></div>${e.course ? `<div style="${bar}font-size:${fontSize}px;margin-bottom:10px;white-space:pre-wrap;">${esc(e.course)}</div>` : ''}`).join('')}</section>`
+                return `<section data-pg-section="sec-edu" style="margin-bottom:14px;">${secHead('Education')}${entries.map(e => `<div data-pg-entry="true" style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;font-size:${fontSize + 2}px;color:${accent};"><span>${esc(e.school)}</span><span style="white-space:nowrap;">${esc(e.year)}</span></div>${e.course ? `<div style="${bar}font-size:${fontSize}px;white-space:pre-wrap;">${esc(e.course)}</div>` : ''}</div>`).join('')}</section>`
             },
             'sec-skills': () => {
                 const skills = String(data.skills || '').split(',').map(s => s.trim()).filter(Boolean)
                 if (!skills.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead('Skills')}<div style="${bar}font-size:${fontSize + 1}px;line-height:1.5;">${skills.map(s => `<div style="display:flex;gap:8px;margin-bottom:2px;"><span>•</span><span>${esc(s)}</span></div>`).join('')}</div></section>`
+                return `<section data-pg-section="sec-skills" style="margin-bottom:14px;">${secHead('Skills')}<div style="${bar}font-size:${fontSize + 1}px;line-height:1.5;">${skills.map(s => `<div data-pg-entry="true" style="display:flex;gap:8px;margin-bottom:2px;"><span>•</span><span>${esc(s)}</span></div>`).join('')}</div></section>`
             },
             'sec-work': () => {
                 const jobs = (data.work || []).filter(w => w && (w.title || w.company))
                 if (!jobs.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead('Work Experience’s')}${jobs.map(w => `<div style="margin-bottom:12px;"><div style="font-size:${fontSize + 2}px;color:${accent};margin-bottom:3px;">${esc(w.company)}</div><div style="${bar}margin-left:6px;"><div style="font-size:${fontSize + 1}px;">${esc(w.title)}${w.duration ? ` <span style="opacity:0.75;">— ${esc(w.duration)}</span>` : ''}</div>${w.desc ? `<div style="font-size:${fontSize}px;line-height:1.35;margin-top:4px;white-space:pre-wrap;">${esc(w.desc)}</div>` : ''}</div></div>`).join('')}</section>`
+                return `<section data-pg-section="sec-work" style="margin-bottom:14px;">${secHead('Work Experience’s')}${jobs.map(w => `<div data-pg-entry="true" style="margin-bottom:12px;"><div style="font-size:${fontSize + 2}px;color:${accent};margin-bottom:3px;">${esc(w.company)}</div><div style="${bar}margin-left:6px;"><div style="font-size:${fontSize + 1}px;">${esc(w.title)}${w.duration ? ` <span style="opacity:0.75;">— ${esc(w.duration)}</span>` : ''}</div>${w.desc ? `<div style="font-size:${fontSize}px;line-height:1.35;margin-top:4px;white-space:pre-wrap;">${esc(w.desc)}</div>` : ''}</div></div>`).join('')}</section>`
             },
             'sec-awards': () => {
                 const awards = (data.awards || []).filter(a => a && (a.name || a.issuer))
                 if (!awards.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead('Awards and Achievement')}${awards.map(a => `<div style="${bar}font-size:${fontSize + 2}px;margin-bottom:6px;">${esc(a.name)}${a.issuer ? ` - ${esc(a.issuer)}` : ''}${a.year ? ` (${esc(a.year)})` : ''}</div>`).join('')}${spacer}</section>`
+                return `<section data-pg-section="sec-awards" style="margin-bottom:14px;">${secHead('Awards and Achievement')}${awards.map(a => `<div data-pg-entry="true" style="${bar}font-size:${fontSize + 2}px;margin-bottom:6px;">${esc(a.name)}${a.issuer ? ` - ${esc(a.issuer)}` : ''}${a.year ? ` (${esc(a.year)})` : ''}</div>`).join('')}${spacer}</section>`
             },
             'sec-cert': () => {
                 const certs = (data.certifications || []).filter(c => c && (c.name || c.org))
                 if (!certs.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead('Certification')}${certs.map(c => `<div style="${bar}margin-bottom:8px;"><div style="display:flex;justify-content:space-between;gap:8px;font-size:${fontSize + 2}px;"><span>${esc(c.name)}</span><span style="white-space:nowrap;">${esc(c.date)}</span></div>${c.org ? `<div style="font-size:${fontSize}px;">${esc(c.org)}</div>` : ''}</div>`).join('')}</section>`
+                return `<section data-pg-section="sec-cert" style="margin-bottom:14px;">${secHead('Certification')}${certs.map(c => `<div data-pg-entry="true" style="${bar}margin-bottom:8px;"><div style="display:flex;justify-content:space-between;gap:8px;font-size:${fontSize + 2}px;"><span>${esc(c.name)}</span><span style="white-space:nowrap;">${esc(c.date)}</span></div>${c.org ? `<div style="font-size:${fontSize}px;">${esc(c.org)}</div>` : ''}</div>`).join('')}</section>`
             },
             'sec-languages': () => {
                 const languages = (data.languages || []).filter(l => l && l.name)
                 if (!languages.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead('Language’s')}${languages.map(l => `<div style="${bar}display:flex;gap:10px;font-size:${fontSize + 2}px;margin-bottom:6px;"><span>${esc(l.name)}</span>${l.level ? `<span style="font-size:${fontSize}px;">(${esc(l.level)})</span>` : ''}</div>`).join('')}</section>`
+                return `<section data-pg-section="sec-languages" style="margin-bottom:14px;">${secHead('Language’s')}${languages.map(l => `<div data-pg-entry="true" style="${bar}display:flex;gap:10px;font-size:${fontSize + 2}px;margin-bottom:6px;"><span>${esc(l.name)}</span>${l.level ? `<span style="font-size:${fontSize}px;">(${esc(l.level)})</span>` : ''}</div>`).join('')}</section>`
             },
             'sec-custom': () => (data.customSections || []).map(sec => {
                 const items = (sec.entries || []).filter(e => e && String(e).trim())
                 if (!items.length) return ''
-                return `<section style="margin-bottom:14px;">${secHead(esc(sec.name))}${items.map(item => `<div style="display:flex;gap:8px;margin-bottom:3px;font-size:${fontSize + 1}px;line-height:1.35;"><span>•</span><span>${esc(item)}</span></div>`).join('')}${spacer}</section>`
+                return `<section data-pg-section="sec-custom" style="margin-bottom:14px;">${secHead(esc(sec.name))}${items.map(item => `<div data-pg-entry="true" style="display:flex;gap:8px;margin-bottom:3px;font-size:${fontSize + 1}px;line-height:1.35;"><span>•</span><span>${esc(item)}</span></div>`).join('')}${spacer}</section>`
             }).join('')
         }
 
