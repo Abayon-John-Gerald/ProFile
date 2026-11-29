@@ -423,10 +423,19 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 <style>
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: white; }
+${templateNum === 5
+        ? `@page { size: ${pdfW}px ${pdfH}px; margin: 0; }
+html, body { width: ${pdfW}px; min-height: 100%; height: auto; overflow: visible; background: white; }
+#resume { position: relative; top: 0; left: 0; width: ${pdfW}px; height: auto !important; min-height: ${pdfH}px; overflow: visible !important; box-shadow: none; }
+#resume .text { position: relative !important; left: 0 !important; top: 0 !important; width: ${pdfW}px !important; }
+#resume .t5-document { height: auto !important; min-height: ${pdfH}px; overflow: visible !important; }
+.t5-section { break-inside: auto; page-break-inside: auto; }
+.t5-entry { break-inside: avoid; page-break-inside: avoid; }
+`
+        : `html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: white; }
+#resume { position: absolute; top: 0; left: 0; box-shadow: none; }`}
 .drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
-#resume { position: absolute; top: 0; left: 0; box-shadow: none; }
 </style></head><body>${resumeHTML}</body></html>`
 
     page = await newPageWithRetry()
@@ -439,12 +448,9 @@ html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: 
       new Promise(resolve => setTimeout(resolve, 5000))
     ])
 
-    const pdfBuffer = await page.pdf({
-      width: pdfW + 'px',
-      height: pdfH + 'px',
-      printBackground: true,
-      pageRanges: '1'
-    })
+    const pdfBuffer = await page.pdf(templateNum === 5
+      ? { preferCSSPageSize: true, printBackground: true, displayHeaderFooter: false }
+      : { width: pdfW + 'px', height: pdfH + 'px', printBackground: true, pageRanges: '1' })
 
     await auditLog(req.user.id, 'RESUME_DOWNLOADED', `Template: ${templateNum}`)
     res.set({

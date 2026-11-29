@@ -87,6 +87,30 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     return el
   }
 
+  function finalizePaginationLayout() {
+    if (templateNum !== 5) return
+    const resumeEl = document.getElementById('resume')
+    if (!resumeEl) return
+    // Template 5 uses normal document flow so the browser can paginate it.
+    resumeEl.style.height = 'auto'
+    resumeEl.style.minHeight = (PAPER_SIZES[localStorage.getItem(PAPER_KEY) || 'a4'] || PAPER_SIZES.a4).h + 'px'
+    resumeEl.style.overflow = 'visible'
+    const contentBlock = resumeEl.querySelector(':scope > .text')
+    if (contentBlock) {
+      contentBlock.style.position = 'relative'
+      contentBlock.style.left = '0px'
+      contentBlock.style.top = '0px'
+      contentBlock.style.width = '794px'
+    }
+    const content = resumeEl.querySelector('.t5-document')
+    if (content) {
+      content.style.height = 'auto'
+      content.style.minHeight = '1123px'
+      content.style.overflow = 'visible'
+    }
+    if (typeof scaleResumePreview === 'function') setTimeout(scaleResumePreview, 80)
+  }
+
   function loadFormData() {
     const raw = localStorage.getItem('profile_form_data') || localStorage.getItem('profile_form_draft_t' + templateNum)
     if (!raw) return false
@@ -139,6 +163,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       })
 
       renderFromFormData({ data, buildTextElement, buildHtmlElement, buildImageElement })
+      finalizePaginationLayout()
       return true
     } catch (e) {
       console.warn('Could not load form data:', e)
@@ -154,6 +179,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       applyPaperSize(data.paperSize || 'a4')
       document.querySelectorAll('#resume .text').forEach(el => el.remove())
       renderFromFormData({ data, buildTextElement, buildHtmlElement, buildImageElement })
+      finalizePaginationLayout()
       return true
     } catch (e) {
       return false
@@ -249,7 +275,21 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   window.printResume = function () {
     const printStyle = document.createElement('style');
     printStyle.id = 'dynamic-print-style';
-    printStyle.innerHTML = `
+    const paper = localStorage.getItem(PAPER_KEY) || 'a4'
+    const paperName = paper === 'letter' ? 'letter portrait' : 'A4 portrait'
+    printStyle.innerHTML = templateNum === 5 ? `
+      @media print {
+        @page { size: ${paperName}; margin: 0; }
+        html, body { width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: white !important; }
+        body > *:not(.canvas-area) { display: none !important; }
+        .canvas-area { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; transform: none !important; width: auto !important; height: auto !important; overflow: visible !important; }
+        #resume { display: block !important; position: relative !important; top: 0 !important; left: 0 !important; width: 794px !important; height: auto !important; min-height: 0 !important; box-shadow: none !important; transform: none !important; margin: 0 !important; border: none !important; overflow: visible !important; }
+        #resume .text { position: relative !important; left: 0 !important; top: 0 !important; width: 794px !important; }
+        #resume .t5-document { height: auto !important; overflow: visible !important; }
+        .t5-entry { break-inside: avoid !important; page-break-inside: avoid !important; }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      }
+    ` : `
       @media print {
         @page { size: A4 portrait; margin: 0; }
         html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: white !important; }
@@ -326,7 +366,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     resumeEl.style.transform = `scale(${scale})`;
     resumeEl.style.transformOrigin = 'top center';
 
-    const paperHeight = resumeEl.offsetHeight;
+    const paperHeight = Math.max(resumeEl.offsetHeight, resumeEl.scrollHeight);
     wrapper.style.height = (paperHeight * scale) + 'px';
   }
 
