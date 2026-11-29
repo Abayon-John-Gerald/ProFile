@@ -28,9 +28,9 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     resume.style.width = s.w + 'px'
     if (PAGINATED) {
       // Paginated templates grow with their content
-      resume.style.height = 'auto'
-      resume.style.minHeight = s.h + 'px'
-      resume.style.overflow = 'visible'
+      resume.style.setProperty('height', 'auto', 'important')
+      resume.style.setProperty('min-height', s.h + 'px', 'important')
+      resume.style.setProperty('overflow', 'visible', 'important')
     } else {
       resume.style.height = s.h + 'px'
       resume.style.overflow = 'hidden'
@@ -120,22 +120,24 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const paper = getPaper()
     // Paginated templates use normal document flow so the browser can split pages.
     resumeEl.style.width = paper.w + 'px'
-    resumeEl.style.height = 'auto'
-    resumeEl.style.minHeight = paper.h + 'px'
-    resumeEl.style.overflow = 'visible'
+    resumeEl.style.setProperty('height', 'auto', 'important')
+    resumeEl.style.setProperty('min-height', paper.h + 'px', 'important')
+    resumeEl.style.setProperty('overflow', 'visible', 'important')
     const contentBlock = resumeEl.querySelector(':scope > .text')
     if (contentBlock) {
-      contentBlock.style.position = 'relative'
-      contentBlock.style.left = '0px'
-      contentBlock.style.top = '0px'
-      contentBlock.style.width = paper.w + 'px'
+      contentBlock.style.setProperty('position', 'relative', 'important')
+      contentBlock.style.setProperty('left', '0px', 'important')
+      contentBlock.style.setProperty('top', '0px', 'important')
+      contentBlock.style.setProperty('width', paper.w + 'px', 'important')
+      contentBlock.style.setProperty('height', 'auto', 'important')
+      contentBlock.style.setProperty('overflow', 'visible', 'important')
     }
     const content = resumeEl.querySelector('.t5-document')
     if (content) {
       content.style.width = paper.w + 'px'
-      content.style.height = 'auto'
-      content.style.minHeight = paper.h + 'px'
-      content.style.overflow = 'visible'
+      content.style.setProperty('height', 'auto', 'important')
+      content.style.setProperty('min-height', paper.h + 'px', 'important')
+      content.style.setProperty('overflow', 'visible', 'important')
     }
     if (typeof scaleResumePreview === 'function') setTimeout(scaleResumePreview, 80)
   }
@@ -439,4 +441,14 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   if (!loadFormData()) loadFromDraft()
   setTimeout(scaleResumePreview, 150);
+
+  // Re-measure once fonts finish loading and whenever the resume's height changes
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scaleResumePreview)
+  if (PAGINATED && window.ResizeObserver) {
+    let raf = null
+    new ResizeObserver(() => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(scaleResumePreview)
+    }).observe(resume)
+  }
 }
