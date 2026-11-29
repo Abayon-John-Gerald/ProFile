@@ -378,11 +378,6 @@ const cssMap = {}
     catch { console.warn(`Could not load ${path.basename(file)}`); cssMap[n] = '' }
   })
 
-// Templates that flow across multiple pages (all others are single-page, absolutely positioned)
-const PAGINATED_TEMPLATES = [5]
-// Top/bottom margin on EVERY page of a paginated PDF (keep in sync with the editor script)
-const PAGE_MARGIN = 30
-
 // Reuse one Browserless connection instead of reconnecting on every download
 let browserPromise = null
 function getBrowser() {
@@ -420,7 +415,6 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
     const pdfW = Math.min(parseInt(req.body.width) || 794, 1200)
     const pdfH = Math.min(parseInt(req.body.height) || 1123, 1700)
     const templateNum = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(+req.body.template) ? +req.body.template : 1
-    const paginated = PAGINATED_TEMPLATES.includes(templateNum)
 
     const fullHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -429,19 +423,10 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 <style>
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-${paginated
-        ? `@page { size: ${pdfW}px ${pdfH}px; margin: ${PAGE_MARGIN}px 0; }
-html, body { width: ${pdfW}px; height: auto; overflow: visible; background: white; }
-#resume { position: relative; top: 0; left: 0; width: ${pdfW}px; height: auto !important; min-height: 0 !important; overflow: visible !important; box-shadow: none; transform: none !important; margin: 0 !important; }
-#resume .text { position: relative !important; left: 0 !important; top: 0 !important; width: ${pdfW}px !important; }
-#resume .t5-document { width: ${pdfW}px !important; height: auto !important; min-height: 0 !important; overflow: visible !important; padding-top: 0 !important; padding-bottom: 0 !important; }
-.t5-section { break-inside: auto; page-break-inside: auto; }
-.t5-entry { break-inside: avoid; page-break-inside: avoid; }
-`
-        : `html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: white; }
-#resume { position: absolute; top: 0; left: 0; box-shadow: none; transform: none !important; }`}
-.drag-handle, .resize-grip, .page-break-guide { display: none !important; }
+html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: white; }
+.drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
+#resume { position: absolute; top: 0; left: 0; box-shadow: none; }
 </style></head><body>${resumeHTML}</body></html>`
 
     page = await newPageWithRetry()
@@ -454,14 +439,12 @@ html, body { width: ${pdfW}px; height: auto; overflow: visible; background: whit
       new Promise(resolve => setTimeout(resolve, 5000))
     ])
 
-    const pdfBuffer = await page.pdf(paginated
-      ? {
-        preferCSSPageSize: true,
-        printBackground: true,
-        displayHeaderFooter: false,
-        margin: { top: PAGE_MARGIN + 'px', bottom: PAGE_MARGIN + 'px', left: '0px', right: '0px' }
-      }
-      : { width: pdfW + 'px', height: pdfH + 'px', printBackground: true, pageRanges: '1' })
+    const pdfBuffer = await page.pdf({
+      width: pdfW + 'px',
+      height: pdfH + 'px',
+      printBackground: true,
+      pageRanges: '1'
+    })
 
     await auditLog(req.user.id, 'RESUME_DOWNLOADED', `Template: ${templateNum}`)
     res.set({
