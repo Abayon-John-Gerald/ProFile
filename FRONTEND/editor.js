@@ -11,14 +11,40 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     letter: { w: 816, h: 1056 }
   }
 
+  // Templates that flow across multiple pages. Add template numbers here as you convert them.
+  const PAGINATED_TEMPLATES = [5]
+  const PAGINATED = PAGINATED_TEMPLATES.includes(templateNum)
+  // Top/bottom margin on every page of the PDF (keep in sync with PAGE_MARGIN in server.js)
+  const PAGE_MARGIN = 30
+
+  function getPaper() {
+    return PAPER_SIZES[localStorage.getItem(PAPER_KEY) || 'a4'] || PAPER_SIZES.a4
+  }
+
   function applyPaperSize(size) {
     const s = PAPER_SIZES[size] || PAPER_SIZES.a4
     const resume = document.getElementById('resume')
     if (!resume) return
     resume.style.width = s.w + 'px'
-    resume.style.height = s.h + 'px'
-    resume.style.overflow = 'hidden'; // <-- ADD THIS
+    if (PAGINATED) {
+      // Paginated templates grow with their content
+      resume.style.height = 'auto'
+      resume.style.minHeight = s.h + 'px'
+      resume.style.overflow = 'visible'
+    } else {
+      resume.style.height = s.h + 'px'
+      resume.style.overflow = 'hidden'
+    }
     localStorage.setItem(PAPER_KEY, size)
+    if (PAGINATED) {
+      const doc = resume.querySelector('.t5-document')
+      if (doc) {
+        doc.style.width = s.w + 'px'
+        doc.style.minHeight = s.h + 'px'
+      }
+      const block = resume.querySelector(':scope > .text')
+      if (block) block.style.width = s.w + 'px'
+    }
     if (typeof scaleResumePreview === 'function') setTimeout(scaleResumePreview, 50);
   }
   window.applyPaperSize = applyPaperSize
@@ -88,27 +114,61 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   }
 
   function finalizePaginationLayout() {
-    if (templateNum !== 5) return
+    if (!PAGINATED) return
     const resumeEl = document.getElementById('resume')
     if (!resumeEl) return
-    // Template 5 uses normal document flow so the browser can paginate it.
+    const paper = getPaper()
+    // Paginated templates use normal document flow so the browser can split pages.
+    resumeEl.style.width = paper.w + 'px'
     resumeEl.style.height = 'auto'
-    resumeEl.style.minHeight = (PAPER_SIZES[localStorage.getItem(PAPER_KEY) || 'a4'] || PAPER_SIZES.a4).h + 'px'
+    resumeEl.style.minHeight = paper.h + 'px'
     resumeEl.style.overflow = 'visible'
     const contentBlock = resumeEl.querySelector(':scope > .text')
     if (contentBlock) {
       contentBlock.style.position = 'relative'
       contentBlock.style.left = '0px'
       contentBlock.style.top = '0px'
-      contentBlock.style.width = '794px'
+      contentBlock.style.width = paper.w + 'px'
     }
     const content = resumeEl.querySelector('.t5-document')
     if (content) {
+      content.style.width = paper.w + 'px'
       content.style.height = 'auto'
-      content.style.minHeight = '1123px'
+      content.style.minHeight = paper.h + 'px'
       content.style.overflow = 'visible'
     }
     if (typeof scaleResumePreview === 'function') setTimeout(scaleResumePreview, 80)
+  }
+
+  // Dashed "Page N" markers in the preview (hidden in the PDF and in print).
+  // Each PDF page holds (paper height - 2 * PAGE_MARGIN) of content, and the first
+  // page's content starts PAGE_MARGIN down, so break k sits at PAGE_MARGIN + k * contentHeight.
+  // Entries that can't be split are pushed to the next page, so a real break can land a bit earlier.
+  function updatePageGuides() {
+    if (!PAGINATED) return
+    const resumeEl = document.getElementById('resume')
+    if (!resumeEl) return
+    resumeEl.querySelectorAll('.page-break-guide').forEach(g => g.remove())
+
+    const doc = resumeEl.querySelector('.t5-document')
+    if (!doc) return
+    if (getComputedStyle(resumeEl).position === 'static') resumeEl.style.position = 'relative'
+
+    const paper = getPaper()
+    const pageContentH = paper.h - PAGE_MARGIN * 2
+    const contentH = doc.offsetHeight - PAGE_MARGIN * 2 // doc has 30px padding top and bottom in the preview
+    const pages = Math.max(1, Math.ceil(contentH / pageContentH))
+
+    for (let k = 1; k < pages; k++) {
+      const g = document.createElement('div')
+      g.className = 'page-break-guide'
+      g.style.cssText = `position:absolute;left:0;right:0;top:${PAGE_MARGIN + k * pageContentH}px;height:0;border-top:2px dashed #e05252;pointer-events:none;z-index:50;`
+      const label = document.createElement('span')
+      label.textContent = 'Page ' + (k + 1)
+      label.style.cssText = 'position:absolute;right:8px;top:2px;font:600 11px sans-serif;color:#e05252;background:rgba(255,255,255,0.9);padding:1px 6px;border-radius:4px;'
+      g.appendChild(label)
+      resumeEl.appendChild(g)
+    }
   }
 
   function loadFormData() {
@@ -277,15 +337,17 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     printStyle.id = 'dynamic-print-style';
     const paper = localStorage.getItem(PAPER_KEY) || 'a4'
     const paperName = paper === 'letter' ? 'letter portrait' : 'A4 portrait'
-    printStyle.innerHTML = templateNum === 5 ? `
+    const pw = getPaper().w
+    printStyle.innerHTML = PAGINATED ? `
       @media print {
-        @page { size: ${paperName}; margin: 0; }
+        @page { size: ${paperName}; margin: ${PAGE_MARGIN}px 0; }
         html, body { width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: white !important; }
         body > *:not(.canvas-area) { display: none !important; }
         .canvas-area { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; transform: none !important; width: auto !important; height: auto !important; overflow: visible !important; }
-        #resume { display: block !important; position: relative !important; top: 0 !important; left: 0 !important; width: 794px !important; height: auto !important; min-height: 0 !important; box-shadow: none !important; transform: none !important; margin: 0 !important; border: none !important; overflow: visible !important; }
-        #resume .text { position: relative !important; left: 0 !important; top: 0 !important; width: 794px !important; }
-        #resume .t5-document { height: auto !important; overflow: visible !important; }
+        #resume { display: block !important; position: relative !important; top: 0 !important; left: 0 !important; width: ${pw}px !important; height: auto !important; min-height: 0 !important; box-shadow: none !important; transform: none !important; margin: 0 !important; border: none !important; overflow: visible !important; }
+        #resume .text { position: relative !important; left: 0 !important; top: 0 !important; width: ${pw}px !important; }
+        #resume .t5-document { width: ${pw}px !important; height: auto !important; min-height: 0 !important; overflow: visible !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+        .page-break-guide { display: none !important; }
         .t5-entry { break-inside: avoid !important; page-break-inside: avoid !important; }
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       }
@@ -353,6 +415,8 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const wrapper = document.querySelector('.canvas-area');
     const resumeEl = document.getElementById('resume');
     if (!wrapper || !resumeEl) return;
+
+    updatePageGuides();
 
     const wrapperStyle = window.getComputedStyle(wrapper);
     const paddingLeft = parseFloat(wrapperStyle.paddingLeft);
