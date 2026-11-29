@@ -10,7 +10,7 @@ initResumeEditor({
         );
 
         const accent = data.accentDark || '#3A5F3E';
-        const sidebarDark = '#29452D';
+        const sidebarDark = data.accentLight || '#A3B89F';
 
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;')
