@@ -10,28 +10,30 @@ initResumeEditor({
         );
 
         const accent = data.accentDark || '#6A4766';
-        const sidebarBackground = '#F1EEF1';
+        const sidebarBg = '#EEECEF';
         const textColor = '#37323A';
         const mutedColor = '#777078';
 
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        const safeArray = value => Array.isArray(value) ? value : [];
+
+        const wrapStyle = `
+            min-width:0;
+            overflow-wrap:anywhere;
+            word-wrap:break-word;
+            word-break:break-word;
+            box-sizing:border-box;
+        `;
 
         // ==========================================
         // SECTION ORDER
         // ==========================================
-
-        const movableSections = [
-            'sec-work',
-            'sec-edu',
-            'sec-cert',
-            'sec-awards',
-            'sec-languages',
-            'sec-skills',
-            'sec-custom'
-        ];
 
         const defaultOrder = [
             'sec-work',
@@ -43,13 +45,15 @@ initResumeEditor({
             'sec-custom'
         ];
 
+        const validSections = new Set(defaultOrder);
+
         const savedOrder = Array.isArray(data.sectionOrder)
             ? data.sectionOrder
             : [];
 
         const orderedSections = [
             ...new Set(
-                savedOrder.filter(id => movableSections.includes(id))
+                savedOrder.filter(id => validSections.has(id))
             ),
             ...defaultOrder.filter(id => !savedOrder.includes(id))
         ];
@@ -61,9 +65,9 @@ initResumeEditor({
         const defaultColumns = {
             'sec-skills': 'side',
             'sec-languages': 'side',
-            'sec-cert': 'main',
             'sec-edu': 'main',
             'sec-work': 'main',
+            'sec-cert': 'main',
             'sec-awards': 'main',
             'sec-custom': 'main'
         };
@@ -84,499 +88,502 @@ initResumeEditor({
             });
         }
 
+        const isSidebar = id => columns[id] === 'side';
+
         // ==========================================
-        // COLUMN-AWARE STYLING
+        // SECTION HEADING
         // ==========================================
 
-        const isSidebar = sectionId =>
-            columns[sectionId] === 'side';
+        const sectionHeading = title => `
+            <div style="
+                display:block;
+                width:100%;
+                box-sizing:border-box;
+                background:${accent};
+                color:#FFFFFF;
+                padding:7px 11px;
+                border-radius:4px;
+                font-size:${fontSize + 3}px;
+                font-weight:700;
+                line-height:1.3;
+                letter-spacing:0.35px;
+                margin-bottom:12px;
+                overflow-wrap:anywhere;
+                word-break:break-word;
+            ">
+                ${title}
+            </div>
+        `;
 
-        const getHeading = (title, sectionId) => {
-            if (isSidebar(sectionId)) {
-                return `
-                    <div style="
-                        font-size:${fontSize + 4}px;
-                        font-weight:700;
-                        color:${accent};
-                        text-align:left;
-                        margin-bottom:10px;
-                        padding-bottom:6px;
-                        border-bottom:1px solid #CDBFCB;
-                        letter-spacing:0.3px;
-                    ">
-                        ${title}
-                    </div>
-                `;
-            }
+        const sectionGap = id =>
+            isSidebar(id) ? 20 : 24;
 
-            return `
+        // ==========================================
+        // SKILLS
+        // ==========================================
+
+        const renderSkills = () => {
+            const skills = String(data.skills || '')
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (!skills.length) return '';
+
+            let html = sectionHeading('Skills');
+
+            html += `
                 <div style="
-                    display:flex;
-                    align-items:center;
-                    gap:10px;
-                    margin-bottom:12px;
-                    margin-top:4px;
+                    font-size:${fontSize + 1}px;
+                    line-height:1.55;
+                    color:${textColor};
+                    ${wrapStyle}
                 ">
-                    <div style="
-                        width:4px;
-                        height:24px;
-                        background:${accent};
-                        border-radius:4px;
-                        flex-shrink:0;
-                    "></div>
-
-                    <div style="
-                        font-size:${fontSize + 5}px;
-                        font-weight:700;
-                        color:${textColor};
-                        letter-spacing:0.2px;
-                    ">
-                        ${title}
-                    </div>
-                </div>
             `;
-        };
 
-        const getBodyColor = sectionId =>
-            isSidebar(sectionId) ? '#454047' : textColor;
-
-        const getSectionSpacing = sectionId =>
-            isSidebar(sectionId) ? 16 : 20;
-
-        // ==========================================
-        // SECTION RENDERERS
-        // ==========================================
-
-        const renderers = {
-
-            // --------------------------------------
-            // SKILLS
-            // --------------------------------------
-
-            'sec-skills': () => {
-                const skills = (data.skills || '')
-                    .split(',')
-                    .map(s => s.trim())
-                    .filter(Boolean);
-
-                if (!skills.length) return '';
-
-                const color = getBodyColor('sec-skills');
-
-                let html = getHeading('Skills', 'sec-skills');
-
+            skills.forEach(skill => {
                 html += `
                     <div style="
-                        font-size:${fontSize + 1}px;
-                        line-height:1.6;
-                        color:${color};
+                        display:flex;
+                        align-items:flex-start;
+                        gap:8px;
+                        margin-bottom:7px;
+                        ${wrapStyle}
                     ">
-                `;
+                        <span style="
+                            color:${accent};
+                            flex-shrink:0;
+                            font-weight:bold;
+                        ">•</span>
 
-                skills.forEach(skill => {
-                    html += `
+                        <span style="${wrapStyle}">
+                            ${esc(skill)}
+                        </span>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            return html;
+        };
+
+        // ==========================================
+        // LANGUAGES
+        // ==========================================
+
+        const renderLanguages = () => {
+            const languages = safeArray(data.languages)
+                .filter(l => l && l.name);
+
+            if (!languages.length) return '';
+
+            let html = sectionHeading('Languages');
+
+            languages.forEach(l => {
+                html += `
+                    <div style="
+                        display:flex;
+                        flex-wrap:wrap;
+                        align-items:baseline;
+                        justify-content:space-between;
+                        gap:3px 8px;
+                        margin-bottom:9px;
+                        color:${textColor};
+                        font-size:${fontSize + 1}px;
+                        line-height:1.4;
+                        ${wrapStyle}
+                    ">
+                        <span style="
+                            flex:1 1 80px;
+                            ${wrapStyle}
+                        ">
+                            ${esc(l.name)}
+                        </span>
+
+                        ${
+                            l.level
+                                ? `<span style="
+                                    flex:0 1 auto;
+                                    font-size:${fontSize}px;
+                                    color:${mutedColor};
+                                    ${wrapStyle}
+                                ">${esc(l.level)}</span>`
+                                : ''
+                        }
+                    </div>
+                `;
+            });
+
+            return html;
+        };
+
+        // ==========================================
+        // EDUCATION
+        // ==========================================
+
+        const renderEducation = () => {
+            const entries = safeArray(data.edu)
+                .filter(e => e && e.school);
+
+            if (!entries.length) return '';
+
+            let html = sectionHeading('Education');
+
+            entries.forEach(e => {
+                html += `
+                    <div style="
+                        margin-bottom:15px;
+                        color:${textColor};
+                        ${wrapStyle}
+                    ">
                         <div style="
                             display:flex;
-                            align-items:flex-start;
-                            gap:9px;
-                            margin-bottom:5px;
+                            flex-wrap:wrap;
+                            align-items:baseline;
+                            justify-content:space-between;
+                            gap:3px 10px;
+                            margin-bottom:4px;
+                            ${wrapStyle}
                         ">
-                            <span style="
-                                color:${accent};
-                                font-weight:bold;
-                            ">•</span>
+                            <div style="
+                                flex:1 1 150px;
+                                font-size:${fontSize + 2}px;
+                                font-weight:700;
+                                ${wrapStyle}
+                            ">
+                                ${esc(e.school)}
+                            </div>
 
-                            <span>${esc(skill)}</span>
+                            ${
+                                e.year
+                                    ? `<div style="
+                                        flex:0 1 auto;
+                                        font-size:${fontSize}px;
+                                        color:${mutedColor};
+                                        ${wrapStyle}
+                                    ">${esc(e.year)}</div>`
+                                    : ''
+                            }
                         </div>
-                    `;
-                });
 
-                html += `</div>`;
-                html += `<div style="height:${getSectionSpacing('sec-skills')}px;"></div>`;
+                        ${
+                            e.course
+                                ? `<div style="
+                                    font-size:${fontSize + 1}px;
+                                    line-height:1.45;
+                                    ${wrapStyle}
+                                ">${esc(e.course)}</div>`
+                                : ''
+                        }
+                    </div>
+                `;
+            });
 
-                return html;
-            },
+            return html;
+        };
 
-            // --------------------------------------
-            // LANGUAGES
-            // --------------------------------------
+        // ==========================================
+        // WORK EXPERIENCE
+        // ==========================================
 
-            'sec-languages': () => {
-                const languages = (data.languages || [])
-                    .filter(l => l && l.name);
+        const renderWork = () => {
+            const entries = safeArray(data.work)
+                .filter(w => w && w.title);
 
-                if (!languages.length) return '';
+            if (!entries.length) return '';
 
-                const color = getBodyColor('sec-languages');
+            let html = sectionHeading('Work Experience');
 
-                let html = getHeading(
-                    'Languages',
-                    'sec-languages'
-                );
-
-                languages.forEach(l => {
-                    html += `
+            entries.forEach(w => {
+                html += `
+                    <div style="
+                        margin-bottom:17px;
+                        color:${textColor};
+                        ${wrapStyle}
+                    ">
                         <div style="
                             display:flex;
                             flex-wrap:wrap;
                             justify-content:space-between;
                             align-items:baseline;
-                            gap:4px;
-                            font-size:${fontSize + 1}px;
-                            color:${color};
-                            margin-bottom:8px;
+                            gap:3px 10px;
+                            margin-bottom:4px;
+                            ${wrapStyle}
                         ">
-                            <span>${esc(l.name)}</span>
+                            <div style="
+                                flex:1 1 180px;
+                                font-size:${fontSize + 2}px;
+                                font-weight:700;
+                                ${wrapStyle}
+                            ">
+                                ${esc(w.title)}
+                            </div>
 
                             ${
-                                l.level
-                                    ? `<span style="
+                                w.duration
+                                    ? `<div style="
+                                        flex:0 1 auto;
                                         font-size:${fontSize}px;
                                         color:${mutedColor};
-                                    ">${esc(l.level)}</span>`
+                                        ${wrapStyle}
+                                    ">${esc(w.duration)}</div>`
                                     : ''
                             }
                         </div>
-                    `;
-                });
 
-                html += `<div style="height:${getSectionSpacing('sec-languages')}px;"></div>`;
+                        ${
+                            w.company
+                                ? `<div style="
+                                    font-size:${fontSize + 1}px;
+                                    color:${accent};
+                                    font-weight:600;
+                                    margin-bottom:6px;
+                                    ${wrapStyle}
+                                ">${esc(w.company)}</div>`
+                                : ''
+                        }
+                `;
 
-                return html;
-            },
-
-            // --------------------------------------
-            // EDUCATION
-            // --------------------------------------
-
-            'sec-edu': () => {
-                if (!data.edu || !data.edu.length) return '';
-
-                const color = getBodyColor('sec-edu');
-
-                let html = getHeading(
-                    'Education',
-                    'sec-edu'
-                );
-
-                data.edu.forEach(e => {
-                    if (!e.school) return;
-
+                if (w.desc) {
                     html += `
                         <div style="
-                            margin-bottom:14px;
-                            color:${color};
+                            font-size:${fontSize + 1}px;
+                            line-height:1.5;
+                            ${wrapStyle}
                         ">
-                            <div style="
-                                display:flex;
-                                flex-wrap:wrap;
-                                justify-content:space-between;
-                                align-items:baseline;
-                                gap:4px 10px;
-                                margin-bottom:3px;
-                            ">
-                                <div style="
-                                    font-size:${fontSize + 2}px;
-                                    font-weight:700;
-                                ">
-                                    ${esc(e.school)}
-                                </div>
-
-                                <div style="
-                                    font-size:${fontSize}px;
-                                    color:${mutedColor};
-                                    white-space:nowrap;
-                                ">
-                                    ${esc(e.year)}
-                                </div>
-                            </div>
-
-                            ${
-                                e.course
-                                    ? `<div style="
-                                        font-size:${fontSize + 1}px;
-                                        line-height:1.4;
-                                    ">
-                                        ${esc(e.course)}
-                                    </div>`
-                                    : ''
-                            }
-                        </div>
                     `;
-                });
 
-                html += `<div style="height:${getSectionSpacing('sec-edu')}px;"></div>`;
-
-                return html;
-            },
-
-            // --------------------------------------
-            // WORK EXPERIENCE
-            // --------------------------------------
-
-            'sec-work': () => {
-                if (!data.work || !data.work.length) return '';
-
-                const color = getBodyColor('sec-work');
-
-                let html = getHeading(
-                    'Work Experience',
-                    'sec-work'
-                );
-
-                data.work.forEach(w => {
-                    if (!w.title) return;
-
-                    html += `
-                        <div style="
-                            margin-bottom:16px;
-                            color:${color};
-                        ">
-                            <div style="
-                                display:flex;
-                                flex-wrap:wrap;
-                                justify-content:space-between;
-                                align-items:baseline;
-                                gap:4px 10px;
-                                margin-bottom:3px;
-                            ">
+                    String(w.desc)
+                        .split('\n')
+                        .filter(line => line.trim())
+                        .forEach(line => {
+                            html += `
                                 <div style="
-                                    font-size:${fontSize + 2}px;
-                                    font-weight:700;
+                                    display:flex;
+                                    align-items:flex-start;
+                                    gap:8px;
+                                    margin-bottom:4px;
+                                    ${wrapStyle}
                                 ">
-                                    ${esc(w.title)}
-                                </div>
-
-                                <div style="
-                                    font-size:${fontSize}px;
-                                    color:${mutedColor};
-                                    white-space:nowrap;
-                                ">
-                                    ${esc(w.duration)}
-                                </div>
-                            </div>
-
-                            ${
-                                w.company
-                                    ? `<div style="
-                                        font-size:${fontSize + 1}px;
+                                    <span style="
                                         color:${accent};
-                                        font-weight:600;
-                                        margin-bottom:5px;
-                                    ">
-                                        ${esc(w.company)}
-                                    </div>`
-                                    : ''
-                            }
-                    `;
+                                        flex-shrink:0;
+                                    ">•</span>
 
-                    if (w.desc) {
-                        html += `
-                            <div style="
-                                font-size:${fontSize + 1}px;
-                                line-height:1.45;
-                            ">
-                        `;
-
-                        w.desc.split('\n')
-                            .filter(Boolean)
-                            .forEach(line => {
-                                html += `
-                                    <div style="
-                                        display:flex;
-                                        align-items:flex-start;
-                                        gap:8px;
-                                        margin-bottom:3px;
-                                    ">
-                                        <span style="color:${accent};">•</span>
-                                        <span>${esc(line)}</span>
-                                    </div>
-                                `;
-                            });
-
-                        html += `</div>`;
-                    }
+                                    <span style="${wrapStyle}">
+                                        ${esc(line)}
+                                    </span>
+                                </div>
+                            `;
+                        });
 
                     html += `</div>`;
-                });
+                }
 
-                html += `<div style="height:${getSectionSpacing('sec-work')}px;"></div>`;
+                html += `</div>`;
+            });
 
-                return html;
-            },
+            return html;
+        };
 
-            // --------------------------------------
-            // AWARDS
-            // --------------------------------------
+        // ==========================================
+        // AWARDS
+        // ==========================================
 
-            'sec-awards': () => {
-                if (!data.awards || !data.awards.length) return '';
+        const renderAwards = () => {
+            const entries = safeArray(data.awards)
+                .filter(a => a && a.name);
 
-                const color = getBodyColor('sec-awards');
+            if (!entries.length) return '';
 
-                let html = getHeading(
-                    'Awards and Achievements',
-                    'sec-awards'
-                );
+            let html = sectionHeading('Awards and Achievements');
 
-                data.awards.forEach(a => {
-                    if (!a.name) return;
-
-                    html += `
+            entries.forEach(a => {
+                html += `
+                    <div style="
+                        display:flex;
+                        flex-wrap:wrap;
+                        justify-content:space-between;
+                        align-items:flex-start;
+                        gap:3px 10px;
+                        margin-bottom:12px;
+                        color:${textColor};
+                        ${wrapStyle}
+                    ">
                         <div style="
-                            display:flex;
-                            justify-content:space-between;
-                            align-items:flex-start;
-                            gap:10px;
-                            margin-bottom:10px;
-                            color:${color};
+                            flex:1 1 180px;
+                            font-size:${fontSize + 1}px;
+                            line-height:1.4;
+                            ${wrapStyle}
                         ">
-                            <div style="
-                                font-size:${fontSize + 1}px;
-                                line-height:1.4;
-                            ">
-                                <div style="font-weight:600;">
-                                    ${esc(a.name)}
-                                </div>
-
-                                ${
-                                    a.issuer
-                                        ? `<div style="
-                                            font-size:${fontSize}px;
-                                            color:${mutedColor};
-                                        ">
-                                            ${esc(a.issuer)}
-                                        </div>`
-                                        : ''
-                                }
-                            </div>
-
-                            <div style="
-                                font-size:${fontSize}px;
-                                color:${mutedColor};
-                                white-space:nowrap;
-                            ">
-                                ${esc(a.year)}
-                            </div>
-                        </div>
-                    `;
-                });
-
-                html += `<div style="height:${getSectionSpacing('sec-awards')}px;"></div>`;
-
-                return html;
-            },
-
-            // --------------------------------------
-            // CERTIFICATIONS
-            // --------------------------------------
-
-            'sec-cert': () => {
-                const certifications = (data.certifications || [])
-                    .filter(c => c && c.name);
-
-                if (!certifications.length) return '';
-
-                const color = getBodyColor('sec-cert');
-
-                let html = getHeading(
-                    'Certifications',
-                    'sec-cert'
-                );
-
-                certifications.forEach(c => {
-                    html += `
-                        <div style="
-                            margin-bottom:11px;
-                            color:${color};
-                        ">
-                            <div style="
-                                display:flex;
-                                justify-content:space-between;
-                                align-items:baseline;
-                                flex-wrap:wrap;
-                                gap:4px 10px;
-                            ">
-                                <div style="
-                                    font-size:${fontSize + 1}px;
-                                    font-weight:600;
-                                ">
-                                    ${esc(c.name)}
-                                </div>
-
-                                <div style="
-                                    font-size:${fontSize}px;
-                                    color:${mutedColor};
-                                    white-space:nowrap;
-                                ">
-                                    ${esc(c.date)}
-                                </div>
+                            <div style="font-weight:600;">
+                                ${esc(a.name)}
                             </div>
 
                             ${
-                                c.org
+                                a.issuer
                                     ? `<div style="
                                         font-size:${fontSize}px;
                                         color:${mutedColor};
                                         margin-top:2px;
-                                    ">
-                                        ${esc(c.org)}
-                                    </div>`
+                                    ">${esc(a.issuer)}</div>`
                                     : ''
                             }
                         </div>
-                    `;
-                });
 
-                html += `<div style="height:${getSectionSpacing('sec-cert')}px;"></div>`;
+                        ${
+                            a.year
+                                ? `<div style="
+                                    flex:0 1 auto;
+                                    font-size:${fontSize}px;
+                                    color:${mutedColor};
+                                    ${wrapStyle}
+                                ">${esc(a.year)}</div>`
+                                : ''
+                        }
+                    </div>
+                `;
+            });
 
-                return html;
-            },
+            return html;
+        };
 
-            // --------------------------------------
-            // CUSTOM SECTIONS
-            // --------------------------------------
+        // ==========================================
+        // CERTIFICATIONS
+        // ==========================================
 
-            'sec-custom': () => {
-                const color = getBodyColor('sec-custom');
+        const renderCertifications = () => {
+            const entries = safeArray(data.certifications)
+                .filter(c => c && c.name);
 
-                return (data.customSections || []).map(sec => {
-                    const items = (sec.entries || [])
+            if (!entries.length) return '';
+
+            let html = sectionHeading('Certifications');
+
+            entries.forEach(c => {
+                html += `
+                    <div style="
+                        margin-bottom:12px;
+                        color:${textColor};
+                        ${wrapStyle}
+                    ">
+                        <div style="
+                            display:flex;
+                            flex-wrap:wrap;
+                            justify-content:space-between;
+                            align-items:baseline;
+                            gap:3px 8px;
+                            ${wrapStyle}
+                        ">
+                            <div style="
+                                flex:1 1 150px;
+                                font-size:${fontSize + 1}px;
+                                font-weight:600;
+                                ${wrapStyle}
+                            ">
+                                ${esc(c.name)}
+                            </div>
+
+                            ${
+                                c.date
+                                    ? `<div style="
+                                        flex:0 1 auto;
+                                        font-size:${fontSize}px;
+                                        color:${mutedColor};
+                                        ${wrapStyle}
+                                    ">${esc(c.date)}</div>`
+                                    : ''
+                            }
+                        </div>
+
+                        ${
+                            c.org
+                                ? `<div style="
+                                    font-size:${fontSize}px;
+                                    color:${mutedColor};
+                                    margin-top:3px;
+                                    ${wrapStyle}
+                                ">${esc(c.org)}</div>`
+                                : ''
+                        }
+                    </div>
+                `;
+            });
+
+            return html;
+        };
+
+        // ==========================================
+        // CUSTOM SECTIONS
+        // ==========================================
+
+        const renderCustom = () => {
+            return safeArray(data.customSections)
+                .map(sec => {
+                    if (!sec) return '';
+
+                    const items = safeArray(sec.entries)
                         .filter(e => e && String(e).trim());
 
                     if (!items.length) return '';
 
-                    let html = getHeading(
-                        esc(sec.name),
-                        'sec-custom'
-                    );
+                    let html = sectionHeading(esc(sec.name));
+
+                    html += `
+                        <div style="
+                            font-size:${fontSize + 1}px;
+                            line-height:1.5;
+                            color:${textColor};
+                            ${wrapStyle}
+                        ">
+                    `;
 
                     items.forEach(item => {
                         html += `
                             <div style="
                                 display:flex;
                                 align-items:flex-start;
-                                gap:9px;
-                                margin-bottom:5px;
-                                font-size:${fontSize + 1}px;
-                                line-height:1.45;
-                                color:${color};
+                                gap:8px;
+                                margin-bottom:6px;
+                                ${wrapStyle}
                             ">
-                                <span style="color:${accent};">•</span>
-                                <span>${esc(item)}</span>
+                                <span style="
+                                    color:${accent};
+                                    flex-shrink:0;
+                                ">•</span>
+
+                                <span style="${wrapStyle}">
+                                    ${esc(item)}
+                                </span>
                             </div>
                         `;
                     });
 
+                    html += `</div>`;
                     html += `<div style="height:14px;"></div>`;
 
                     return html;
-                }).join('');
-            }
+                })
+                .join('');
         };
 
         // ==========================================
-        // SIDEBAR BACKGROUND
+        // SECTION RENDERER MAP
+        // ==========================================
+
+        const renderers = {
+            'sec-work': renderWork,
+            'sec-edu': renderEducation,
+            'sec-cert': renderCertifications,
+            'sec-awards': renderAwards,
+            'sec-languages': renderLanguages,
+            'sec-skills': renderSkills,
+            'sec-custom': renderCustom
+        };
+
+        // ==========================================
+        // BACKGROUNDS
         // ==========================================
 
         buildHtmlElement({
@@ -587,14 +594,10 @@ initResumeEditor({
                 <div style="
                     width:260px;
                     height:1123px;
-                    background:${sidebarBackground};
+                    background:${sidebarBg};
                 "></div>
             `
         });
-
-        // ==========================================
-        // MAIN BACKGROUND
-        // ==========================================
 
         buildHtmlElement({
             left: 260,
@@ -617,109 +620,124 @@ initResumeEditor({
             buildImageElement({
                 src: data.photo,
                 left: 50,
-                top: 50,
+                top: 42,
                 width: 160,
                 height: 160,
-                borderRadius: '18px'
+                borderRadius: '16px'
             });
         }
 
         // ==========================================
-        // SIDEBAR CONTACT INFORMATION
+        // SIDEBAR FIXED CONTACT INFORMATION
         // ==========================================
 
         let side = `
             <div style="
-                padding:0 28px;
+                width:260px;
                 box-sizing:border-box;
+                padding:0 22px;
                 color:${textColor};
+                ${wrapStyle}
             ">
                 <div style="
-                    margin-top:238px;
+                    margin-top:224px;
                     margin-bottom:28px;
+                    ${wrapStyle}
                 ">
         `;
 
         const contacts = [
-            data.email,
-            data.phone,
-            data.location
-        ].filter(Boolean);
+            { value: data.email, symbol: '@' },
+            { value: data.phone, symbol: '•' },
+            { value: data.location, symbol: '⌖' }
+        ].filter(item => item.value);
 
-        contacts.forEach((contact, index) => {
+        contacts.forEach(item => {
             side += `
                 <div style="
                     display:flex;
                     align-items:flex-start;
                     gap:10px;
-                    margin-bottom:14px;
+                    margin-bottom:15px;
+                    ${wrapStyle}
                 ">
                     <div style="
                         width:25px;
                         height:25px;
                         border:1.5px solid ${accent};
                         border-radius:50%;
-                        flex-shrink:0;
+                        flex:0 0 25px;
                         display:flex;
                         align-items:center;
                         justify-content:center;
                         color:${accent};
                         font-size:11px;
                         font-weight:bold;
+                        box-sizing:border-box;
                     ">
-                        ${['@', '•', '⌖'][index] || '•'}
+                        ${item.symbol}
                     </div>
 
                     <div style="
-                        font-size:${fontSize}px;
-                        line-height:1.4;
-                        margin-top:3px;
-                        word-break:break-word;
+                        flex:1;
                         min-width:0;
+                        font-size:${fontSize}px;
+                        line-height:1.45;
+                        margin-top:3px;
+                        color:${textColor};
+                        ${wrapStyle}
                     ">
-                        ${esc(contact)}
+                        ${esc(item.value)}
                     </div>
                 </div>
             `;
         });
 
-        side += `</div>`;
+        side += `
+                </div>
+        `;
 
         // ==========================================
-        // FIXED MAIN HEADER
+        // MAIN FIXED HEADER
         // ==========================================
 
         let main = `
             <div style="
-                padding:0 40px;
+                width:534px;
                 box-sizing:border-box;
+                padding:0 36px;
                 color:${textColor};
+                ${wrapStyle}
             ">
                 <div style="
-                    margin-top:48px;
+                    margin-top:46px;
                     margin-bottom:24px;
-                    text-align:left;
+                    ${wrapStyle}
                 ">
                     <div style="
                         font-family:'Playfair Display',serif;
-                        font-size:${fontSize * 2.2}px;
+                        font-size:${fontSize * 2.15}px;
                         font-weight:700;
                         text-transform:uppercase;
-                        line-height:1.15;
-                        margin-bottom:8px;
+                        line-height:1.18;
+                        margin-bottom:7px;
                         color:${textColor};
+                        ${wrapStyle}
                     ">
                         ${esc(data.name)}
                     </div>
 
-                    <div style="
-                        font-size:${fontSize + 3}px;
-                        color:${accent};
-                        font-weight:600;
-                        letter-spacing:0.3px;
-                    ">
-                        ${esc(data.jobtitle)}
-                    </div>
+                    ${
+                        data.jobtitle
+                            ? `<div style="
+                                font-size:${fontSize + 3}px;
+                                line-height:1.4;
+                                color:${accent};
+                                font-weight:600;
+                                ${wrapStyle}
+                            ">${esc(data.jobtitle)}</div>`
+                            : ''
+                    }
                 </div>
         `;
 
@@ -728,14 +746,15 @@ initResumeEditor({
         // ==========================================
 
         if (data.summary) {
-            main += getHeading('Profile', 'sec-summary');
+            main += sectionHeading('Profile');
 
             main += `
                 <div style="
                     font-size:${fontSize + 1}px;
                     line-height:1.55;
                     color:${textColor};
-                    margin-bottom:24px;
+                    margin-bottom:25px;
+                    ${wrapStyle}
                 ">
                     ${esc(data.summary)}
                 </div>
@@ -746,7 +765,7 @@ initResumeEditor({
         // DISTRIBUTE MOVABLE SECTIONS
         // ==========================================
 
-        const sideSections = [];
+        const sidebarSections = [];
         const mainSections = [];
 
         orderedSections.forEach(id => {
@@ -758,10 +777,12 @@ initResumeEditor({
 
             if (!html) return;
 
-            if (columns[id] === 'side') {
-                sideSections.push(html);
+            const spacing = `<div style="height:${sectionGap(id)}px;"></div>`;
+
+            if (isSidebar(id)) {
+                sidebarSections.push(html + spacing);
             } else {
-                mainSections.push(html);
+                mainSections.push(html + spacing);
             }
         });
 
@@ -769,7 +790,7 @@ initResumeEditor({
         // BUILD SIDEBAR
         // ==========================================
 
-        side += sideSections.join('');
+        side += sidebarSections.join('');
         side += `</div>`;
 
         buildHtmlElement({
