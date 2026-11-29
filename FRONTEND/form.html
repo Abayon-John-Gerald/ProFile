@@ -1,3 +1,16 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -492,10 +505,10 @@
        in this file hard-codes template numbers)
        =================================================================== */
     const VALID_TEMPLATES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
-    const TWO_COLUMN_TEMPLATES = ['2', '4', '6', '7', '8', '9', '10', '11']
+    const TWO_COLUMN_TEMPLATES = ['1', '2', '4', '6', '7', '8', '9', '10', '11']
     const SINGLE_COLUMN_TEMPLATES = ['3', '5', '12']
     const NO_ACCENT_TEMPLATES = ['3']          // colour controls hidden, accent changes ignored
-    const LEGACY_STATIC_TEMPLATES = ['1']      // still drawn from the static markup, no templateN.js renderer
+    const LEGACY_STATIC_TEMPLATES = []         // all templates, including Template 1, use their templateN.js renderer
 
     const urlParams = new URLSearchParams(window.location.search)
     const rawTemplate = urlParams.get('template')
@@ -536,7 +549,7 @@
 
     // Column maps exist ONLY for two-column templates. Templates 3, 5 and 12 have no entry on purpose.
     const TEMPLATE_DEFAULT_COLUMNS = {
-      '1': { 'sec-personal': 'side', 'sec-work': 'main', 'sec-edu': 'side', 'sec-cert': 'main', 'sec-awards': 'main', 'sec-languages': 'side', 'sec-skills': 'main', 'sec-custom': 'side' },
+      '1': { 'sec-personal': 'side', 'sec-work': 'main', 'sec-edu': 'side', 'sec-cert': 'main', 'sec-awards': 'main', 'sec-languages': 'side', 'sec-skills': 'side', 'sec-custom': 'main' },
       '2': { 'sec-personal': 'side', 'sec-work': 'main', 'sec-edu': 'side', 'sec-cert': 'main', 'sec-awards': 'main', 'sec-languages': 'side', 'sec-skills': 'main', 'sec-custom': 'side' },
       '4': { 'sec-personal': 'side', 'sec-work': 'main', 'sec-edu': 'side', 'sec-cert': 'side', 'sec-awards': 'main', 'sec-languages': 'side', 'sec-skills': 'side', 'sec-custom': 'main' },
       '6': { 'sec-personal': 'side', 'sec-work': 'main', 'sec-edu': 'main', 'sec-cert': 'main', 'sec-awards': 'main', 'sec-languages': 'side', 'sec-skills': 'side', 'sec-custom': 'main' },
@@ -1548,3 +1561,7 @@
 </body>
 
 </html>
+
+
+
+
