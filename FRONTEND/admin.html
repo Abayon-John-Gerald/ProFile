@@ -375,7 +375,10 @@
         allResumes = await res.json()
         renderTable()
       } catch (e) {
-        document.getElementById('resumeTableBody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Error loading resumes. Make sure you are logged in as Admin.</td></tr>`
+        const res = await fetch('/admin/resumes', { headers: { 'Authorization': 'Bearer ' + token } })
+        const errData = await res.json().catch(() => ({}))
+        alert('Admin Error: ' + (errData.error || res.statusText))
+        document.getElementById('resumeTableBody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Error loading resumes. Check console.</td></tr>`
       }
     }
 
