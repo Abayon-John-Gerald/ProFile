@@ -342,6 +342,23 @@ app.delete('/api/resumes/:id', requireAuth, async (req, res) => {
   }
 })
 
+// --- STUDENT: Submit to Admin ---
+app.put('/api/resumes/:id/submit', requireAuth, async (req, res) => {
+  try {
+    const { category, college, program, year_level } = req.body
+    await db.execute(
+      `UPDATE resumes 
+       SET status = 'Pending Review', category = ?, college = ?, program = ?, year_level = ?, updated_at = NOW() 
+       WHERE id = ? AND user_id = ?`,
+      [category, college, program, year_level, req.params.id, req.user.id]
+    )
+    await auditLog(req.user.id, 'RESUME_SUBMITTED', `Resume ID: ${req.params.id}`)
+    res.json({ ok: true })
+  } catch (err) {
+    res.status(500).json({ error: 'Could not submit resume' })
+  }
+})
+
 // ── ADMIN ROUTES ──
 app.get('/admin/stats', requireAdmin, async (req, res) => {
   try {
@@ -393,6 +410,37 @@ app.get('/admin/audit', requireAdmin, async (req, res) => {
     res.json(rows)
   } catch {
     res.status(500).json({ error: 'Could not fetch audit logs' })
+  }
+})
+
+// --- ADMIN: Get all submitted resumes ---
+app.get('/admin/resumes', requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await db.execute(
+      `SELECT r.id, r.title, r.status, r.category, r.college, r.program, r.year_level, r.created_at, r.updated_at, u.full_name, u.username 
+       FROM resumes r 
+       JOIN users u ON r.user_id = u.id 
+       WHERE r.status != 'Draft' 
+       ORDER BY r.updated_at DESC`
+    )
+    res.json(rows)
+  } catch (err) {
+    res.status(500).json({ error: 'Could not fetch resumes' })
+  }
+})
+
+// --- ADMIN: Update status and add comments ---
+app.put('/admin/resumes/:id/review', requireAdmin, async (req, res) => {
+  try {
+    const { status, admin_comment } = req.body
+    await db.execute(
+      `UPDATE resumes SET status = ?, admin_comment = ? WHERE id = ?`,
+      [status, admin_comment, req.params.id]
+    )
+    await auditLog(req.user.id, 'RESUME_REVIEWED', `Resume ID: ${req.params.id} | Status: ${status}`)
+    res.json({ ok: true })
+  } catch (err) {
+    res.status(500).json({ error: 'Could not update review' })
   }
 })
 

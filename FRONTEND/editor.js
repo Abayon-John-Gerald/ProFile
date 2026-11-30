@@ -309,6 +309,58 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     }
   }
 
+  // --- SUBMIT TO ADMIN LOGIC ---
+  window.submitToAdmin = async function () {
+    const token = localStorage.getItem('profile_token')
+    if (!token) return alert('Please login first.')
+
+    // We need the resume ID. Assuming the URL has ?id=...
+    const urlParams = new URLSearchParams(window.location.search)
+    const resumeId = urlParams.get('id')
+
+    if (!resumeId) {
+      return alert("This resume hasn't been saved to your account yet. Please build it again from the form to save it, then submit.")
+    }
+
+    // Show the custom modal (HTML to be added in template files)
+    document.getElementById('submitModal').style.display = 'flex'
+  }
+
+  window.confirmSubmit = async function () {
+    const category = document.getElementById('sub-category').value
+    const college = document.getElementById('sub-college').value
+    const program = document.getElementById('sub-program').value
+    const year = document.getElementById('sub-year').value
+    const urlParams = new URLSearchParams(window.location.search)
+    const resumeId = urlParams.get('id')
+    const token = localStorage.getItem('profile_token')
+
+    if (!category || !college) return alert('Please select a category and college.')
+
+    try {
+      const btn = document.getElementById('btnConfirmSubmit')
+      btn.textContent = 'Sending...'
+      btn.disabled = true
+
+      const res = await fetch(`${SERVER}/api/resumes/${resumeId}/submit`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ category, college, program, year_level: year })
+      })
+
+      if (!res.ok) throw new Error('Failed to submit')
+
+      alert('Resume successfully sent to Admin for review!')
+      document.getElementById('submitModal').style.display = 'none'
+      btn.textContent = 'Send to Admin'
+      btn.disabled = false
+    } catch (e) {
+      alert('Error submitting resume. Please try again.')
+      document.getElementById('btnConfirmSubmit').textContent = 'Send to Admin'
+      document.getElementById('btnConfirmSubmit').disabled = false
+    }
+  }
+
   function scaleResumePreview() {
     const wrapper = document.querySelector('.canvas-area');
     const resumeEl = document.getElementById('resume');
