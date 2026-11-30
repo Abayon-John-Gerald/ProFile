@@ -41,14 +41,62 @@
         </svg>
         Share
       </button>
+      <button class="btn-download" onclick="submitToAdmin()" style="background:#2E7D32; color:white; margin-right:5px;">
+        Submit to Admin
+      </button>
       <button onclick="logout()" class="btn-reset">Sign Out</button>
     </div>
   </header>
 
   <div class="canvas-area">
-    <!-- REMOVED the hardcoded placeholder text here. 
-         The editor.js will now cleanly inject only the real data. -->
     <div id="resume"></div>
+  </div>
+
+  <div id="submitModal"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div
+      style="background:white; padding:32px; border-radius:12px; width:100%; max-width:400px; font-family:'DM Sans', sans-serif;">
+      <h3 style="margin-bottom:16px; color:#1E4E9C;">Submit Resume</h3>
+
+      <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">Category *</label>
+      <select id="sub-category"
+        style="width:100%; padding:10px; margin-bottom:16px; border:1px solid #ccc; border-radius:6px;">
+        <option value="">Select Category</option>
+        <option value="SPES">SPES</option>
+        <option value="LGIP">LGIP</option>
+        <option value="Graduation">Graduation</option>
+      </select>
+
+      <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">College *</label>
+      <select id="sub-college"
+        style="width:100%; padding:10px; margin-bottom:16px; border:1px solid #ccc; border-radius:6px;">
+        <option value="">Select College</option>
+        <option value="CEJPSU">CEJPSU</option>
+        <option value="CBA">CBA</option>
+        <option value="CCS">CCS</option>
+      </select>
+
+      <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">Program</label>
+      <input type="text" id="sub-program" placeholder="e.g. BSIT"
+        style="width:100%; padding:10px; margin-bottom:16px; border:1px solid #ccc; border-radius:6px;">
+
+      <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">Year Level</label>
+      <select id="sub-year"
+        style="width:100%; padding:10px; margin-bottom:24px; border:1px solid #ccc; border-radius:6px;">
+        <option value="">Select Year</option>
+        <option value="1st Year">1st Year</option>
+        <option value="2nd Year">2nd Year</option>
+        <option value="3rd Year">3rd Year</option>
+        <option value="4th Year">4th Year</option>
+      </select>
+
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button onclick="document.getElementById('submitModal').style.display='none'"
+          style="padding:10px 16px; border:none; background:#eee; border-radius:6px; cursor:pointer;">Cancel</button>
+        <button id="btnConfirmSubmit" onclick="confirmSubmit()"
+          style="padding:10px 16px; border:none; background:#1E4E9C; color:white; border-radius:6px; cursor:pointer;">Submit</button>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
