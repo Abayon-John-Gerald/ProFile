@@ -49,14 +49,28 @@ const clean = (v, max = 200) => String(v || '').replace(/[\r\n]+/g, ' ').trim().
 
 async function seedAdmin() {
   try {
-    const [rows] = await db.execute('SELECT COUNT(*) as count FROM users')
-    if (rows[0].count === 0) {
-      const hashed = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 10)
+    // 1. Check if this specific admin already exists
+    const [rows] = await db.execute(
+      'SELECT id FROM users WHERE username = ?',
+      ['gccejpsu@gordoncollege.edu.ph']
+    )
+
+    const hashed = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'Gordoncollegeceas@1', 10)
+
+    if (rows.length === 0) {
+      // 2. If they don't exist, create them
       await db.execute(
         'INSERT INTO users (full_name, username, password, role) VALUES (?, ?, ?, ?)',
-        ['Administrator', 'admin', hashed, 'admin']
+        ['Gordon College CEJPSU', 'gccejpsu@gordoncollege.edu.ph', hashed, 'admin']
       )
-      console.log('✓ Default admin created (check ADMIN_PASSWORD env)')
+      console.log('✓ Default admin created (gccejpsu@gordoncollege.edu.ph)')
+    } else {
+      // 3. If they do exist, ensure they have the correct password and admin role
+      await db.execute(
+        'UPDATE users SET password = ?, role = ? WHERE username = ?',
+        [hashed, 'admin', 'gccejpsu@gordoncollege.edu.ph']
+      )
+      console.log('✓ Admin account verified and updated (gccejpsu@gordoncollege.edu.ph)')
     }
   } catch (e) {
     console.error('Seed admin failed:', e.message)
@@ -72,7 +86,7 @@ async function ensureSchema() {
       ADD COLUMN IF NOT EXISTS college VARCHAR(20),
       ADD COLUMN IF NOT EXISTS program VARCHAR(120),
       ADD COLUMN IF NOT EXISTS year_level VARCHAR(20),
-      ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'Pending',
+      ADD COLUMN IF NOT EXISTS status VARCHAR(30),
       ADD COLUMN IF NOT EXISTS admin_comment TEXT,
       ADD COLUMN IF NOT EXISTS reviewed_by INTEGER,
       ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP`)
@@ -173,7 +187,19 @@ app.post('/auth/login', async (req, res) => {
       { expiresIn: '7d' }
     )
     await auditLog(user.id, 'LOGIN', `Username: ${username}`)
-    res.json({ ok: true, token, id: user.id, username: user.username, role: user.role, fullname: user.full_name })
+
+    // NEW: Detect if the user is an admin and instruct the frontend to redirect
+    const redirectUrl = user.role === 'admin' ? 'admin.html' : null
+
+    res.json({
+      ok: true,
+      token,
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      fullname: user.full_name,
+      redirect: redirectUrl
+    })
   } catch (err) {
     console.error('Login error:', err)
     res.status(500).json({ error: 'Server error' })
@@ -341,6 +367,23 @@ app.delete('/api/resumes/:id', requireAuth, async (req, res) => {
   }
 })
 
+// --- STUDENT: Submit to Admin ---
+app.put('/api/resumes/:id/submit', requireAuth, async (req, res) => {
+  try {
+    const { category, college, program, year_level } = req.body
+    await db.execute(
+      `UPDATE resumes 
+       SET status = 'Pending Review', category = ?, college = ?, program = ?, year_level = ?, updated_at = NOW() 
+       WHERE id = ? AND user_id = ?`,
+      [category, college, program, year_level, req.params.id, req.user.id]
+    )
+    await auditLog(req.user.id, 'RESUME_SUBMITTED', `Resume ID: ${req.params.id}`)
+    res.json({ ok: true })
+  } catch (err) {
+    res.status(500).json({ error: 'Could not submit resume' })
+  }
+})
+
 // ── ADMIN ROUTES ──
 app.get('/admin/stats', requireAdmin, async (req, res) => {
   try {
@@ -395,15 +438,17 @@ app.get('/admin/audit', requireAdmin, async (req, res) => {
   }
 })
 
+// --- ADMIN: Get all submitted resumes ---
 app.get('/admin/resumes', requireAdmin, async (req, res) => {
   try {
     const [rows] = await db.query(
-      `SELECT r.id, r.title, r.template_num, r.category, r.college, r.program, r.year_level,
-              COALESCE(r.status, 'Pending') AS status, r.admin_comment,
+      `SELECT r.id, r.title, r.template_num, r.status, r.category, r.college, r.program, r.year_level,
+              r.admin_comment, r.created_at,
               COALESCE(r.updated_at, r.created_at) AS updated_at,
               u.full_name, u.username
        FROM resumes r
        JOIN users u ON u.id = r.user_id
+       WHERE r.status IS NOT NULL AND r.status <> 'Draft'
        ORDER BY COALESCE(r.updated_at, r.created_at) DESC
        LIMIT 500`
     )
@@ -414,10 +459,11 @@ app.get('/admin/resumes', requireAdmin, async (req, res) => {
   }
 })
 
+// --- ADMIN: Update status and add comments ---
 app.put('/admin/resumes/:id/review', requireAdmin, async (req, res) => {
   try {
     const status = String(req.body.status || '')
-    if (!['Pending', 'Approved', 'Rejected'].includes(status))
+    if (!['Pending Review', 'Approved', 'Rejected'].includes(status))
       return res.status(400).json({ error: 'Invalid status' })
     const comment = String(req.body.admin_comment || '').trim().slice(0, 1000)
     const [rows] = await db.execute(
@@ -426,11 +472,11 @@ app.put('/admin/resumes/:id/review', requireAdmin, async (req, res) => {
       [status, comment, req.user.id, req.params.id]
     )
     if (!rows.length) return res.status(404).json({ error: 'Resume not found' })
-    await auditLog(req.user.id, 'RESUME_' + status.toUpperCase(), `Resume ID: ${req.params.id}`)
+    await auditLog(req.user.id, 'RESUME_REVIEWED', `Resume ID: ${req.params.id} | Status: ${status}`)
     res.json({ ok: true })
   } catch (err) {
     console.error('Admin review error:', err.message)
-    res.status(500).json({ error: 'Could not save review' })
+    res.status(500).json({ error: 'Could not update review' })
   }
 })
 

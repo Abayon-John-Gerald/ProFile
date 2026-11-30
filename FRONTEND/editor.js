@@ -309,6 +309,118 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     }
   }
 
+  // --- SUBMIT TO ADMIN LOGIC ---
+  window.submitToAdmin = async function () {
+    const token = localStorage.getItem('profile_token')
+    if (!token) return alert('Please login first.')
+
+    // We need the resume ID. Assuming the URL has ?id=...
+    const urlParams = new URLSearchParams(window.location.search)
+    const resumeId = urlParams.get('id')
+
+    if (!resumeId) {
+      return alert("This resume hasn't been saved to your account yet. Please build it again from the form to save it, then submit.")
+    }
+
+    // Show the custom modal (HTML to be added in template files)
+    document.getElementById('submitModal').style.display = 'flex'
+  }
+
+  window.confirmSubmit = async function () {
+    const category = document.getElementById('sub-category').value
+    const college = document.getElementById('sub-college').value
+    const program = document.getElementById('sub-program').value
+    const year = document.getElementById('sub-year').value
+    const urlParams = new URLSearchParams(window.location.search)
+    const resumeId = urlParams.get('id')
+    const token = localStorage.getItem('profile_token')
+
+    if (!category || !college) return alert('Please select a category and college.')
+
+    try {
+      const btn = document.getElementById('btnConfirmSubmit')
+      btn.textContent = 'Sending...'
+      btn.disabled = true
+
+      const res = await fetch(`${SERVER}/api/resumes/${resumeId}/submit`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ category, college, program, year_level: year })
+      })
+
+      if (!res.ok) throw new Error('Failed to submit')
+
+      alert('Resume successfully sent to Admin for review!')
+      document.getElementById('submitModal').style.display = 'none'
+      btn.textContent = 'Send to Admin'
+      btn.disabled = false
+    } catch (e) {
+      alert('Error submitting resume. Please try again.')
+      document.getElementById('btnConfirmSubmit').textContent = 'Send to Admin'
+      document.getElementById('btnConfirmSubmit').disabled = false
+    }
+  }
+
+  // --- SAVE RESUME & GET ID LOGIC ---
+  window.saveResume = async function () {
+    const token = localStorage.getItem('profile_token')
+    if (!token) return alert('Please login first.')
+
+    const btn = document.getElementById('btnSaveResume')
+    const originalText = btn ? btn.innerHTML : 'Save'
+    if (btn) { btn.innerHTML = 'Saving...'; btn.disabled = true }
+
+    try {
+      // 1. Gather the form data from the draft/latest storage
+      const raw = localStorage.getItem('profile_form_latest') || localStorage.getItem('profile_form_draft_t' + templateNum)
+      if (!raw) throw new Error('No data to save')
+      const data = JSON.parse(raw)
+
+      const urlParams = new URLSearchParams(window.location.search)
+      let resumeId = urlParams.get('id')
+
+      if (resumeId) {
+        // UPDATE existing resume
+        const res = await fetch(`/api/resumes/${resumeId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({
+            title: data.name ? data.name + "'s Resume" : 'Untitled Resume',
+            template_num: parseInt(templateNum, 10),
+            resume_data: data
+          })
+        })
+        if (!res.ok) throw new Error('Failed to update')
+      } else {
+        // CREATE new resume
+        const res = await fetch('/api/resumes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({
+            title: data.name ? data.name + "'s Resume" : 'Untitled Resume',
+            template_num: parseInt(templateNum, 10),
+            resume_data: data
+          })
+        })
+        if (!res.ok) throw new Error('Failed to save')
+        const result = await res.json()
+        resumeId = result.id
+
+        // Update URL so "Submit to Admin" works immediately without refreshing
+        const newUrl = new URL(window.location.href)
+        newUrl.searchParams.set('id', resumeId)
+        window.history.replaceState({}, '', newUrl)
+      }
+
+      alert('Resume saved successfully! You can now submit it to Admin.')
+    } catch (e) {
+      console.error(e)
+      alert('Error saving resume. Make sure you have built the resume first.')
+    } finally {
+      if (btn) { btn.innerHTML = originalText; btn.disabled = false }
+    }
+  }
+
   function scaleResumePreview() {
     const wrapper = document.querySelector('.canvas-area');
     const resumeEl = document.getElementById('resume');
