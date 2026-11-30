@@ -64,6 +64,25 @@ async function seedAdmin() {
 }
 seedAdmin()
 
+// ── SCHEMA UPGRADE (safe to run on every start) ──
+async function ensureSchema() {
+  try {
+    await db.execute(`ALTER TABLE resumes
+      ADD COLUMN IF NOT EXISTS category VARCHAR(20),
+      ADD COLUMN IF NOT EXISTS college VARCHAR(20),
+      ADD COLUMN IF NOT EXISTS program VARCHAR(120),
+      ADD COLUMN IF NOT EXISTS year_level VARCHAR(20),
+      ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'Pending',
+      ADD COLUMN IF NOT EXISTS admin_comment TEXT,
+      ADD COLUMN IF NOT EXISTS reviewed_by INTEGER,
+      ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP`)
+    console.log('✓ Resume review columns ready')
+  } catch (e) {
+    console.error('Schema upgrade failed:', e.message)
+  }
+}
+ensureSchema()
+
 // ── AUTH MIDDLEWARE ──
 function requireAuth(req, res, next) {
   const header = req.headers['authorization']
@@ -296,8 +315,14 @@ app.put('/api/resumes/:id', requireAuth, async (req, res) => {
   try {
     const { title, template_num, resume_data } = req.body
     await db.execute(
-      'UPDATE resumes SET title = ?, template_num = ?, resume_data = ? WHERE id = ? AND user_id = ?',
-      [title, template_num, JSON.stringify(resume_data), req.params.id, req.user.id]
+      `UPDATE resumes SET title = ?, template_num = ?, resume_data = ?,
+         category = COALESCE(?, category), college = COALESCE(?, college),
+         program = COALESCE(?, program), year_level = COALESCE(?, year_level)
+       WHERE id = ? AND user_id = ?`,
+      [title, template_num, JSON.stringify(resume_data),
+       req.body.category || null, req.body.college || null,
+       req.body.program || null, req.body.year_level || null,
+       req.params.id, req.user.id]
     )
     await auditLog(req.user.id, 'RESUME_UPDATED', `Resume ID: ${req.params.id}`)
     res.json({ ok: true })
@@ -367,6 +392,45 @@ app.get('/admin/audit', requireAdmin, async (req, res) => {
     res.json(rows)
   } catch {
     res.status(500).json({ error: 'Could not fetch audit logs' })
+  }
+})
+
+app.get('/admin/resumes', requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT r.id, r.title, r.template_num, r.category, r.college, r.program, r.year_level,
+              COALESCE(r.status, 'Pending') AS status, r.admin_comment,
+              COALESCE(r.updated_at, r.created_at) AS updated_at,
+              u.full_name, u.username
+       FROM resumes r
+       JOIN users u ON u.id = r.user_id
+       ORDER BY COALESCE(r.updated_at, r.created_at) DESC
+       LIMIT 500`
+    )
+    res.json(rows)
+  } catch (err) {
+    console.error('Admin resumes error:', err.message)
+    res.status(500).json({ error: 'Could not fetch resumes' })
+  }
+})
+
+app.put('/admin/resumes/:id/review', requireAdmin, async (req, res) => {
+  try {
+    const status = String(req.body.status || '')
+    if (!['Pending', 'Approved', 'Rejected'].includes(status))
+      return res.status(400).json({ error: 'Invalid status' })
+    const comment = String(req.body.admin_comment || '').trim().slice(0, 1000)
+    const [rows] = await db.execute(
+      `UPDATE resumes SET status = ?, admin_comment = ?, reviewed_by = ?, reviewed_at = NOW()
+       WHERE id = ? RETURNING id`,
+      [status, comment, req.user.id, req.params.id]
+    )
+    if (!rows.length) return res.status(404).json({ error: 'Resume not found' })
+    await auditLog(req.user.id, 'RESUME_' + status.toUpperCase(), `Resume ID: ${req.params.id}`)
+    res.json({ ok: true })
+  } catch (err) {
+    console.error('Admin review error:', err.message)
+    res.status(500).json({ error: 'Could not save review' })
   }
 })
 

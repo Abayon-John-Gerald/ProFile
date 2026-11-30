@@ -1,133 +1,540 @@
 <!DOCTYPE html>
-
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <title>Admin Panel</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProFile — Admin Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body{
-      font-family: Arial, sans-serif;
-      background:#f4f4f4;
-      margin:0;
-      padding:20px;
+    :root {
+      --blue-dark: #0B2A5B;
+      --blue-main: #1E4E9C;
+      --blue-light: #E8F0FE;
+      --accent-green: #2E7D32;
+      --accent-yellow: #F9A825;
+      --text: #1A1A18;
+      --muted: #6B7280;
+      --bg: #F3F4F6;
     }
 
-    h2{
-      margin-bottom:10px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    button{
-      padding:8px 12px;
-      margin-right:10px;
-      cursor:pointer;
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
 
-    table{
-      width:100%;
-      border-collapse:collapse;
-      margin-top:15px;
-      background:white;
+    /* NAV BAR */
+    .navbar {
+      background: var(--blue-dark);
+      color: white;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
-    th, td{
-      border:1px solid #ccc;
-      padding:8px;
-      font-size:14px;
-      text-align:left;
+    .navbar-brand {
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    th{
-      background:#eee;
+    .navbar-brand span {
+      color: var(--accent-yellow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: white;
+    }
+
+    .btn-signout {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 16px;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-signout:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* MAIN CONTENT */
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 8px;
+    }
+
+    .header-sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    /* FILTERS */
+    .filters {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      background: white;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .filters select,
+    .filters input {
+      padding: 10px 14px;
+      border: 1px solid #D1D5DB;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      flex: 1;
+      outline: none;
+    }
+
+    .filters select:focus,
+    .filters input:focus {
+      border-color: var(--blue-main);
+    }
+
+    /* TABLE */
+    .table-container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      padding: 16px;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid #E5E7EB;
+      font-size: 14px;
+    }
+
+    tr:hover {
+      background: #F9FAFB;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge.pending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge.approved {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .badge.rejected {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .btn-review {
+      background: var(--blue-main);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-review:hover {
+      background: var(--blue-dark);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      color: var(--blue-dark);
+      margin-bottom: 16px;
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 100px;
+      padding: 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      font-family: inherit;
+      margin-bottom: 16px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .btn-cancel {
+      background: #E5E7EB;
+      color: #374151;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-approve {
+      background: #10B981;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-reject {
+      background: #EF4444;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
     }
   </style>
-
 </head>
 
 <body>
 
-  <h2>Admin Panel</h2>
+  <!-- NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">Pro<span>File</span> | Admin Portal</div>
+    <div class="nav-links">
+      <a id="navResumes" class="active" onclick="showView('resumes')">Resumes Dashboard</a>
+      <a id="navAudit" onclick="showView('audit')">Audit Logs</a>
+      <a href="/index.html">Student View</a>
+      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+    </div>
+  </nav>
 
-<button onclick="goBack()">⬅ Back</button> <button onclick="loadLogs()">Load Audit Logs</button>
+  <div class="container" id="viewResumes">
+    <h1 class="header-title">Resume Submissions</h1>
+    <p class="header-sub">Review, sort, and approve student resumes for SPES, LGIP, and Graduation.</p>
 
-  <table>
-    <thead>
-      <tr>
-        <th>User</th>
-        <th>Action</th>
-        <th>Details</th>
-        <th>Date</th>
-      </tr>
-    </thead>
-    <tbody id="logsTable"></tbody>
-  </table>
+    <!-- FILTERS -->
+    <div class="filters">
+      <select id="filterCategory" onchange="renderTable()">
+        <option value="">All Categories (SPES, LGIP, Grad)</option>
+        <option value="SPES">SPES</option>
+        <option value="LGIP">LGIP</option>
+        <option value="Graduation">Graduation</option>
+      </select>
+      <select id="filterCollege" onchange="renderTable()">
+        <option value="">All Colleges</option>
+        <option value="CEAS">College of Education, Arts and Sciences</option>
+        <option value="CBA">College of Business and Accountancy</option>
+        <option value="CCS">College of Computer Studies</option>
+        <option value="CHTM">College of Hospitality and Tourism Management</option>
+        <option value="CAHS">College of Allied Health Studies</option>
 
-<script>
+      </select>
+      <input type="text" id="searchInput" placeholder="Search by student name..." oninput="renderTable()">
+    </div>
 
-const token = localStorage.getItem("profile_token");
-const user  = JSON.parse(localStorage.getItem("profile_user") || "null");
+    <!-- TABLE -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Category</th>
+            <th>Program / Year</th>
+            <th>Status</th>
+            <th>Date Submitted</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="resumeTableBody">
+          <tr>
+            <td colspan="6" style="text-align:center;padding:32px;color:#6B7280;">Loading resumes...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-if (!token || !user) {
-  window.location.href = "admin-login.html";
-} else if (user.role !== "admin") {
-  alert("Admins only");
-  window.location.href = "index.html";
-}
+  <!-- AUDIT LOGS -->
+  <div class="container" id="viewAudit" style="display:none">
+    <h1 class="header-title">Audit Logs</h1>
+    <p class="header-sub">Most recent activity across the system.</p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr><th>User</th><th>Action</th><th>Details</th><th>Date</th></tr>
+        </thead>
+        <tbody id="auditBody">
+          <tr><td colspan="4" style="text-align:center;padding:32px;color:#6B7280;">Loading logs...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-function goBack(){
-  localStorage.removeItem("profile_token");
-  localStorage.removeItem("profile_user");
-  window.location.href = "admin-login.html";
-}
+  <!-- REVIEW MODAL -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+      <h3>Review Resume</h3>
+      <p id="modalStudentName" style="color:#6B7280;margin-bottom:16px;font-size:14px;"></p>
 
-/* 📜 LOAD AUDIT LOGS */
-async function loadLogs(){
-  try{
-    const res = await fetch("/admin/audit", {
-      headers:{ "Authorization": "Bearer " + token }
-    });
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:8px;">Comments / Feedback for
+        Student</label>
+      <textarea id="adminComment"
+        placeholder="e.g. Please fix the grammar in your work experience section, and add a photo."></textarea>
 
-    const data = await res.json().catch(() => ({}));
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-reject" onclick="submitReview('Rejected')">Reject / Needs Revision</button>
+        <button class="btn-approve" onclick="submitReview('Approved')">Approve Resume</button>
+      </div>
+    </div>
+  </div>
 
-    if (res.status === 401) {
-      alert("Session expired, please log in again");
-      localStorage.removeItem("profile_token");
-      localStorage.removeItem("profile_user");
-      window.location.href = "admin-login.html";
-      return;
+  <script>
+    const token = localStorage.getItem('profile_token')
+    let me = null
+    try { me = JSON.parse(localStorage.getItem('profile_user') || 'null') } catch { }
+
+    if (!token || !me) {
+      window.location.href = '/admin-login.html'
+    } else if (me.role !== 'admin') {
+      alert('Admins only')
+      window.location.href = '/index.html'
     }
 
-    if (!res.ok || !Array.isArray(data)) {
-      alert("Error " + res.status + ": " + (data.error || "unexpected response"));
-      return;
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ))
+
+    function clearSession() {
+      localStorage.removeItem('profile_token')
+      localStorage.removeItem('profile_user')
     }
 
-    const table = document.getElementById("logsTable");
-    table.innerHTML = "";
+    function signOut() {
+      fetch('/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } })
+        .catch(() => { })
+        .finally(() => {
+          clearSession()
+          window.location.href = '/admin-login.html'
+        })
+    }
 
-    data.forEach(log=>{
-      const row = document.createElement("tr");
-      const cells = [
-        log.username || log.user_id,
-        log.action,
-        log.details,
-        new Date(log.created_at).toLocaleString()
-      ];
-      cells.forEach(text => {
-        const td = document.createElement("td");
-        td.textContent = text ?? "";
-        row.appendChild(td);
-      });
-      table.appendChild(row);
-    });
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, ...(options.headers || {}) }
+      })
+      if (res.status === 401) {
+        clearSession()
+        alert('Session expired, please log in again')
+        window.location.href = '/admin-login.html'
+        throw new Error('Session expired')
+      }
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'))
+      return data
+    }
 
-  }catch(err){
-    console.error(err);
-    alert("Failed to load logs: " + err.message);
-  }
-}
+    let allResumes = []
+    let currentResumeId = null
+    let auditLoaded = false
 
-</script>
+    function showView(name) {
+      document.getElementById('viewResumes').style.display = name === 'resumes' ? '' : 'none'
+      document.getElementById('viewAudit').style.display = name === 'audit' ? '' : 'none'
+      document.getElementById('navResumes').classList.toggle('active', name === 'resumes')
+      document.getElementById('navAudit').classList.toggle('active', name === 'audit')
+      if (name === 'audit') loadAuditLogs()
+    }
 
+    async function loadResumes() {
+      try {
+        allResumes = await api('/admin/resumes')
+        renderTable()
+      } catch (e) {
+        console.error(e)
+        document.getElementById('resumeTableBody').innerHTML =
+          `<tr><td colspan="6" style="text-align:center;padding:32px;color:red;">Error loading resumes: ${esc(e.message)}</td></tr>`
+      }
+    }
+
+    function renderTable() {
+      const categoryFilter = document.getElementById('filterCategory').value
+      const collegeFilter = document.getElementById('filterCollege').value
+      const search = document.getElementById('searchInput').value.trim().toLowerCase()
+
+      const filtered = allResumes.filter(r => {
+        if (categoryFilter && r.category !== categoryFilter) return false
+        if (collegeFilter && r.college !== collegeFilter) return false
+        if (search && !(r.full_name || '').toLowerCase().includes(search)) return false
+        return true
+      })
+
+      const tbody = document.getElementById('resumeTableBody')
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:#6B7280;">No resumes found.</td></tr>`
+        return
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const status = r.status || 'Pending'
+        let badgeClass = 'pending'
+        if (status === 'Approved') badgeClass = 'approved'
+        if (status === 'Rejected') badgeClass = 'rejected'
+
+        return `
+          <tr>
+            <td><strong>${esc(r.full_name)}</strong><br><span style="color:#6B7280;font-size:12px;">${esc(r.title)}</span></td>
+            <td>${esc(r.category || 'N/A')}</td>
+            <td>${esc(r.program || 'N/A')} <br><span style="color:#6B7280;font-size:12px;">${esc(r.year_level || '')}</span></td>
+            <td><span class="badge ${badgeClass}">${esc(status)}</span></td>
+            <td>${new Date(r.updated_at).toLocaleDateString()}</td>
+            <td>
+              <button class="btn-review" onclick="openModal(${Number(r.id)})">Review</button>
+            </td>
+          </tr>
+        `
+      }).join('')
+    }
+
+    function openModal(id) {
+      const r = allResumes.find(x => Number(x.id) === id)
+      if (!r) return
+      currentResumeId = id
+      document.getElementById('modalStudentName').textContent = 'Student: ' + r.full_name
+      document.getElementById('adminComment').value = r.admin_comment || ''
+      document.getElementById('reviewModal').style.display = 'flex'
+    }
+
+    function closeModal() {
+      document.getElementById('reviewModal').style.display = 'none'
+    }
+
+    async function submitReview(status) {
+      const comment = document.getElementById('adminComment').value
+      try {
+        await api(`/admin/resumes/${currentResumeId}/review`, {
+          method: 'PUT',
+          body: JSON.stringify({ status, admin_comment: comment })
+        })
+        closeModal()
+        loadResumes()
+        auditLoaded = false
+      } catch (e) {
+        alert('Failed to save review: ' + e.message)
+      }
+    }
+
+    async function loadAuditLogs() {
+      const body = document.getElementById('auditBody')
+      try {
+        const logs = await api('/admin/audit')
+        auditLoaded = true
+        if (!logs.length) {
+          body.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:32px;color:#6B7280;">No activity yet.</td></tr>`
+          return
+        }
+        body.innerHTML = logs.map(l => `
+          <tr>
+            <td>${esc(l.username || l.user_id)}</td>
+            <td>${esc(l.action)}</td>
+            <td>${esc(l.details)}</td>
+            <td>${new Date(l.created_at).toLocaleString()}</td>
+          </tr>
+        `).join('')
+      } catch (e) {
+        console.error(e)
+        body.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:32px;color:red;">Error loading logs: ${esc(e.message)}</td></tr>`
+      }
+    }
+
+    // Initial load
+    if (token && me && me.role === 'admin') loadResumes()
+  </script>
 </body>
+
 </html>
