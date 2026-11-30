@@ -20,14 +20,16 @@ body {
 }
 
 :root {
-  --bg: #EDEAE3;
-  --surface: #F7F5F0;
-  --border: #D4CFC4;
-  --accent: #2B3A2E;
-  --accent-lt: #4A6350;
-  --sage: #8FB89A;
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --border: #D1D5DB;
+  --accent: #0B2A5B;
+  /* Navy Blue for section icons */
+  --accent-lt: #1E4E9C;
+  /* Blue for focus states */
+  --sage: #E8F0FE;
   --text: #1A1A18;
-  --muted: #7A776E;
+  --muted: #6B7280;
 }
 
 body {
@@ -53,12 +55,12 @@ body {
 .logo {
   font-family: "DM Serif Display", serif;
   font-size: 18px;
-  color: #EDE9DF;
+  color: #FFFFFF;
   text-decoration: none;
 }
 
 .logo span {
-  color: var(--sage);
+  color: var(--yellow);
 }
 
 .btn-skip {
@@ -72,7 +74,7 @@ body {
 }
 
 .btn-skip:hover {
-  color: #EDE9DF;
+  color: #FFFFFF;
   background: rgba(255, 255, 255, 0.06);
 }
 
@@ -182,7 +184,7 @@ body {
 
 .paper-btn.active {
   background: var(--accent);
-  color: #EDE9DF;
+  color: #FFFFFF;
 }
 
 .paper-btn:not(.active):hover {
@@ -202,24 +204,26 @@ body {
 .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   padding: 10px 14px;
   cursor: pointer;
   user-select: none;
-  transition: background 0.12s;
-}
-
-.section-header:hover {
-  background: var(--bg);
 }
 
 .section-title-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text);
+  color: #1A1A18;
+  flex: 1;
+  /* This keeps the text left-aligned and prevents centering */
+  text-align: left;
+}
+
+.section-header:hover {
+  background: var(--bg);
 }
 
 .section-icon {
@@ -227,7 +231,7 @@ body {
   height: 24px;
   border-radius: 6px;
   background: var(--accent);
-  color: #EDE9DF;
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 500;
   display: flex;
@@ -403,8 +407,8 @@ body {
 .btn-build {
   width: 100%;
   height: 42px;
-  background: var(--accent);
-  color: #EDE9DF;
+  background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%);
+  color: #FFFFFF;
   border: none;
   border-radius: 8px;
   font-family: "DM Sans", sans-serif;

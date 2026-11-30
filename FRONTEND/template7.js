@@ -487,18 +487,27 @@ initResumeEditor({
             });
         }
 
-        // ==========================================
+                // ==========================================
         // FIXED NAME, JOB TITLE, AND SUMMARY
         // ==========================================
 
         const header = `
-            <div style="margin-left:20px;">
+            <div style="
+                margin-left:20px;
+                width: 100%;
+                max-width: 520px;
+                box-sizing: border-box;
+                overflow-wrap: anywhere;
+                word-wrap: break-word;
+                word-break: break-word;
+            ">
                 <div style="
                     font-family:'Playfair Display',serif;
                     font-size:${fontSize * 2.2}px;
                     font-weight:700;
                     text-transform:uppercase;
                     margin-bottom:6px;
+                    line-height: 1.15;
                 ">
                     ${esc(data.name)}
                 </div>
@@ -506,6 +515,7 @@ initResumeEditor({
                 <div style="
                     font-size:${fontSize + 3}px;
                     margin-bottom:12px;
+                    line-height: 1.3;
                 ">
                     ${esc(data.jobtitle)}
                 </div>
@@ -515,6 +525,8 @@ initResumeEditor({
                         ? `<div style="
                             font-size:${fontSize + 1}px;
                             line-height:1.45;
+                            max-height: 130px;
+                            overflow: hidden;
                         ">
                             ${esc(data.summary)}
                         </div>`

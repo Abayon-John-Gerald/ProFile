@@ -907,7 +907,7 @@ initResumeEditor({
        Other sections follow the selected order.
        ========================================================= */
 
-    let main = `
+        let main = `
       <div style="
         font-family:'DM Sans',sans-serif;
         box-sizing:border-box;
@@ -948,7 +948,7 @@ initResumeEditor({
     // Summary is intentionally fixed in the main column.
     if (data.summary && String(data.summary).trim()) {
       main += `
-        <div style="${Z}margin-bottom:12px;">
+        <div style="margin-bottom:12px;"> <!-- REMOVED ${Z} HERE -->
           ${mainHead('Profile Info')}
 
           <div style="
