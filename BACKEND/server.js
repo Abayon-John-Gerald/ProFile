@@ -45,6 +45,18 @@ async function auditLog(userId, action, details = '') {
   }
 }
 
+// Puts a message in a student's inbox. Never throws, so a failed notice can't break the caller.
+async function notify(userId, resumeId, type, title, message) {
+  try {
+    await db.execute(
+      'INSERT INTO notifications (user_id, resume_id, type, title, message) VALUES (?, ?, ?, ?, ?)',
+      [userId, resumeId, type, title, message]
+    )
+  } catch (e) {
+    console.warn('Notification failed:', e.message)
+  }
+}
+
 const clean = (v, max = 200) => String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, max)
 
 async function seedAdmin() {
@@ -90,7 +102,18 @@ async function ensureSchema() {
       ADD COLUMN IF NOT EXISTS admin_comment TEXT,
       ADD COLUMN IF NOT EXISTS reviewed_by INTEGER,
       ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMP`)
-    console.log('✓ Resume review columns ready')
+    await db.execute(`CREATE TABLE IF NOT EXISTS notifications (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      resume_id INTEGER,
+      type VARCHAR(20) DEFAULT 'info',
+      title VARCHAR(120) NOT NULL,
+      message TEXT,
+      is_read BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    )`)
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_read)')
+    console.log('✓ Resume review columns and notifications table ready')
   } catch (e) {
     console.error('Schema upgrade failed:', e.message)
   }
@@ -384,6 +407,44 @@ app.put('/api/resumes/:id/submit', requireAuth, async (req, res) => {
   }
 })
 
+// --- STUDENT: Inbox ---
+app.get('/api/notifications', requireAuth, async (req, res) => {
+  try {
+    const [items] = await db.query(
+      `SELECT id, resume_id, type, title, message, is_read, created_at
+       FROM notifications WHERE user_id = ?
+       ORDER BY created_at DESC, id DESC LIMIT 50`,
+      [req.user.id]
+    )
+    const [c] = await db.query(
+      'SELECT COUNT(*) AS count FROM notifications WHERE user_id = ? AND is_read = FALSE',
+      [req.user.id]
+    )
+    res.json({ unread: c[0].count, items })
+  } catch (err) {
+    console.error('Notifications error:', err.message)
+    res.status(500).json({ error: 'Could not fetch notifications' })
+  }
+})
+
+app.put('/api/notifications/read-all', requireAuth, async (req, res) => {
+  try {
+    await db.execute('UPDATE notifications SET is_read = TRUE WHERE user_id = ? AND is_read = FALSE', [req.user.id])
+    res.json({ ok: true })
+  } catch {
+    res.status(500).json({ error: 'Could not update notifications' })
+  }
+})
+
+app.put('/api/notifications/:id/read', requireAuth, async (req, res) => {
+  try {
+    await db.execute('UPDATE notifications SET is_read = TRUE WHERE id = ? AND user_id = ?', [req.params.id, req.user.id])
+    res.json({ ok: true })
+  } catch {
+    res.status(500).json({ error: 'Could not update notification' })
+  }
+})
+
 // ── ADMIN ROUTES ──
 app.get('/admin/stats', requireAdmin, async (req, res) => {
   try {
@@ -468,11 +529,20 @@ app.put('/admin/resumes/:id/review', requireAdmin, async (req, res) => {
     const comment = String(req.body.admin_comment || '').trim().slice(0, 1000)
     const [rows] = await db.execute(
       `UPDATE resumes SET status = ?, admin_comment = ?, reviewed_by = ?, reviewed_at = NOW()
-       WHERE id = ? RETURNING id`,
+       WHERE id = ? RETURNING id, user_id, title`,
       [status, comment, req.user.id, req.params.id]
     )
     if (!rows.length) return res.status(404).json({ error: 'Resume not found' })
     await auditLog(req.user.id, 'RESUME_REVIEWED', `Resume ID: ${req.params.id} | Status: ${status}`)
+
+    // Tell the student (shows up in their inbox)
+    const r = rows[0]
+    const note = comment ? `\n\nAdmin comment: ${comment}` : ''
+    if (status === 'Approved') {
+      await notify(r.user_id, r.id, 'approved', 'Resume approved', `Your resume "${r.title}" was approved by the admin.${note}`)
+    } else if (status === 'Rejected') {
+      await notify(r.user_id, r.id, 'rejected', 'Resume needs revision', `Your resume "${r.title}" needs revision before it can be approved.${note}`)
+    }
     res.json({ ok: true })
   } catch (err) {
     console.error('Admin review error:', err.message)
