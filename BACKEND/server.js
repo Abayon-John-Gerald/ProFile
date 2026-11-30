@@ -49,14 +49,28 @@ const clean = (v, max = 200) => String(v || '').replace(/[\r\n]+/g, ' ').trim().
 
 async function seedAdmin() {
   try {
-    const [rows] = await db.execute('SELECT COUNT(*) as count FROM users')
-    if (rows[0].count === 0) {
-      const hashed = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 10)
+    // 1. Check if this specific admin already exists
+    const [rows] = await db.execute(
+      'SELECT id FROM users WHERE username = ?',
+      ['gccejpsu@gordoncollege.edu.ph']
+    )
+
+    const hashed = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'Gordoncollegeceas@1', 10)
+
+    if (rows.length === 0) {
+      // 2. If they don't exist, create them
       await db.execute(
         'INSERT INTO users (full_name, username, password, role) VALUES (?, ?, ?, ?)',
-        ['Administrator', 'admin', hashed, 'admin']
+        ['Gordon College CEJPSU', 'gccejpsu@gordoncollege.edu.ph', hashed, 'admin']
       )
-      console.log('✓ Default admin created (check ADMIN_PASSWORD env)')
+      console.log('✓ Default admin created (gccejpsu@gordoncollege.edu.ph)')
+    } else {
+      // 3. If they do exist, ensure they have the correct password and admin role
+      await db.execute(
+        'UPDATE users SET password = ?, role = ? WHERE username = ?',
+        [hashed, 'admin', 'gccejpsu@gordoncollege.edu.ph']
+      )
+      console.log('✓ Admin account verified and updated (gccejpsu@gordoncollege.edu.ph)')
     }
   } catch (e) {
     console.error('Seed admin failed:', e.message)
@@ -154,7 +168,19 @@ app.post('/auth/login', async (req, res) => {
       { expiresIn: '7d' }
     )
     await auditLog(user.id, 'LOGIN', `Username: ${username}`)
-    res.json({ ok: true, token, id: user.id, username: user.username, role: user.role, fullname: user.full_name })
+
+    // NEW: Detect if the user is an admin and instruct the frontend to redirect
+    const redirectUrl = user.role === 'admin' ? 'admin.html' : null
+
+    res.json({
+      ok: true,
+      token,
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      fullname: user.full_name,
+      redirect: redirectUrl
+    })
   } catch (err) {
     console.error('Login error:', err)
     res.status(500).json({ error: 'Server error' })
