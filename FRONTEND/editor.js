@@ -11,6 +11,91 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     letter: { w: 816, h: 1056 }
   }
 
+  // --- POPUP (replaces alert() with an in-page dialog) ---
+  // showPopup({ type: 'success' | 'error' | 'info', title, message, buttonText })
+  // Returns a promise that resolves when the popup is closed.
+  function showPopup({ type = 'info', title = '', message = '', buttonText = 'OK' } = {}) {
+    return new Promise(resolve => {
+      if (!document.getElementById('pf-popup-style')) {
+        const style = document.createElement('style')
+        style.id = 'pf-popup-style'
+        style.textContent = `
+          .pf-popup-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 99999; animation: pfFade 0.15s ease; }
+          .pf-popup { background: #fff; color: #1a1a18; width: 100%; max-width: 380px; border-radius: 14px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); font-family: 'DM Sans', Arial, sans-serif; animation: pfPop 0.18s ease; }
+          .pf-popup-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
+          .pf-popup-icon.success { background: #dcf5e4; color: #1f9d55; }
+          .pf-popup-icon.error { background: #fde2e0; color: #d64541; }
+          .pf-popup-icon.info { background: #e6eefc; color: #2f5fb3; }
+          .pf-popup-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+          .pf-popup-message { font-size: 14px; line-height: 1.5; color: #5b6270; margin: 0 0 20px; }
+          .pf-popup-btn { min-width: 110px; padding: 10px 22px; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; }
+          .pf-popup-btn.success { background: #1f9d55; }
+          .pf-popup-btn.error { background: #d64541; }
+          .pf-popup-btn.info { background: #2f5fb3; }
+          .pf-popup-btn:hover { filter: brightness(0.92); }
+          @keyframes pfFade { from { opacity: 0; } to { opacity: 1; } }
+          @keyframes pfPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+          @media (prefers-reduced-motion: reduce) { .pf-popup-overlay, .pf-popup { animation: none; } }
+        `
+        document.head.appendChild(style)
+      }
+
+      const old = document.getElementById('pf-popup')
+      if (old) old.remove()
+
+      const icons = {
+        success: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        error: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="7" x2="12" y2="13"/><circle cx="12" cy="17" r="0.5"/></svg>',
+        info: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="7.5" r="0.5"/></svg>'
+      }
+      const kind = icons[type] ? type : 'info'
+
+      const overlay = document.createElement('div')
+      overlay.id = 'pf-popup'
+      overlay.className = 'pf-popup-overlay'
+      overlay.setAttribute('role', 'dialog')
+      overlay.setAttribute('aria-modal', 'true')
+
+      const box = document.createElement('div')
+      box.className = 'pf-popup'
+
+      const icon = document.createElement('div')
+      icon.className = 'pf-popup-icon ' + kind
+      icon.innerHTML = icons[kind]
+
+      const h = document.createElement('h3')
+      h.className = 'pf-popup-title'
+      h.textContent = title
+
+      const p = document.createElement('p')
+      p.className = 'pf-popup-message'
+      p.textContent = message
+
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'pf-popup-btn ' + kind
+      btn.textContent = buttonText
+
+      box.append(icon, h, p, btn)
+      overlay.appendChild(box)
+      document.body.appendChild(overlay)
+
+      function close() {
+        document.removeEventListener('keydown', onKey, true)
+        overlay.remove()
+        resolve()
+      }
+      function onKey(e) {
+        if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close() }
+      }
+
+      btn.addEventListener('click', close)
+      overlay.addEventListener('click', e => { if (e.target === overlay) close() })
+      document.addEventListener('keydown', onKey, true)
+      btn.focus()
+    })
+  }
+
   function applyPaperSize(size) {
     const s = PAPER_SIZES[size] || PAPER_SIZES.a4
     const resume = document.getElementById('resume')
@@ -312,14 +397,20 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   // --- SUBMIT TO ADMIN LOGIC ---
   window.submitToAdmin = async function () {
     const token = localStorage.getItem('profile_token')
-    if (!token) return alert('Please login first.')
+    if (!token) {
+      return showPopup({ type: 'error', title: 'Please log in', message: 'You need to be logged in to submit your resume.' })
+    }
 
     // We need the resume ID. Assuming the URL has ?id=...
     const urlParams = new URLSearchParams(window.location.search)
     const resumeId = urlParams.get('id')
 
     if (!resumeId) {
-      return alert("This resume hasn't been saved to your account yet. Please build it again from the form to save it, then submit.")
+      return showPopup({
+        type: 'info',
+        title: 'Save your resume first',
+        message: "This resume hasn't been saved to your account yet. Click Save first, then submit it to the admin."
+      })
     }
 
     // Show the custom modal (HTML to be added in template files)
@@ -335,12 +426,17 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const resumeId = urlParams.get('id')
     const token = localStorage.getItem('profile_token')
 
-    if (!category || !college) return alert('Please select a category and college.')
+    if (!category || !college) {
+      return showPopup({ type: 'error', title: 'Missing information', message: 'Please select a category and college.' })
+    }
+
+    const btn = document.getElementById('btnConfirmSubmit')
+    const resetBtn = () => {
+      if (btn) { btn.textContent = 'Send to Admin'; btn.disabled = false }
+    }
 
     try {
-      const btn = document.getElementById('btnConfirmSubmit')
-      btn.textContent = 'Sending...'
-      btn.disabled = true
+      if (btn) { btn.textContent = 'Sending...'; btn.disabled = true }
 
       const res = await fetch(`${SERVER}/api/resumes/${resumeId}/submit`, {
         method: 'PUT',
@@ -350,21 +446,31 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
       if (!res.ok) throw new Error('Failed to submit')
 
-      alert('Resume successfully sent to Admin for review!')
+      // Close the Submit Resume form first, then show the confirmation on its own
+      resetBtn()
       document.getElementById('submitModal').style.display = 'none'
-      btn.textContent = 'Send to Admin'
-      btn.disabled = false
+      await showPopup({
+        type: 'success',
+        title: 'Resume sent!',
+        message: 'Your resume was sent to the admin for review.'
+      })
     } catch (e) {
-      alert('Error submitting resume. Please try again.')
-      document.getElementById('btnConfirmSubmit').textContent = 'Send to Admin'
-      document.getElementById('btnConfirmSubmit').disabled = false
+      console.error('Submit error:', e)
+      resetBtn()
+      showPopup({
+        type: 'error',
+        title: 'Could not send resume',
+        message: 'Something went wrong while sending your resume. Please check your connection and try again.'
+      })
     }
   }
 
   // --- SAVE RESUME & GET ID LOGIC ---
   window.saveResume = async function () {
     const token = localStorage.getItem('profile_token')
-    if (!token) return alert('Please login first.')
+    if (!token) {
+      return showPopup({ type: 'error', title: 'Please log in', message: 'You need to be logged in to save your resume.' })
+    }
 
     const btn = document.getElementById('btnSaveResume')
     const originalText = btn ? btn.innerHTML : 'Save'
@@ -412,10 +518,18 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
         window.history.replaceState({}, '', newUrl)
       }
 
-      alert('Resume saved successfully! You can now submit it to Admin.')
+      showPopup({
+        type: 'success',
+        title: 'Resume saved',
+        message: 'Your resume was saved to your account. You can now submit it to the admin.'
+      })
     } catch (e) {
       console.error(e)
-      alert('Error saving resume. Make sure you have built the resume first.')
+      showPopup({
+        type: 'error',
+        title: 'Could not save resume',
+        message: 'Make sure you have built the resume first, then try again.'
+      })
     } finally {
       if (btn) { btn.innerHTML = originalText; btn.disabled = false }
     }
