@@ -50,7 +50,19 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   }
 
   function updatePageBreaks(resumeEl) {
+    // 1. Remove existing visual pages if they exist
+    const wrapper = document.querySelector('.canvas-area');
+    const existingPages = wrapper.querySelectorAll('.resume-page');
+    existingPages.forEach(el => {
+      const content = el.querySelector('.text, .img-element, div:not(.page-break-line)');
+      if (content && !resumeEl.contains(content)) {
+        resumeEl.appendChild(content);
+      }
+      el.remove();
+    });
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove());
+
+    // 2. Measure actual content height
     let contentHeight = 0;
     Array.from(resumeEl.children).forEach(child => {
       if (child.classList.contains('page-break-line')) return;
@@ -58,38 +70,42 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       if (bottom > contentHeight) contentHeight = bottom;
     });
 
-    if (contentHeight <= 1123) {
-      resumeEl.style.height = 'auto';
-      resumeEl.style.maxHeight = 'none';
-      resumeEl.style.overflow = 'visible';
-      return;
+    // 3. Determine page count (min 1, max 5)
+    let pages = Math.max(1, Math.ceil(contentHeight / 1123));
+    if (pages > 5) {
+      pages = 5;
+      showPopup({ type: 'error', title: 'Limit Reached', message: 'Your resume is longer than 5 pages. Some content will be cut off.' });
     }
 
-    let pages = Math.ceil(contentHeight / 1123);
-    if (pages > 5) pages = 5;
+    // 4. Hide the raw canvas
+    resumeEl.style.display = 'none';
 
-    for (let i = 1; i < pages; i++) {
-      const line = document.createElement('div');
-      line.className = 'page-break-line';
-      line.style.position = 'absolute';
-      line.style.top = (i * 1123) + 'px';
-      line.style.left = '0';
-      line.style.width = '100%';
-      line.style.borderTop = '2px dashed #1E4E9C';
-      line.style.zIndex = 9999;
-      line.style.pointerEvents = 'none';
-      line.innerHTML = '<span style="position:absolute; right:10px; top:4px; background:#1E4E9C; color:white; padding:2px 8px; border-radius:4px; font-size:10px; font-family:sans-serif; font-weight:bold;">Page ' + (i + 1) + '</span>';
-      resumeEl.appendChild(line);
+    // 5. Create the visual pages
+    for (let i = 0; i < pages; i++) {
+      const pageDiv = document.createElement('div');
+      pageDiv.className = 'resume-page';
+      pageDiv.style.cssText = `
+        width: 794px; height: 1123px; background: white; position: relative; overflow: hidden;
+        margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex-shrink: 0;
+      `;
+
+      // Create an inner wrapper that gets shifted up to reveal the correct slice
+      const inner = document.createElement('div');
+      inner.style.cssText = `
+        position: absolute; top: -${i * 1123}px; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+      `;
+
+      // Clone the entire canvas into the page, but clip it
+      const clone = resumeEl.cloneNode(true);
+      clone.style.display = 'block';
+      inner.appendChild(clone);
+      pageDiv.appendChild(inner);
+
+      wrapper.appendChild(pageDiv);
     }
 
-    if (pages === 5 && contentHeight > 5 * 1123) {
-      resumeEl.style.maxHeight = (5 * 1123) + 'px';
-      resumeEl.style.overflow = 'hidden';
-      showPopup({ type: 'error', title: 'Limit Reached', message: 'Your resume is longer than 5 pages. Some content may be cut off in the PDF.' });
-    } else {
-      resumeEl.style.maxHeight = 'none';
-      resumeEl.style.overflow = 'visible';
-    }
+    setTimeout(scaleResumePreview, 50);
   }
 
   function applyPaperSize(size) {
@@ -277,10 +293,11 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     printStyle.innerHTML = `
       @media print {
         @page { size: A4 portrait; margin: 0; }
-        html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: white !important; }
+        html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; }
         body > *:not(.canvas-area) { display: none !important; }
-        .canvas-area { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; transform: none !important; width: 100% !important; height: auto !important; overflow: visible !important; }
-        #resume { display: block !important; position: relative !important; top: 0 !important; left: 0 !important; box-shadow: none !important; transform: none !important; margin: 0 !important; border: none !important; overflow: visible !important; }
+        .canvas-area { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; background: white !important; }
+        .resume-page { display: none !important; }
+        #resume { display: block !important; position: relative !important; width: 794px !important; min-height: 1123px !important; height: auto !important; box-shadow: none !important; overflow: visible !important; }
         .page-break-line { display: none !important; }
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       }

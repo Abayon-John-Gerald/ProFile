@@ -1081,23 +1081,24 @@
     }
 
     /* ── VIEW RESUME CANVAS ── */
+        /* ── VIEW RESUME CANVAS ── */
     async function viewResume(id, studentName) {
       document.getElementById('viewerName').textContent = studentName + "'s Resume";
       document.getElementById('viewerModal').style.display = 'flex';
       const canvas = document.getElementById('viewerCanvas');
       canvas.innerHTML = '<div style="padding:40px;text-align:center;color:#6B7280;">Loading resume data...</div>';
-
+      
       try {
-        const resume = await api('/api/resumes/' + id);
+        // CHANGED: Use the new admin endpoint
+        const resume = await api('/admin/resumes/' + id);
         let data = typeof resume.resume_data === 'string' ? JSON.parse(resume.resume_data) : resume.resume_data;
-
-        // Ensure custom sections array is safe
+        
         if (!Array.isArray(data.customSections)) data.customSections = [];
-
+        
         const tplNum = parseInt(resume.template_num, 10) || 1;
-
-        // Load the specific template's script if not already loaded
         const scriptId = 'tpl-script-' + tplNum;
+        
+        // Ensure the template script is loaded
         if (!document.getElementById(scriptId)) {
           await new Promise((resolve, reject) => {
             const s = document.createElement('script');
@@ -1109,13 +1110,14 @@
           });
         }
 
-        // Replicate the builder logic from form.html for the preview
+        // Capture the renderer
         window.__previewRenderer = null;
         window.initResumeEditor = function (cfg) {
           if (cfg && typeof cfg.renderFromFormData === 'function') window.__previewRenderer = cfg.renderFromFormData;
         };
 
-        // Force a re-init of the template to capture the renderer
+        // Force a re-init of the template to capture the renderer (since it's already loaded, we just run it again)
+        // We can't easily re-run the script without injecting it again, so we inject it a second time, but we prevent duplicate DOM elements by clearing the canvas
         const s = document.createElement('script');
         s.src = `template${tplNum}.js`;
         s.onload = () => {

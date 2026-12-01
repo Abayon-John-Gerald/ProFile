@@ -984,6 +984,15 @@
         flex: 1;
         min-width: 0;
       }
+
+      #previewOuter {
+        background: #E5E7EB;
+        padding: 24px 0;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
     }
   </style>
 </head>
@@ -1621,21 +1630,27 @@
        PAPER SIZE + PREVIEW SCALING (one function owns the transform)
        =================================================================== */
     function scalePreview() {
-      const outer = document.getElementById('previewOuter')
-      const inner = document.getElementById('previewResume')
-      if (!outer || !inner) return
-      const d = PAPER_SPECS[paperSize] || PAPER_SPECS.a4
-      inner.style.width = d.w + 'px'
-      inner.style.height = d.h + 'px'
-      const parentWidth = outer.parentElement.clientWidth
-      if (!parentWidth) return       // preview panel is hidden (mobile Edit view): fit again when it is shown
-      const avail = parentWidth - 32
-      const scale = avail > 0 ? Math.min(avail / d.w, 1) : 1
-      inner.style.transform = `scale(${scale})`
-      inner.style.transformOrigin = 'top left'
-      outer.style.width = Math.round(d.w * scale) + 'px'
-      outer.style.height = Math.round(d.h * scale) + 'px'
-      outer.style.margin = '0 auto'
+      const outer = document.getElementById('previewOuter');
+      const pages = outer.querySelectorAll('.resume-page');
+      if (!outer || !pages.length) return;
+
+      const parentWidth = outer.parentElement.clientWidth;
+      if (!parentWidth) return;
+
+      const avail = parentWidth - 32;
+      const scale = avail > 0 ? Math.min(avail / 794, 1) : 1;
+
+      pages.forEach(page => {
+        page.style.transform = `scale(${scale})`;
+        page.style.transformOrigin = 'top center';
+        // Calculate exactly how much space the page takes up visually
+        const scaledHeight = 1123 * scale;
+        page.style.margin = `0 auto ${scaledHeight + 24}px auto`;
+        // We use an invisible block to reserve height
+        page.style.clipPath = `inset(0 0 0 0)`;
+      });
+
+      outer.style.height = 'auto';
     }
 
     function setPaper(size) {
@@ -2579,42 +2594,62 @@
     }
 
     function updatePageBreaks() {
-      const root = document.getElementById('prev-t' + templateNum);
-      if (!root) return;
-      root.querySelectorAll('.page-break-line').forEach(el => el.remove());
+      const wrapper = document.getElementById('previewOuter');
+      const canvas = document.getElementById('previewResume');
 
+      // 1. Clean up old pages
+      wrapper.querySelectorAll('.resume-page').forEach(el => el.remove());
+      canvas.querySelectorAll('.page-break-line').forEach(el => el.remove());
+      canvas.style.display = 'block';
+
+      // 2. Measure content
+      const activeRoot = document.getElementById('prev-t' + templateNum);
+      if (!activeRoot) return;
       let contentHeight = 0;
-      Array.from(root.children).forEach(child => {
-        if (child.classList.contains('page-break-line')) return;
+      Array.from(activeRoot.children).forEach(child => {
         const bottom = child.offsetTop + child.offsetHeight;
         if (bottom > contentHeight) contentHeight = bottom;
       });
 
-      if (contentHeight <= 1123) {
-        document.getElementById('previewResume').style.height = 'auto';
-        document.getElementById('previewResume').style.overflow = 'visible';
-        return;
-      }
+      if (contentHeight <= 0) contentHeight = 1123;
 
-      let pages = Math.ceil(contentHeight / 1123);
+      // 3. Determine pages
+      let pages = Math.max(1, Math.ceil(contentHeight / 1123));
       if (pages > 5) pages = 5;
 
-      document.getElementById('previewResume').style.height = (pages * 1123) + 'px';
-      document.getElementById('previewResume').style.overflow = 'visible';
+      // 4. Build visual pages
+      wrapper.style.background = 'transparent';
+      wrapper.style.height = 'auto';
+      wrapper.style.boxShadow = 'none';
 
-      for (let i = 1; i < pages; i++) {
-        const line = document.createElement('div');
-        line.className = 'page-break-line';
-        line.style.position = 'absolute';
-        line.style.top = (i * 1123) + 'px';
-        line.style.left = '0';
-        line.style.width = '100%';
-        line.style.borderTop = '2px dashed #1E4E9C';
-        line.style.zIndex = 9999;
-        line.style.pointerEvents = 'none';
-        line.innerHTML = '<span style="position:absolute; right:10px; top:4px; background:#1E4E9C; color:white; padding:2px 8px; border-radius:4px; font-size:10px; font-family:sans-serif; font-weight:bold;">Page ' + (i + 1) + '</span>';
-        root.appendChild(line);
+      for (let i = 0; i < pages; i++) {
+        const pageDiv = document.createElement('div');
+        pageDiv.className = 'resume-page';
+        pageDiv.style.cssText = `
+          width: 794px; height: 1123px; background: white; position: relative; overflow: hidden;
+          margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        `;
+
+        const inner = document.createElement('div');
+        inner.style.cssText = `
+          position: absolute; top: -${i * 1123}px; left: 0; width: 100%; height: 100%;
+          pointer-events: none;
+        `;
+
+        const clone = canvas.cloneNode(true);
+        clone.style.display = 'block';
+        clone.style.transform = 'none'; // reset transform
+        inner.appendChild(clone);
+        pageDiv.appendChild(inner);
+
+        wrapper.appendChild(pageDiv);
       }
+
+      // Hide the original canvas so it doesn't double-render
+      canvas.style.display = 'none';
+
+      // Trigger the form's existing scaling function
+      scalePreview();
     }
     initForm()
   </script>
