@@ -39,6 +39,8 @@
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .navbar-brand {
@@ -57,6 +59,7 @@
       display: flex;
       gap: 24px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .nav-links a {
@@ -65,11 +68,13 @@
       font-weight: 500;
       font-size: 14px;
       cursor: pointer;
+      padding: 6px 0;
     }
 
     .nav-links a:hover,
     .nav-links a.active {
       color: white;
+      border-bottom: 2px solid white;
     }
 
     .btn-signout {
@@ -115,6 +120,7 @@
       padding: 16px;
       border-radius: 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      flex-wrap: wrap;
     }
 
     .filters select,
@@ -125,6 +131,8 @@
       font-family: inherit;
       font-size: 14px;
       flex: 1;
+      min-width: 180px;
+      /* Prevents inputs from collapsing too small */
       outline: none;
     }
 
@@ -138,13 +146,17 @@
       background: white;
       border-radius: 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      overflow: hidden;
+      overflow-x: auto;
+      /* KEY: Allows horizontal scrolling on mobile */
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
+      min-width: 700px;
+      /* Ensures columns don't squash together */
     }
 
     th {
@@ -155,12 +167,14 @@
       font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     td {
       padding: 16px;
       border-bottom: 1px solid #E5E7EB;
       font-size: 14px;
+      vertical-align: top;
     }
 
     tr:hover {
@@ -173,6 +187,7 @@
       font-size: 12px;
       font-weight: 700;
       display: inline-block;
+      white-space: nowrap;
     }
 
     .badge.pending {
@@ -199,6 +214,7 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
+      white-space: nowrap;
     }
 
     .btn-review:hover {
@@ -214,6 +230,8 @@
       justify-content: center;
       align-items: center;
       z-index: 100;
+      padding: 16px;
+      /* Prevents modal from touching screen edges */
     }
 
     .modal {
@@ -223,6 +241,8 @@
       border-radius: 12px;
       padding: 24px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal h3 {
@@ -245,6 +265,8 @@
       display: flex;
       gap: 12px;
       justify-content: flex-end;
+      flex-wrap: wrap;
+      /* Buttons wrap on tiny screens */
     }
 
     .btn-cancel {
@@ -275,6 +297,61 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 500;
+    }
+
+    /* ── MOBILE RESPONSIVENESS ── */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-links {
+        width: 100%;
+        gap: 12px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-links a,
+      .btn-signout {
+        text-align: center;
+        width: 100%;
+      }
+
+      .nav-links a.active {
+        border-bottom: none;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+      }
+
+      .container {
+        margin: 24px auto;
+        padding: 0 16px;
+      }
+
+      .header-title {
+        font-size: 24px;
+      }
+
+      .filters {
+        flex-direction: column;
+        padding: 12px;
+      }
+
+      .filters select,
+      .filters input {
+        min-width: 100%;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+
+      .modal-actions button {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -311,7 +388,6 @@
         <option value="CCS">College of Computer Studies</option>
         <option value="CHTM">College of Hospitality and Tourism Management</option>
         <option value="CAHS">College of Allied Health Studies</option>
-
       </select>
       <input type="text" id="searchInput" placeholder="Search by student name..." oninput="renderTable()">
     </div>
@@ -345,10 +421,17 @@
     <div class="table-container">
       <table>
         <thead>
-          <tr><th>User</th><th>Action</th><th>Details</th><th>Date</th></tr>
+          <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Details</th>
+            <th>Date</th>
+          </tr>
         </thead>
         <tbody id="auditBody">
-          <tr><td colspan="4" style="text-align:center;padding:32px;color:#6B7280;">Loading logs...</td></tr>
+          <tr>
+            <td colspan="4" style="text-align:center;padding:32px;color:#6B7280;">Loading logs...</td>
+          </tr>
         </tbody>
       </table>
     </div>
