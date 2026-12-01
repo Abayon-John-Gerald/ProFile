@@ -132,29 +132,19 @@
       display: flex;
       align-items: center;
       gap: 16px;
-      padding: 10px 16px;
+      padding: 12px 16px;
       background: #fff;
       border-bottom: 1px solid #E5E7EB;
       flex-wrap: wrap;
     }
 
-    .customize-group {
+    .customize-group .color-swatches {
       display: flex;
+      gap: 6px;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      font-family: "DM Sans", sans-serif;
-    }
-
-    .color-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: transform 0.1s, border-color 0.1s;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      max-width: 220px;
+      /* Forces them to wrap neatly if space is tight */
     }
 
     .color-swatch:hover {
@@ -173,6 +163,8 @@
 
     .customize-group select,
     .customize-group input[type="range"] {
+      width: auto;
+      min-width: 80px;
       font-family: "DM Sans", sans-serif;
       font-size: 12px;
       border: 1px solid var(--border);
@@ -848,8 +840,10 @@
 
       /* preview toolbar */
       .customize-bar {
-        gap: 10px 14px;
-        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        /* 2 columns on tablets */
+        gap: 12px;
       }
 
       .customize-group {
@@ -1275,7 +1269,14 @@
             <option value="'Times New Roman', serif">Times New Roman</option>
           </select>
         </div>
-        <!-- Text Alignment -->
+
+        <div class="customize-group">
+          <label>Size</label>
+          <input type="range" id="fontSize" min="9" max="15" value="12" step="1" oninput="applyCustomizations()"
+            style="width:70px;">
+          <span class="size-val" id="fontSizeVal">12px</span>
+        </div>
+
         <div class="customize-group">
           <label>Align</label>
           <select id="textAlign" onchange="applyCustomizations()">
@@ -1286,7 +1287,6 @@
           </select>
         </div>
 
-        <!-- Line Spacing -->
         <div class="customize-group">
           <label>Spacing</label>
           <select id="lineSpacing" onchange="applyCustomizations()">
@@ -1296,62 +1296,55 @@
             <option value="1.8">Double (1.8)</option>
           </select>
         </div>
-        <div class="customize-group">
-          <label>Size</label>
-          <input type="range" id="fontSize" min="9" max="15" value="12" step="1" oninput="applyCustomizations()">
-          <span class="size-val" id="fontSizeVal">12px</span>
-          <div style="font-size:10px;color:#9CA3AF;font-family:'DM Sans',sans-serif;width:100%;">Font size applies to
-            final resume</div>
-          <div class="customize-group" id="accentColorGroup">
-            <label>Color</label>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <!-- Gordon College Green & Gold as Default -->
-              <div class="color-swatch active" data-color="#0B5D2A" data-light="#F9A825" style="background:#0B5D2A;"
-                onclick="applyAccentColor('#0B5D2A', '#F9A825', this)"></div>
-              <!-- Other presets -->
-              <div class="color-swatch" data-color="#2C2C2C" data-light="#8FB89A" style="background:#2C2C2C;"
-                onclick="applyAccentColor('#2C2C2C', '#8FB89A', this)"></div>
-              <div class="color-swatch" data-color="#1B3A5C" data-light="#7EB5D6" style="background:#1B3A5C;"
-                onclick="applyAccentColor('#1B3A5C', '#7EB5D6', this)"></div>
-              <div class="color-swatch" data-color="#4A2040" data-light="#C48AB0" style="background:#4A2040;"
-                onclick="applyAccentColor('#4A2040', '#C48AB0', this)"></div>
-              <div class="color-swatch" data-color="#3B2A1A" data-light="#C4A882" style="background:#3B2A1A;"
-                onclick="applyAccentColor('#3B2A1A', '#C4A882', this)"></div>
-              <div class="color-swatch" data-color="#1A3A3A" data-light="#7EC4C4" style="background:#1A3A3A;"
-                onclick="applyAccentColor('#1A3A3A', '#7EC4C4', this)"></div>
-              <div class="color-swatch" data-color="#2C2C4A" data-light="#9898D6" style="background:#2C2C4A;"
-                onclick="applyAccentColor('#2C2C4A', '#9898D6', this)"></div>
-              <button onclick="resetAccentColor()"
-                style="font-size:10px;color:#6B7280;background:none;border:1px solid #D1D5DB;border-radius:6px;padding:2px 7px;min-height:28px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-left:2px;">Reset</button>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div class="preview-label">Live Preview — <span id="templateLabel">Classic Sidebar</span></div>
-      <div class="preview-wrap" style="width:100%;max-width:100%;">
-        <div id="previewOuter" style="width:100%; position:relative;">
-          <div id="previewResume"
-            style="width:794px; min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
-
-            <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
-            <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t2" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t3" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t4" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t5" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t6" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t7" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t8" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t9" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t10" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t11" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-            <div id="prev-t12" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
-
+        <div class="customize-group" id="accentColorGroup">
+          <label>Color</label>
+          <div class="color-swatches">
+            <div class="color-swatch active" data-color="#2C2C2C" data-light="#8FB89A" style="background:#2C2C2C;"
+              onclick="applyAccentColor('#2C2C2C', '#8FB89A', this)"></div>
+            <div class="color-swatch" data-color="#1B3A5C" data-light="#7EB5D6" style="background:#1B3A5C;"
+              onclick="applyAccentColor('#1B3A5C', '#7EB5D6', this)"></div>
+            <div class="color-swatch" data-color="#2B3A2E" data-light="#8FB89A" style="background:#2B3A2E;"
+              onclick="applyAccentColor('#2B3A2E', '#8FB89A', this)"></div>
+            <div class="color-swatch" data-color="#4A2040" data-light="#C48AB0" style="background:#4A2040;"
+              onclick="applyAccentColor('#4A2040', '#C48AB0', this)"></div>
+            <div class="color-swatch" data-color="#3B2A1A" data-light="#C4A882" style="background:#3B2A1A;"
+              onclick="applyAccentColor('#3B2A1A', '#C4A882', this)"></div>
+            <div class="color-swatch" data-color="#1A3A3A" data-light="#7EC4C4" style="background:#1A3A3A;"
+              onclick="applyAccentColor('#1A3A3A', '#7EC4C4', this)"></div>
+            <div class="color-swatch" data-color="#2C2C4A" data-light="#9898D6" style="background:#2C2C4A;"
+              onclick="applyAccentColor('#2C2C4A', '#9898D6', this)"></div>
+            <button onclick="resetAccentColor()"
+              style="font-size:10px;color:#6B7280;background:none;border:1px solid #D1D5DB;border-radius:6px;padding:2px 7px;min-height:28px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-left:2px;">Reset</button>
           </div>
         </div>
       </div>
     </div>
+
+    <div class="preview-label">Live Preview — <span id="templateLabel">Classic Sidebar</span></div>
+    <div class="preview-wrap" style="width:100%;max-width:100%;">
+      <div id="previewOuter" style="width:100%; position:relative;">
+        <div id="previewResume"
+          style="width:794px; min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
+
+          <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
+          <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t2" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t3" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t4" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t5" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t6" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t7" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t8" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t9" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t10" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t11" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+          <div id="prev-t12" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
   </div>
 
   <!-- Mobile bottom bar: switch between the form and the live preview, or build -->
@@ -1694,19 +1687,6 @@
 
       document.getElementById('fontSizeVal').textContent = sizeNum + 'px'
 
-      const fontName = font.replace(/'/g, '').split(',')[0].trim()
-      if (fontName && fontName !== 'Times New Roman' && fontName !== 'Georgia') {
-        const linkId = 'font-link-' + fontName.replace(/ /g, '-')
-        if (!document.getElementById(linkId)) {
-          const link = document.createElement('link')
-          link.id = linkId
-          const weights = { 'Playfair Display': '400;700', 'Merriweather': '300;400;700', 'Lato': '300;400;700', 'DM Sans': '300;400;500;700' }[fontName] || '400;700'
-          link.href = `https://fonts.googleapis.com/css2?family=${fontName.replace(/ /g, '+')}:wght@${weights}&display=swap`
-          link.rel = 'stylesheet'
-          document.head.appendChild(link)
-        }
-      }
-
       let styleTag = document.getElementById('preview-custom-style')
       if (!styleTag) {
         styleTag = document.createElement('style');
@@ -1714,14 +1694,18 @@
         document.head.appendChild(styleTag)
       }
 
-      // Apply to text-content WITHOUT !important
+      // Force the alignment and spacing on ALL children to override template hardcodes
       let css = `
         #previewResume, #previewResume * { 
           font-family: ${font} !important; 
         }
+        #previewResume .rs-content, 
+        #previewResume [style*="line-height"],
+        #previewResume [style*="text-align"] { 
+          text-align: ${align} !important;
+          line-height: ${spacing} !important;
+        }
         #previewResume .rs-content { 
-          text-align: ${align};
-          line-height: ${spacing};
           overflow-wrap: anywhere; 
           word-break: break-word; 
         }
