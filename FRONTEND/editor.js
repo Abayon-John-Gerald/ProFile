@@ -49,10 +49,32 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     })
   }
 
+  function getPageSize() {
+    return PAPER_SIZES[localStorage.getItem(PAPER_KEY)] || PAPER_SIZES.a4;
+  }
+
   function updatePageBreaks(resumeEl) {
     const wrapper = document.querySelector('.canvas-area');
+    if (!wrapper || !resumeEl) return;
+
+    const { w: PAGE_W, h: PAGE_H } = getPageSize();
+    const MARGIN = 40;                    // top/bottom safe margin on page breaks
+    const FIRST_H = PAGE_H - MARGIN;      // page 1: no top margin
+    const NEXT_H = PAGE_H - 2 * MARGIN;   // later pages: top and bottom margin
+    const BG_SELECTOR = '[style*="height:1123px"], [style*="height:100%"]';
+
     wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove());
+
+    // Measure the real content height. Temporarily collapse the full-page
+    // background blocks (like the sidebar's min-height) so they don't count.
+    resumeEl.style.display = 'block';
+    const saved = Array.from(resumeEl.querySelectorAll(BG_SELECTOR)).map(el => {
+      const original = el.getAttribute('style');
+      el.style.minHeight = '0px';
+      el.style.height = 'auto';
+      return { el, original };
+    });
 
     let contentHeight = 0;
     Array.from(resumeEl.children).forEach(child => {
@@ -61,43 +83,65 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       if (bottom > contentHeight) contentHeight = bottom;
     });
 
-    let pages = Math.max(1, Math.ceil(contentHeight / 1123));
+    // Restore the exact original style text so the selector still matches on clones.
+    saved.forEach(({ el, original }) => {
+      if (original === null) el.removeAttribute('style');
+      else el.setAttribute('style', original);
+    });
+
+    let pages = contentHeight <= PAGE_H
+      ? 1
+      : 1 + Math.ceil((contentHeight - FIRST_H) / NEXT_H);
     if (pages > 5) pages = 5;
+
+    const bgHeight = pages === 1
+      ? PAGE_H
+      : FIRST_H + (pages - 1) * NEXT_H + MARGIN;
 
     resumeEl.style.display = 'none';
 
     for (let i = 0; i < pages; i++) {
+      // Where this page's slice starts in resume coordinates
+      const start = i === 0 ? 0 : FIRST_H + (i - 1) * NEXT_H;
+
       const pageWrapper = document.createElement('div');
       pageWrapper.className = 'resume-page-wrapper';
-      // Removed overflow:hidden so content doesn't get cut off unexpectedly
       pageWrapper.style.cssText = `
-        width: 794px; height: 1123px; margin-bottom: 24px; 
+        width: ${PAGE_W}px; height: ${PAGE_H}px; margin-bottom: 24px;
         flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        background: white; position: relative; 
+        background: white; position: relative; overflow: hidden;
       `;
 
       const clone = resumeEl.cloneNode(true);
       clone.style.display = 'block';
       clone.style.position = 'absolute';
-      clone.style.top = `-${i * 1123}px`;
+      clone.style.top = `${(i === 0 ? 0 : MARGIN) - start}px`;
       clone.style.left = '0';
       clone.style.margin = '0';
       clone.style.transform = 'none';
 
-      // Stretch the template background to match the total content height
-      const bgEls = clone.querySelectorAll('[style*="height:1123px"], [style*="height:100%"]');
-      bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+      // Stretch template backgrounds (e.g. the sidebar) to cover every page
+      clone.querySelectorAll(BG_SELECTOR).forEach(bg => {
+        bg.style.minHeight = bgHeight + 'px';
+        bg.style.height = bgHeight + 'px';
+      });
 
       pageWrapper.appendChild(clone);
 
-      // Add the 40px safe margins
-      const maskTop = document.createElement('div');
-      maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-      const maskBottom = document.createElement('div');
-      maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
+      // Top margin mask only on pages after the first
+      if (i > 0) {
+        const maskTop = document.createElement('div');
+        maskTop.style.cssText = `position:absolute;top:0;left:0;width:100%;height:${MARGIN}px;background:white;z-index:9999;pointer-events:none;`;
+        pageWrapper.appendChild(maskTop);
+      }
 
-      pageWrapper.appendChild(maskTop);
-      pageWrapper.appendChild(maskBottom);
+      // Bottom margin mask on every page except the last
+      if (i < pages - 1) {
+        const maskBottom = document.createElement('div');
+        maskBottom.style.cssText = `position:absolute;bottom:0;left:0;width:100%;height:${MARGIN}px;background:white;z-index:9999;pointer-events:none;`;
+        pageWrapper.appendChild(maskBottom);
+      }
+
       wrapper.appendChild(pageWrapper);
     }
 
@@ -477,22 +521,26 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   function scaleResumePreview() {
     const wrapper = document.querySelector('.canvas-area');
+    if (!wrapper) return;
     const pages = wrapper.querySelectorAll('.resume-page-wrapper');
-    if (!wrapper || !pages.length) return;
+    if (!pages.length) return;
+
+    const { w: PAGE_W, h: PAGE_H } = getPageSize();
 
     const wrapperStyle = window.getComputedStyle(wrapper);
     const paddingLeft = parseFloat(wrapperStyle.paddingLeft) || 0;
     const paddingRight = parseFloat(wrapperStyle.paddingRight) || 0;
     const availableWidth = wrapper.clientWidth - paddingLeft - paddingRight;
 
-    let scale = availableWidth / 794;
-    if (scale > 1) scale = 1;
-    if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
+    let scale = Math.min(1, availableWidth / PAGE_W);
+    if (window.innerWidth < 768) {
+      scale = Math.min(scale, (window.innerWidth - 32) / PAGE_W);
+    }
 
     pages.forEach(page => {
       page.style.transform = `scale(${scale})`;
       page.style.transformOrigin = 'top center';
-      page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
+      page.style.marginBottom = `${(PAGE_H * scale) - PAGE_H + 24}px`;
     });
   }
 
