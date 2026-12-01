@@ -596,6 +596,7 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
     const pdfH = Math.min(parseInt(req.body.height) || 1123, 1700)
     const templateNum = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(+req.body.template) ? +req.body.template : 1
 
+    // Inside app.post('/generate-pdf', ...)
     const fullHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -603,17 +604,17 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 <style>
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: white; }
+html, body { width: ${pdfW}px; height: auto; overflow: visible; background: white; }
 .drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
-#resume { position: absolute; top: 0; left: 0; box-shadow: none; }
+.page-break-line { display: none !important; }
+#resume { position: relative; top: 0; left: 0; box-shadow: none; min-height: ${pdfH}px; height: auto; overflow: visible; }
 </style></head><body>${resumeHTML}</body></html>`
 
     page = await newPageWithRetry()
     await page.setViewport({ width: pdfW, height: pdfH })
     await page.setContent(fullHTML, { waitUntil: 'domcontentloaded', timeout: 20000 })
 
-    // Wait for fonts, but never hang forever
     await Promise.race([
       page.evaluate(() => document.fonts.ready),
       new Promise(resolve => setTimeout(resolve, 5000))
@@ -623,7 +624,7 @@ html, body { width: ${pdfW}px; height: ${pdfH}px; overflow: hidden; background: 
       width: pdfW + 'px',
       height: pdfH + 'px',
       printBackground: true,
-      pageRanges: '1'
+      pageRanges: '1-5' // Limit to 5 pages
     })
 
     await auditLog(req.user.id, 'RESUME_DOWNLOADED', `Template: ${templateNum}`)

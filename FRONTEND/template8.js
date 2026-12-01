@@ -505,7 +505,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:280px;
-                    height:1123px;
+                    min-height:1123px;
                     position:relative;
                     background:linear-gradient(
                         to bottom,

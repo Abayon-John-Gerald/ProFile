@@ -758,7 +758,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:260px;
-                    height:${1123 - bodyTop}px;
+                    min-height:calc(1123px - ${bodyTop}px);
                     background:${sidebarBg};
                 "></div>
             `
@@ -771,7 +771,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:534px;
-                    height:${1123 - bodyTop}px;
+                    min-height:calc(1123px - ${bodyTop}px);
                     background:#FFFFFF;
                 "></div>
             `
@@ -788,7 +788,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:1px;
-                    height:${1123 - bodyTop}px;
+                    min-height:calc(1123px - ${bodyTop}px);
                     background:#D9DED8;
                 "></div>
             `
