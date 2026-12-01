@@ -348,14 +348,17 @@ app.get('/api/resumes', requireAuth, async (req, res) => {
   }
 })
 
-app.get('/api/resumes/:id', requireAuth, async (req, res) => {
+// --- ADMIN: Get a specific resume for viewing ---
+app.get('/admin/resumes/:id', requireAdmin, async (req, res) => {
   try {
-    const [rows] = await db.execute('SELECT * FROM resumes WHERE id = ? AND user_id = ?', [req.params.id, req.user.id])
+    const [rows] = await db.execute('SELECT * FROM resumes WHERE id = ?', [req.params.id])
     if (!rows.length) return res.status(404).json({ error: 'Resume not found' })
+
     const resume = rows[0]
     if (typeof resume.resume_data === 'string') resume.resume_data = JSON.parse(resume.resume_data)
     res.json(resume)
-  } catch {
+  } catch (err) {
+    console.error('Admin view resume error:', err)
     res.status(500).json({ error: 'Could not fetch resume' })
   }
 })
@@ -369,9 +372,9 @@ app.put('/api/resumes/:id', requireAuth, async (req, res) => {
          program = COALESCE(?, program), year_level = COALESCE(?, year_level)
        WHERE id = ? AND user_id = ?`,
       [title, template_num, JSON.stringify(resume_data),
-       req.body.category || null, req.body.college || null,
-       req.body.program || null, req.body.year_level || null,
-       req.params.id, req.user.id]
+        req.body.category || null, req.body.college || null,
+        req.body.program || null, req.body.year_level || null,
+        req.params.id, req.user.id]
     )
     await auditLog(req.user.id, 'RESUME_UPDATED', `Resume ID: ${req.params.id}`)
     res.json({ ok: true })
