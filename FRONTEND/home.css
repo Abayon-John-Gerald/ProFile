@@ -175,7 +175,7 @@ body {
 .hero-orb-a {
   width: 220px;
   height: 220px;
-  background: linear-gradient(180deg, #8bc36c, #5a933f);
+  background: linear-gradient(180deg, #1E4E9C, #0B2A5B);
   border-radius: 36px;
   top: -36px;
   left: -26px;
@@ -190,14 +190,14 @@ body {
   bottom: -32px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 35%, #b7d9aa 0%, #7db962 48%, #4f7f3b 100%);
+    radial-gradient(circle at 35% 35%, #6B7280 0%, #1E4E9C 48%, #0B2A5B 100%);
   opacity: 0.92;
 }
 
 .hero-ribbon-a {
   width: 320px;
   height: 34px;
-  background: linear-gradient(90deg, #85bf67, #5d9444);
+  background: linear-gradient(90deg, #1E4E9C, #0B2A5B);
   border-radius: 999px;
   left: -58px;
   bottom: 108px;
@@ -208,7 +208,7 @@ body {
 .hero-ribbon-b {
   width: 170px;
   height: 22px;
-  background: linear-gradient(90deg, #9ccc85, #6ca24f);
+  background: linear-gradient(90deg, #6B7280, #0B2A5B);
   border-radius: 999px;
   left: 28px;
   bottom: 54px;
@@ -355,7 +355,7 @@ body {
   position: relative;
   height: 320px;
   background: linear-gradient(180deg, #24352a 0%, #18231c 100%);
-  border: 10px solid #7bbb5b;
+  border: 10px solid #0B2A5B;
   border-bottom-width: 12px;
   border-radius: 22px 22px 14px 14px;
   box-shadow: 0 22px 50px rgba(23, 35, 24, 0.24);
@@ -382,7 +382,7 @@ body {
   top: 0;
   width: 24%;
   height: 100%;
-  background: #2a3a2f;
+  background: #6B7280;
 }
 
 .resume-main {
@@ -411,7 +411,7 @@ body {
 .resume-role {
   width: 38%;
   height: 8px;
-  background: #9eaa9b;
+  background: #6B7280;
   margin-bottom: 16px;
 }
 
@@ -425,7 +425,7 @@ body {
 .resume-section {
   width: 32%;
   height: 8px;
-  background: #7bbb5b;
+  background: #0B2A5B;
   margin: 0 0 10px;
 }
 
@@ -524,7 +524,7 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #7bbb5b;
+  background: #0B2A5B;
   margin-bottom: 10px;
 }
 
@@ -715,7 +715,7 @@ body {
   top: 0;
   width: 24%;
   height: 100%;
-  background: #2B3A2E;
+  background: #6B7280;
 }
 
 .preview-t1 .p-accent {
@@ -1184,7 +1184,7 @@ body {
 /* Tag styling */
 .tag-free {
   background: rgba(118, 178, 91, 0.15);
-  color: #2B3A2E;
+  color: #6B7280;
 }
 
 /* Paste this into the bottom of home.css */
