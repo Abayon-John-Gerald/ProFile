@@ -508,7 +508,7 @@ initResumeEditor({
     let side = `
       <div style="
         width:260px;
-        min-height:1123px;
+        min-min-height:1123px;
         overflow:hidden;
         background:${accentDark};
         font-family:'DM Sans',sans-serif;
@@ -560,7 +560,7 @@ initResumeEditor({
     let main = `
       <div style="
         width:534px;
-        min-height:1123px;
+        min-min-height:1123px;
         overflow:hidden;
         background:#FFFFFF;
         font-family:'DM Sans',sans-serif;

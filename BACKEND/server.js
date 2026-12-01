@@ -607,11 +607,11 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 <style>
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: ${pdfW}px; height: auto; overflow: visible; background: white; }
+html, body { width: ${pdfW}px; margin: 0; padding: 0; overflow: visible; background: white; }
+#resume { position: relative; top: 0; left: 0; box-shadow: none; height: auto; overflow: visible; }
 .drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
 .page-break-line { display: none !important; }
-#resume { position: relative; top: 0; left: 0; box-shadow: none; min-height: ${pdfH}px; height: auto; overflow: visible; }
 </style></head><body>${resumeHTML}</body></html>`
 
     page = await newPageWithRetry()

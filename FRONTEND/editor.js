@@ -55,7 +55,6 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     existingPages.forEach(el => el.remove());
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove());
 
-    // 1. Measure actual content height
     let contentHeight = 0;
     Array.from(resumeEl.children).forEach(child => {
       if (child.classList.contains('page-break-line')) return;
@@ -63,19 +62,15 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       if (bottom > contentHeight) contentHeight = bottom;
     });
 
-    // 2. Determine page count (min 1, max 5)
     let pages = Math.max(1, Math.ceil(contentHeight / 1123));
     if (pages > 5) {
       pages = 5;
       showPopup({ type: 'error', title: 'Limit Reached', message: 'Your resume is longer than 5 pages. Some content will be cut off.' });
     }
 
-    // 3. Hide the raw canvas
     resumeEl.style.display = 'none';
 
-    // 4. Create the visual pages
     for (let i = 0; i < pages; i++) {
-      // The outer wrapper controls the exact layout height so there are no gaps
       const pageWrapper = document.createElement('div');
       pageWrapper.className = 'resume-page-wrapper';
       pageWrapper.style.cssText = `
@@ -84,27 +79,36 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
         background: white; position: relative; overflow: hidden;
       `;
 
-      // The clone holds the actual content, shifted up to reveal the correct slice
       const clone = resumeEl.cloneNode(true);
       clone.style.display = 'block';
       clone.style.position = 'absolute';
       clone.style.top = `-${i * 1123}px`;
       clone.style.left = '0';
       clone.style.margin = '0';
-      clone.style.transform = 'none'; // ensure no parent transforms mess this up
+      clone.style.transform = 'none';
 
       pageWrapper.appendChild(clone);
+
+      // ADD THIS MASK: Creates a 40px white border at the top and bottom of every page
+      // so text naturally "cuts off" before touching the edge, creating a safe margin.
+      const maskTop = document.createElement('div');
+      maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
+
+      const maskBottom = document.createElement('div');
+      maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
+
+      pageWrapper.appendChild(maskTop);
+      pageWrapper.appendChild(maskBottom);
+
       wrapper.appendChild(pageWrapper);
     }
 
-    // Ensure container styling is correct
     wrapper.style.background = '#E5E7EB';
     wrapper.style.padding = '24px 0';
     wrapper.style.display = 'flex';
     wrapper.style.flexDirection = 'column';
     wrapper.style.alignItems = 'center';
 
-    // Trigger resize to scale the new pages
     window.dispatchEvent(new Event('resize'));
   }
 
@@ -249,6 +253,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const key = getPdfKey()
 
     const resumeEl = document.getElementById('resume').cloneNode(true)
+    resumeEl.style.display = 'block' // Make sure it's visible for Puppeteer
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove())
 
     const options = {
@@ -293,13 +298,29 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     printStyle.innerHTML = `
       @media print {
         @page { size: A4 portrait; margin: 0; }
-        html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; }
+        html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; overflow: visible !important; }
         body > *:not(.canvas-area) { display: none !important; }
-        .canvas-area { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; background: white !important; }
-        .resume-page { display: none !important; }
-        #resume { display: block !important; position: relative !important; width: 794px !important; min-height: 1123px !important; height: auto !important; box-shadow: none !important; overflow: visible !important; }
-        .page-break-line { display: none !important; }
-        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        
+        /* Make the canvas area background white and remove gaps */
+        .canvas-area { display: block !important; background: white !important; padding: 0 !important; margin: 0 !important; }
+        
+        /* Hide the raw hidden canvas entirely */
+        #resume { display: none !important; }
+        
+        /* Ensure the visual pages print cleanly, one per sheet */
+        .resume-page-wrapper { 
+          display: block !important; 
+          page-break-after: always; 
+          margin: 0 !important; 
+          padding: 0 !important; 
+          box-shadow: none !important; 
+          border: none !important; 
+          transform: none !important; 
+        }
+        .resume-page-wrapper:last-child { page-break-after: auto; }
+        
+        /* Hide scrollbars */
+        ::-webkit-scrollbar { display: none; }
       }
     `;
     document.head.appendChild(printStyle);
@@ -425,17 +446,14 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     let scale = availableWidth / 794;
     if (scale > 1) scale = 1;
 
+    // Add a small padding for mobile so pages don't touch the screen edge
+    if (window.innerWidth < 768) {
+      scale = Math.min(scale, (window.innerWidth - 32) / 794);
+    }
+
     pages.forEach(page => {
-      // Scale the content visually
       page.style.transform = `scale(${scale})`;
       page.style.transformOrigin = 'top center';
-
-      // Update the wrapper's physical dimensions to match the scaled size, preventing gaps
-      page.style.width = `794px`;
-      page.style.height = `1123px`;
-      // We have to compensate for the CSS transform not affecting layout
-      page.style.marginBottom = `${24}px`;
-      // This negative margin pulls the next item up by the exact amount of "empty" space left behind
       page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
     });
   }
