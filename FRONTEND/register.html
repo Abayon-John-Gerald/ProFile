@@ -18,21 +18,21 @@
       padding: 0;
     }
 
+    /* Palette copied from the admin portal */
     :root {
+      --blue-dark: #0B2A5B;
+      --blue-main: #1E4E9C;
+      --blue-light: #E8F0FE;
+      --accent-green: #2E7D32;
+      --accent-yellow: #F9A825;
       --bg: #F3F4F6;
-      --surface: #F7F5F0;
       --border: #D1D5DB;
-      --accent: #0B2A5B;
-      /* Navy */
-      --accent-lt: #1E4E9C;
-      /* Blue */
-      --sage: #1E4E9C;
-      /* Replaced Sage with Blue for the "ProFile" span */
       --text: #1A1A18;
       --muted: #6B7280;
       --panel: #0B2A5B;
-      /* Left panel background */
     }
+
+    html { -webkit-text-size-adjust: 100%; }
 
     body {
       font-family: "DM Sans", sans-serif;
@@ -47,8 +47,8 @@
       width: 45%;
       background: var(--panel);
       background-image:
-        radial-gradient(ellipse 70% 50% at 30% 20%, rgba(143, 184, 154, 0.18) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 40% at 75% 85%, rgba(107, 158, 120, 0.12) 0%, transparent 55%);
+        radial-gradient(ellipse 70% 50% at 30% 20%, rgba(30, 78, 156, 0.55) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 75% 85%, rgba(249, 168, 37, 0.10) 0%, transparent 55%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -61,20 +61,20 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%238FB89A' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23E8F0FE' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
       pointer-events: none;
     }
 
     .panel-brand {
       font-family: "DM Serif Display", serif;
       font-size: 26px;
-      color: #EAE6DC;
+      color: #fff;
       position: relative;
       z-index: 1;
     }
 
     .panel-brand span {
-      color: var(--sage);
+      color: var(--accent-yellow);
     }
 
     .resume-stack {
@@ -96,14 +96,14 @@
     .panel-tagline h2 {
       font-family: "DM Serif Display", serif;
       font-size: 22px;
-      color: #EAE6DC;
+      color: #fff;
       line-height: 1.35;
       margin-bottom: 8px;
     }
 
     .panel-tagline p {
       font-size: 13px;
-      color: rgba(234, 230, 220, 0.5);
+      color: rgba(255, 255, 255, 0.6);
       line-height: 1.6;
     }
 
@@ -115,7 +115,6 @@
       justify-content: center;
       padding: 48px 40px;
       background: var(--bg);
-      background-image: radial-gradient(ellipse 60% 40% at 90% 10%, rgba(143, 184, 154, 0.09) 0%, transparent 55%);
       overflow-y: auto;
     }
 
@@ -140,7 +139,7 @@
     .form-title {
       font-family: "DM Serif Display", serif;
       font-size: 26px;
-      color: #FFFFFF;
+      color: var(--blue-dark);
       margin-bottom: 6px;
     }
 
@@ -151,7 +150,7 @@
     }
 
     .form-sub a {
-      color: var(--accent-lt);
+      color: var(--blue-main);
       text-decoration: none;
       font-weight: 500;
     }
@@ -187,22 +186,22 @@
     }
 
     .field input:focus {
-      border-color: var(--accent-lt);
-      box-shadow: 0 0 0 3px rgba(143, 184, 154, 0.18);
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
     }
 
     .field input::placeholder {
-      color: #C4C0B8;
+      color: #9CA3AF;
     }
 
     .field input.input-error {
-      border-color: #E07070;
-      box-shadow: 0 0 0 3px rgba(224, 112, 112, 0.1);
+      border-color: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
     }
 
     .field input.input-ok {
-      border-color: #6dbf90;
-      box-shadow: 0 0 0 3px rgba(109, 191, 144, 0.1);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
     }
 
     .hint {
@@ -214,8 +213,8 @@
     .btn {
       width: 100%;
       height: 46px;
-      background: linear-gradient(135deg, #2B3A2E 0%, #3d5241 100%);
-      color: #F0EDE5;
+      background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%);
+      color: #fff;
       border: none;
       border-radius: 10px;
       font-family: "DM Sans", sans-serif;
@@ -224,13 +223,13 @@
       cursor: pointer;
       margin-top: 4px;
       letter-spacing: 0.02em;
-      box-shadow: 0 4px 14px rgba(43, 58, 46, 0.22);
+      box-shadow: 0 4px 14px rgba(11, 42, 91, 0.25);
       transition: opacity 0.12s, transform 0.1s, box-shadow 0.12s;
     }
 
     .btn:hover {
       opacity: 0.9;
-      box-shadow: 0 6px 20px rgba(43, 58, 46, 0.28);
+      box-shadow: 0 6px 20px rgba(11, 42, 91, 0.32);
     }
 
     .btn:active {
@@ -244,9 +243,9 @@
     }
 
     .error {
-      background: #FDF0F0;
-      color: #A32D2D;
-      border: 1px solid #F5C6C6;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 13px;
@@ -256,9 +255,9 @@
     }
 
     .success {
-      background: #E8F7F1;
-      color: #0F6E56;
-      border: 1px solid #A8E4CE;
+      background: #D1FAE5;
+      color: #065F46;
+      border: 1px solid #6EE7B7;
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 13px;
@@ -286,8 +285,8 @@
       display: inline-block;
       width: 14px;
       height: 14px;
-      border: 2px solid rgba(240, 237, 229, 0.3);
-      border-top-color: #F0EDE5;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
       vertical-align: middle;
@@ -320,15 +319,15 @@
     }
 
     .strength-bar.active-weak {
-      background: #E07070;
+      background: #EF4444;
     }
 
     .strength-bar.active-fair {
-      background: #E0A840;
+      background: var(--accent-yellow);
     }
 
     .strength-bar.active-strong {
-      background: #6dbf90;
+      background: var(--accent-green);
     }
 
     .strength-label {
@@ -338,15 +337,15 @@
     }
 
     .strength-label.weak {
-      color: #c0392b;
+      color: #991B1B;
     }
 
     .strength-label.fair {
-      color: #c07800;
+      color: #92400E;
     }
 
     .strength-label.strong {
-      color: #2e8b57;
+      color: var(--accent-green);
     }
 
     .rules {
@@ -374,34 +373,59 @@
     }
 
     .rule.met {
-      color: #2e8b57;
+      color: var(--accent-green);
     }
 
     .rule.met .dot {
-      background: #6dbf90;
+      background: var(--accent-green);
     }
 
+    /* ── Mobile ── */
     @media (max-width: 768px) {
       body {
         flex-direction: column;
+        min-height: 100dvh;
       }
 
+      /* compact brand bar instead of the tall resume illustration */
       .left-panel {
         width: 100%;
-        min-height: 260px;
-        padding: 32px 28px;
+        min-height: 0;
+        padding: 18px 24px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
       }
 
-      .resume-stack {
-        padding: 20px 0;
-      }
-
+      .resume-stack,
       .panel-tagline {
         display: none;
       }
 
       .right-panel {
-        padding: 36px 24px;
+        padding: 28px 20px 40px;
+        align-items: flex-start;
+      }
+
+      .form-sub {
+        margin-bottom: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+
+      /* 16px stops iOS from zooming into the field on focus */
+      .field input {
+        font-size: 16px;
+        height: 48px;
+      }
+
+      .btn {
+        height: 48px;
+      }
+
+      .form-title {
+        font-size: 24px;
       }
     }
   </style>
@@ -448,57 +472,57 @@
 
         <!-- Paper 1 (front) -->
         <div
-          style="position:absolute;top:0;left:30px;width:280px;height:410px;background:#f7f5f0;border-radius:6px;transform:rotate(2deg);border:0.5px solid #d4cfc4;box-shadow:4px 8px 32px rgba(0,0,0,0.18);">
+          style="position:absolute;top:0;left:30px;width:280px;height:410px;background:#fff;border-radius:6px;transform:rotate(2deg);border:0.5px solid #D1D5DB;box-shadow:4px 8px 32px rgba(0,0,0,0.25);">
           <!-- Header block -->
           <div
-            style="background:#2b3a2e;border-radius:6px 6px 0 0;padding:22px 20px;display:flex;flex-direction:column;gap:8px;">
-            <div style="height:12px;width:55%;background:rgba(255,255,255,0.7);border-radius:99px;"></div>
-            <div style="height:8px;width:38%;background:rgba(143,184,154,0.6);border-radius:99px;"></div>
+            style="background:#1E4E9C;border-radius:6px 6px 0 0;padding:22px 20px;display:flex;flex-direction:column;gap:8px;">
+            <div style="height:12px;width:55%;background:rgba(255,255,255,0.8);border-radius:99px;"></div>
+            <div style="height:8px;width:38%;background:rgba(249,168,37,0.8);border-radius:99px;"></div>
             <div style="margin-top:6px;display:flex;gap:12px;">
-              <div style="height:6px;width:28%;background:rgba(255,255,255,0.25);border-radius:99px;"></div>
-              <div style="height:6px;width:22%;background:rgba(255,255,255,0.25);border-radius:99px;"></div>
+              <div style="height:6px;width:28%;background:rgba(255,255,255,0.3);border-radius:99px;"></div>
+              <div style="height:6px;width:22%;background:rgba(255,255,255,0.3);border-radius:99px;"></div>
             </div>
           </div>
           <!-- Body -->
           <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
             <div>
-              <div style="height:7px;width:35%;background:#4a6350;border-radius:99px;margin-bottom:10px;"></div>
+              <div style="height:7px;width:35%;background:#1E4E9C;border-radius:99px;margin-bottom:10px;"></div>
               <div style="display:flex;flex-direction:column;gap:7px;">
-                <div style="height:6px;width:92%;background:#d4cfc4;border-radius:99px;"></div>
-                <div style="height:6px;width:78%;background:#d4cfc4;border-radius:99px;"></div>
-                <div style="height:6px;width:85%;background:#d4cfc4;border-radius:99px;"></div>
+                <div style="height:6px;width:92%;background:#E5E7EB;border-radius:99px;"></div>
+                <div style="height:6px;width:78%;background:#E5E7EB;border-radius:99px;"></div>
+                <div style="height:6px;width:85%;background:#E5E7EB;border-radius:99px;"></div>
               </div>
             </div>
-            <div style="height:1px;background:#e8e3d8;"></div>
+            <div style="height:1px;background:#E5E7EB;"></div>
             <div>
-              <div style="height:7px;width:30%;background:#4a6350;border-radius:99px;margin-bottom:10px;"></div>
+              <div style="height:7px;width:30%;background:#1E4E9C;border-radius:99px;margin-bottom:10px;"></div>
               <div style="display:flex;flex-direction:column;gap:7px;">
-                <div style="height:6px;width:80%;background:#d4cfc4;border-radius:99px;"></div>
-                <div style="height:6px;width:65%;background:#d4cfc4;border-radius:99px;"></div>
+                <div style="height:6px;width:80%;background:#E5E7EB;border-radius:99px;"></div>
+                <div style="height:6px;width:65%;background:#E5E7EB;border-radius:99px;"></div>
               </div>
             </div>
-            <div style="height:1px;background:#e8e3d8;"></div>
+            <div style="height:1px;background:#E5E7EB;"></div>
             <div>
-              <div style="height:7px;width:25%;background:#4a6350;border-radius:99px;margin-bottom:10px;"></div>
+              <div style="height:7px;width:25%;background:#1E4E9C;border-radius:99px;margin-bottom:10px;"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <div style="height:18px;width:52px;background:rgba(143,184,154,0.35);border-radius:99px;"></div>
-                <div style="height:18px;width:42px;background:rgba(143,184,154,0.35);border-radius:99px;"></div>
-                <div style="height:18px;width:60px;background:rgba(143,184,154,0.35);border-radius:99px;"></div>
-                <div style="height:18px;width:46px;background:rgba(143,184,154,0.35);border-radius:99px;"></div>
+                <div style="height:18px;width:52px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:42px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:60px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:46px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
               </div>
             </div>
-            <div style="height:1px;background:#e8e3d8;"></div>
+            <div style="height:1px;background:#E5E7EB;"></div>
             <div style="display:flex;flex-direction:column;gap:7px;">
-              <div style="height:6px;width:88%;background:#d4cfc4;border-radius:99px;"></div>
-              <div style="height:6px;width:72%;background:#d4cfc4;border-radius:99px;"></div>
-              <div style="height:6px;width:60%;background:#d4cfc4;border-radius:99px;"></div>
+              <div style="height:6px;width:88%;background:#E5E7EB;border-radius:99px;"></div>
+              <div style="height:6px;width:72%;background:#E5E7EB;border-radius:99px;"></div>
+              <div style="height:6px;width:60%;background:#E5E7EB;border-radius:99px;"></div>
             </div>
           </div>
         </div>
 
         <!-- PDF badge -->
         <div
-          style="position:absolute;bottom:0px;right:0;background:rgba(143,184,154,0.15);color:#8fb89a;font-size:11px;font-weight:500;padding:6px 14px;border-radius:99px;border:1px solid rgba(143,184,154,0.2);letter-spacing:0.05em;">
+          style="position:absolute;bottom:0px;right:0;background:rgba(249,168,37,0.15);color:#F9A825;font-size:11px;font-weight:500;padding:6px 14px;border-radius:99px;border:1px solid rgba(249,168,37,0.3);letter-spacing:0.05em;">
           PDF ready</div>
 
       </div>
@@ -524,7 +548,8 @@
       </div>
       <div class="field">
         <label>Username</label>
-        <input type="text" id="username" placeholder="e.g. juandelacruz" autocomplete="username">
+        <input type="text" id="username" placeholder="e.g. juandelacruz" autocomplete="username" autocapitalize="none"
+          autocorrect="off">
         <p class="hint">Letters and numbers only, no spaces.</p>
       </div>
       <div class="field">
@@ -630,7 +655,7 @@
       } else {
         hint.textContent = "Passwords don't match."
         hint.style.display = "block"
-        hint.style.color = "#c0392b"
+        hint.style.color = "#991B1B"
         confirm.classList.remove("input-ok")
         confirm.classList.add("input-error")
       }

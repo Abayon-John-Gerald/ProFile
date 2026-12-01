@@ -6,6 +6,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ProFile - Resume Builder</title>
   <link rel="stylesheet" href="home.css">
+
+  <!-- ===== THEME + MOBILE OVERRIDES (loads after home.css) =====
+       Palette copied from the admin portal. To retheme later, change only the :root values. -->
+  <style id="profile-theme">
+    :root {
+      --blue-dark: #0B2A5B;
+      --blue-main: #1E4E9C;
+      --blue-light: #E8F0FE;
+      --accent-green: #2E7D32;
+      --accent-yellow: #F9A825;
+      --text: #1A1A18;
+      --muted: #6B7280;
+      --bg: #F3F4F6;
+      --border: #D1D5DB;
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+    img, svg { max-width: 100%; }
+
+    /* header */
+    .site-header { background: var(--blue-dark); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+    .site-header .logo { color: #fff; }
+    .site-header .logo span { color: var(--accent-yellow); }
+    .site-nav .nav-link { color: rgba(255, 255, 255, 0.8); }
+    .site-nav .nav-link:hover { color: #fff; }
+    .site-header .btn-ghost { color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.3); }
+    .site-header .btn-ghost:hover { background: rgba(255, 255, 255, 0.15); }
+    .site-header .btn-reset { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; }
+    .site-header .btn-reset:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* buttons */
+    .btn-primary { background: var(--blue-main); color: #fff; border-color: var(--blue-main); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: transparent; color: var(--blue-main); border: 1.5px solid var(--blue-main); }
+    .btn-secondary:hover { background: var(--blue-light); }
+    .search-btn { background: var(--blue-main); color: #fff; }
+    .search-btn:hover { background: var(--blue-dark); }
+    .search-wrap input:focus { border-color: var(--blue-main); outline: none; }
+
+    /* text accents */
+    .hero-eyebrow, .section-kicker, .info-kicker { color: var(--blue-main); }
+    .section-title, .info-card h2, .workflow-card h3, .info-item strong { color: var(--blue-dark); }
+    .section-sub { color: var(--muted); }
+    .step-no { color: var(--accent-yellow); }
+
+    /* template cards */
+    .template-card:hover { border-color: var(--blue-main); }
+    .template-tag.tag-free { background: #D1FAE5; color: #065F46; }
+
+    /* footer */
+    .site-footer { background: var(--blue-dark); color: rgba(255, 255, 255, 0.8); }
+
+    /* welcome modal */
+    #welcomeOverlay { overflow-y: auto; }
+    @media (max-height: 700px) { #welcomeOverlay { align-items: flex-start !important; } }
+
+    /* ---------- Tablet ---------- */
+    @media (max-width: 900px) {
+      .site-header { flex-wrap: wrap; gap: 10px; padding: 12px 16px !important; }
+      .site-nav { order: 3; width: 100%; display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+      .header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+      .hero { display: flex !important; flex-direction: column; gap: 28px; }
+      .hero-visual { max-width: 460px; width: 100%; margin: 0 auto; overflow: hidden; }
+      .info-band { display: flex !important; flex-direction: column; gap: 16px; }
+      .template-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 14px; }
+      .workflow-grid { grid-template-columns: 1fr !important; }
+      .section-header { flex-direction: column; align-items: flex-start !important; gap: 6px; }
+    }
+
+    /* ---------- Phone ---------- */
+    @media (max-width: 640px) {
+      .hero h1 { font-size: clamp(28px, 8vw, 36px); line-height: 1.15; }
+      .hero-actions { display: flex; flex-direction: column; gap: 10px; }
+      .hero-actions a { width: 100%; text-align: center; }
+      .hero-stats { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hero-visual { display: none; }          /* decorative laptop mockup */
+      .template-grid { gap: 10px; }
+      .search-wrap { display: flex; gap: 8px; }
+      .search-wrap input { min-width: 0; flex: 1; font-size: 16px; }   /* 16px stops iOS zoom */
+      .btn-primary, .btn-secondary, .btn-ghost, .btn-reset, .search-btn { min-height: 44px; }
+      .header-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+      .site-footer { padding-left: 16px; padding-right: 16px; text-align: center; }
+      .welcome-box { padding: 24px 20px !important; border-radius: 16px !important; }
+    }
+  </style>
 </head>
 
 <body>
@@ -14,43 +101,43 @@
 
   <!-- ── Welcome Modal ── -->
   <div id="welcomeOverlay"
-    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:24px;">
-    <div
+    style="display:none; position:fixed; inset:0; background:rgba(11,42,91,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:24px;">
+    <div class="welcome-box"
       style="background:white; border-radius:20px; padding:40px; width:100%; max-width:460px; box-shadow:0 20px 60px rgba(0,0,0,0.15); animation:popIn 0.4s cubic-bezier(.22,.68,0,1.2) both; font-family:'DM Sans',sans-serif;">
 
       <!-- Step 1: Pick role -->
       <div id="step1">
         <p
-          style="font-size:12px; font-weight:500; color:#8FB89A; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:10px;">
+          style="font-size:12px; font-weight:500; color:#1E4E9C; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:10px;">
           Welcome to ProFile</p>
-        <h2 style="font-family:'DM Serif Display',serif; font-size:26px; color:#2B3A2E; margin-bottom:8px;">First, tell
+        <h2 style="font-family:'DM Serif Display',serif; font-size:26px; color:#0B2A5B; margin-bottom:8px;">First, tell
           us about yourself</h2>
 
         <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:28px;">
           <button onclick="selectRole('student')" id="btn-student"
-            style="display:flex; align-items:center; gap:14px; padding:16px 18px; border:2px solid #D4CFC4; border-radius:12px; background:#F7F5F0; cursor:pointer; text-align:left; font-family:'DM Sans',sans-serif; width:100%; transition:border-color 0.15s;">
+            style="display:flex; align-items:center; gap:14px; padding:16px 18px; border:2px solid #D1D5DB; border-radius:12px; background:#F3F4F6; cursor:pointer; text-align:left; font-family:'DM Sans',sans-serif; width:100%; transition:border-color 0.15s;">
             <span style="font-size:24px;">🎓</span>
             <div>
               <div style="font-size:14px; font-weight:500; color:#1A1A18; margin-bottom:2px;">Student</div>
-              <div style="font-size:12px; color:#7A776E;">Building my first resume for internships or entry-level jobs
+              <div style="font-size:12px; color:#6B7280;">Building my first resume for internships or entry-level jobs
               </div>
             </div>
           </button>
           <button onclick="selectRole('job_seeker')" id="btn-jobseeker"
-            style="display:flex; align-items:center; gap:14px; padding:16px 18px; border:2px solid #D4CFC4; border-radius:12px; background:#F7F5F0; cursor:pointer; text-align:left; font-family:'DM Sans',sans-serif; width:100%; transition:border-color 0.15s;">
+            style="display:flex; align-items:center; gap:14px; padding:16px 18px; border:2px solid #D1D5DB; border-radius:12px; background:#F3F4F6; cursor:pointer; text-align:left; font-family:'DM Sans',sans-serif; width:100%; transition:border-color 0.15s;">
             <span style="font-size:24px;">💼</span>
             <div>
               <div style="font-size:14px; font-weight:500; color:#1A1A18; margin-bottom:2px;">Job Seeker</div>
-              <div style="font-size:12px; color:#7A776E;">Looking for new opportunities or switching careers</div>
+              <div style="font-size:12px; color:#6B7280;">Looking for new opportunities or switching careers</div>
             </div>
           </button>
         </div>
 
         <button id="continueBtn" onclick="goToStep2()" disabled
-          style="width:100%; height:44px; background:linear-gradient(135deg,#2B3A2E,#3d5241); color:#F0EDE5; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:not-allowed; opacity:0.4; transition:opacity 0.15s;">Continue
+          style="width:100%; height:44px; background:linear-gradient(135deg,#0B2A5B,#1E4E9C); color:#fff; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:not-allowed; opacity:0.4; transition:opacity 0.15s;">Continue
           →</button>
         <button onclick="closeWelcome()"
-          style="display:block; width:100%; margin-top:12px; background:none; border:none; font-family:'DM Sans',sans-serif; font-size:12px; color:#7A776E; cursor:pointer; padding:4px;">Skip
+          style="display:block; width:100%; margin-top:12px; background:none; border:none; font-family:'DM Sans',sans-serif; font-size:12px; color:#6B7280; cursor:pointer; padding:8px;">Skip
           for now</button>
       </div>
 
@@ -58,52 +145,52 @@
       <div id="step2" style="display:none;">
         <div id="tut-1" class="tut-step">
           <div style="font-size:48px; margin-bottom:16px;">📝</div>
-          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#2B3A2E; margin-bottom:10px;">Build
+          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#0B2A5B; margin-bottom:10px;">Build
             your resume</h3>
-          <p style="font-size:13px; color:#7A776E; line-height:1.6;">Use the Resume Builder to fill in your personal
+          <p style="font-size:13px; color:#6B7280; line-height:1.6;">Use the Resume Builder to fill in your personal
             info, education, skills, and experience step by step.</p>
         </div>
         <div id="tut-2" class="tut-step" style="display:none;">
           <div style="font-size:48px; margin-bottom:16px;">🎨</div>
-          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#2B3A2E; margin-bottom:10px;">Pick a
+          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#0B2A5B; margin-bottom:10px;">Pick a
             template</h3>
-          <p style="font-size:13px; color:#7A776E; line-height:1.6;">Choose from professionally designed templates. Each
+          <p style="font-size:13px; color:#6B7280; line-height:1.6;">Choose from professionally designed templates. Each
             one is clean, modern, and ATS-friendly.</p>
         </div>
         <div id="tut-3" class="tut-step" style="display:none;">
           <div style="font-size:48px; margin-bottom:16px;">👁️</div>
-          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#2B3A2E; margin-bottom:10px;">Preview
+          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#0B2A5B; margin-bottom:10px;">Preview
             in real time</h3>
-          <p style="font-size:13px; color:#7A776E; line-height:1.6;">See exactly how your resume looks as you type.</p>
+          <p style="font-size:13px; color:#6B7280; line-height:1.6;">See exactly how your resume looks as you type.</p>
         </div>
         <div id="tut-4" class="tut-step" style="display:none;">
           <div style="font-size:48px; margin-bottom:16px;">📄</div>
-          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#2B3A2E; margin-bottom:10px;">Export as
+          <h3 style="font-family:'DM Serif Display',serif; font-size:22px; color:#0B2A5B; margin-bottom:10px;">Export as
             PDF</h3>
-          <p style="font-size:13px; color:#7A776E; line-height:1.6;">When you're ready, download your resume as a PDF!
+          <p style="font-size:13px; color:#6B7280; line-height:1.6;">When you're ready, download your resume as a PDF!
           </p>
         </div>
 
         <!-- Dots -->
         <div style="display:flex; justify-content:center; gap:6px; margin:24px 0 20px;">
           <div id="dot-1"
-            style="width:7px;height:7px;border-radius:50%;background:#4A6350;transform:scale(1.3);transition:all 0.2s;">
+            style="width:7px;height:7px;border-radius:50%;background:#1E4E9C;transform:scale(1.3);transition:all 0.2s;">
           </div>
-          <div id="dot-2" style="width:7px;height:7px;border-radius:50%;background:#D4CFC4;transition:all 0.2s;"></div>
-          <div id="dot-3" style="width:7px;height:7px;border-radius:50%;background:#D4CFC4;transition:all 0.2s;"></div>
-          <div id="dot-4" style="width:7px;height:7px;border-radius:50%;background:#D4CFC4;transition:all 0.2s;"></div>
+          <div id="dot-2" style="width:7px;height:7px;border-radius:50%;background:#D1D5DB;transition:all 0.2s;"></div>
+          <div id="dot-3" style="width:7px;height:7px;border-radius:50%;background:#D1D5DB;transition:all 0.2s;"></div>
+          <div id="dot-4" style="width:7px;height:7px;border-radius:50%;background:#D1D5DB;transition:all 0.2s;"></div>
         </div>
 
         <div style="display:flex; gap:10px;">
           <button id="backBtn" onclick="prevTut()"
-            style="display:none; height:44px; padding:0 18px; background:none; border:1.5px solid #D4CFC4; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; color:#7A776E; cursor:pointer;">←
+            style="display:none; height:44px; padding:0 18px; background:none; border:1.5px solid #D1D5DB; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; color:#6B7280; cursor:pointer;">←
             Back</button>
           <button id="tutNextBtn" onclick="nextTut()"
-            style="flex:1; height:44px; background:linear-gradient(135deg,#2B3A2E,#3d5241); color:#F0EDE5; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer;">Next
+            style="flex:1; height:44px; background:linear-gradient(135deg,#0B2A5B,#1E4E9C); color:#fff; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer;">Next
             →</button>
         </div>
         <button onclick="closeWelcome()"
-          style="display:block; width:100%; margin-top:12px; background:none; border:none; font-family:'DM Sans',sans-serif; font-size:12px; color:#7A776E; cursor:pointer; padding:4px;">Skip
+          style="display:block; width:100%; margin-top:12px; background:none; border:none; font-family:'DM Sans',sans-serif; font-size:12px; color:#6B7280; cursor:pointer; padding:8px;">Skip
           tutorial</button>
       </div>
 
@@ -472,6 +559,12 @@
     let currentTut = 1
     const totalTut = 4
 
+    // Theme colors used by the welcome modal (match the admin portal palette)
+    const C_MAIN = '#1E4E9C'
+    const C_LIGHT = '#E8F0FE'
+    const C_BORDER = '#D1D5DB'
+    const C_BG = '#F3F4F6'
+
     async function checkOnboarding() {
       try {
         const res = await fetch('/auth/me', {
@@ -497,10 +590,10 @@
 
     function selectRole(role) {
       selectedRole = role
-      document.getElementById('btn-student').style.borderColor = role === 'student' ? '#4A6350' : '#D4CFC4'
-      document.getElementById('btn-jobseeker').style.borderColor = role === 'job_seeker' ? '#4A6350' : '#D4CFC4'
-      document.getElementById('btn-student').style.background = role === 'student' ? '#EBF3EE' : '#F7F5F0'
-      document.getElementById('btn-jobseeker').style.background = role === 'job_seeker' ? '#EBF3EE' : '#F7F5F0'
+      document.getElementById('btn-student').style.borderColor = role === 'student' ? C_MAIN : C_BORDER
+      document.getElementById('btn-jobseeker').style.borderColor = role === 'job_seeker' ? C_MAIN : C_BORDER
+      document.getElementById('btn-student').style.background = role === 'student' ? C_LIGHT : C_BG
+      document.getElementById('btn-jobseeker').style.background = role === 'job_seeker' ? C_LIGHT : C_BG
       const btn = document.getElementById('continueBtn')
       btn.disabled = false
       btn.style.opacity = '1'
@@ -531,11 +624,11 @@
     function nextTut() {
       if (currentTut < totalTut) {
         document.getElementById('tut-' + currentTut).style.display = 'none'
-        document.getElementById('dot-' + currentTut).style.background = '#D4CFC4'
+        document.getElementById('dot-' + currentTut).style.background = C_BORDER
         document.getElementById('dot-' + currentTut).style.transform = 'scale(1)'
         currentTut++
         document.getElementById('tut-' + currentTut).style.display = 'block'
-        document.getElementById('dot-' + currentTut).style.background = '#4A6350'
+        document.getElementById('dot-' + currentTut).style.background = C_MAIN
         document.getElementById('dot-' + currentTut).style.transform = 'scale(1.3)'
         document.getElementById('backBtn').style.display = 'block'
         if (currentTut === totalTut) {
@@ -549,11 +642,11 @@
     function prevTut() {
       if (currentTut > 1) {
         document.getElementById('tut-' + currentTut).style.display = 'none'
-        document.getElementById('dot-' + currentTut).style.background = '#D4CFC4'
+        document.getElementById('dot-' + currentTut).style.background = C_BORDER
         document.getElementById('dot-' + currentTut).style.transform = 'scale(1)'
         currentTut--
         document.getElementById('tut-' + currentTut).style.display = 'block'
-        document.getElementById('dot-' + currentTut).style.background = '#4A6350'
+        document.getElementById('dot-' + currentTut).style.background = C_MAIN
         document.getElementById('dot-' + currentTut).style.transform = 'scale(1.3)'
         document.getElementById('tutNextBtn').textContent = 'Next →'
         if (currentTut === 1) document.getElementById('backBtn').style.display = 'none'
