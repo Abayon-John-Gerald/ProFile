@@ -27,20 +27,20 @@
       .pf-notif-bell { position: relative; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: inherit; border: 1px solid rgba(120, 120, 120, 0.35); border-radius: 10px; cursor: pointer; padding: 0; }
       .pf-notif-bell:hover { background: rgba(120, 120, 120, 0.12); }
       .pf-notif-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #d64541; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; display: none; }
-      .pf-notif-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(360px, 92vw); max-height: 440px; display: none; flex-direction: column; background: #fff; color: #1a1a18; border: 1px solid #e3e0d8; border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); z-index: 9500; overflow: hidden; text-align: left; }
+      .pf-notif-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(360px, 92vw); max-height: 440px; display: none; flex-direction: column; background: #fff; color: #1a1a18; border: 1px solid #E5E7EB; border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); z-index: 9500; overflow: hidden; text-align: left; }
       .pf-notif-panel.open { display: flex; }
-      .pf-notif-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #eeeae2; }
+      .pf-notif-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #E5E7EB; }
       .pf-notif-head strong { font-size: 15px; }
-      .pf-notif-markall { background: none; border: none; color: #4a6350; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
-      .pf-notif-markall:hover { background: #f1efe8; }
+      .pf-notif-markall { background: none; border: none; color: #1E4E9C; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+      .pf-notif-markall:hover { background: #E8F0FE; }
       .pf-notif-markall:disabled { color: #b0ada4; cursor: default; background: none; }
       .pf-notif-list { overflow-y: auto; flex: 1; }
       .pf-notif-empty { padding: 36px 16px; text-align: center; color: #7a776e; font-size: 13px; }
       .pf-notif-item { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #f3f1ea; cursor: pointer; }
       .pf-notif-item:last-child { border-bottom: none; }
-      .pf-notif-item:hover { background: #faf9f5; }
-      .pf-notif-item.unread { background: #f3f8f4; }
-      .pf-notif-item.unread:hover { background: #ebf3ed; }
+      .pf-notif-item:hover { background: #F9FAFB; }
+      .pf-notif-item.unread { background: #EFF6FF; }
+      .pf-notif-item.unread:hover { background: #DBEAFE; }
       .pf-notif-icon { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
       .pf-notif-icon.approved { background: #dcf5e4; color: #1f9d55; }
       .pf-notif-icon.rejected { background: #fde2e0; color: #d64541; }

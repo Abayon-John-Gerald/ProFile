@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ProFile — Admin Portal</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --blue-dark: #0B2A5B;
@@ -16,21 +17,29 @@
       --text: #1A1A18;
       --muted: #6B7280;
       --bg: #F3F4F6;
+      --border: #E5E7EB;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
       font-family: 'DM Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
+      overflow-x: hidden;
     }
 
-    /* NAV BAR */
+    /* ── NAVBAR ── */
     .navbar {
       background: var(--blue-dark);
       color: white;
@@ -39,7 +48,9 @@
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
       gap: 16px;
     }
 
@@ -49,6 +60,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      white-space: nowrap;
     }
 
     .navbar-brand span {
@@ -62,22 +74,29 @@
       flex-wrap: wrap;
     }
 
-    .nav-links a {
+    .nav-links a,
+    .nav-links button {
       color: rgba(255, 255, 255, 0.8);
       text-decoration: none;
       font-weight: 500;
       font-size: 14px;
       cursor: pointer;
-      padding: 6px 0;
+      padding: 8px 0;
+      background: none;
+      border: none;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
     }
 
     .nav-links a:hover,
-    .nav-links a.active {
+    .nav-links a.active,
+    .nav-links button:hover {
       color: white;
       border-bottom: 2px solid white;
     }
 
-    .btn-signout {
+    .btn-signout-desktop {
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 8px 16px;
@@ -85,13 +104,94 @@
       color: white;
       cursor: pointer;
       font-weight: 500;
+      font-family: inherit;
+      font-size: 14px;
     }
 
-    .btn-signout:hover {
+    .btn-signout-desktop:hover {
       background: rgba(255, 255, 255, 0.2);
     }
 
-    /* MAIN CONTENT */
+    .hamburger {
+      display: none;
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hamburger:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hamburger svg {
+      display: block;
+    }
+
+    .hamburger .icon-close {
+      display: none;
+    }
+
+    .hamburger[aria-expanded="true"] .icon-menu {
+      display: none;
+    }
+
+    .hamburger[aria-expanded="true"] .icon-close {
+      display: block;
+    }
+
+    .mobile-menu {
+      display: none;
+      background: var(--blue-dark);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 0 16px;
+    }
+
+    .mobile-menu.open {
+      display: block;
+    }
+
+    .mobile-menu a,
+    .mobile-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 14px 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .mobile-menu a:hover,
+    .mobile-menu a.active,
+    .mobile-menu button:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-menu .menu-separator {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 8px 0;
+    }
+
+    .mobile-menu .menu-signout {
+      color: #FFB4AB;
+    }
+
+    /* ── MAIN CONTENT ── */
     .container {
       max-width: 1200px;
       margin: 40px auto;
@@ -109,9 +209,60 @@
       color: var(--muted);
       margin-bottom: 24px;
       font-size: 14px;
+      overflow-wrap: anywhere;
     }
 
-    /* FILTERS */
+    /* ── FILTERS ── */
+    .filters-toggle {
+      display: none;
+      width: 100%;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--blue-dark);
+      cursor: pointer;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .filters-toggle:hover {
+      background: #FAFAFA;
+    }
+
+    .filters-toggle .filter-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 11px;
+      background: var(--blue-main);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .filters-toggle .filter-count.is-empty {
+      display: none;
+    }
+
+    .filters-toggle .chevron {
+      color: var(--muted);
+      transition: transform 0.15s;
+    }
+
+    .filters-toggle[aria-expanded="true"] .chevron {
+      transform: rotate(180deg);
+    }
+
     .filters {
       display: flex;
       gap: 16px;
@@ -132,22 +283,36 @@
       font-size: 14px;
       flex: 1;
       min-width: 180px;
-      /* Prevents inputs from collapsing too small */
       outline: none;
+      background: white;
     }
 
     .filters select:focus,
     .filters input:focus {
       border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
     }
 
-    /* TABLE */
+    .filters-clear {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 4px;
+      cursor: pointer;
+      text-decoration: underline;
+      align-self: flex-end;
+    }
+
+    /* ── TABLES ── */
     .table-container {
       background: white;
       border-radius: 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
       overflow-x: auto;
-      /* KEY: Allows horizontal scrolling on mobile */
       -webkit-overflow-scrolling: touch;
     }
 
@@ -156,7 +321,6 @@
       border-collapse: collapse;
       text-align: left;
       min-width: 700px;
-      /* Ensures columns don't squash together */
     }
 
     th {
@@ -172,9 +336,10 @@
 
     td {
       padding: 16px;
-      border-bottom: 1px solid #E5E7EB;
+      border-bottom: 1px solid var(--border);
       font-size: 14px;
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
 
     tr:hover {
@@ -205,23 +370,56 @@
       color: #991B1B;
     }
 
-    .btn-review {
-      background: var(--blue-main);
-      color: white;
-      border: none;
-      padding: 8px 14px;
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-view {
+      background: white;
+      color: var(--blue-main);
+      border: 1px solid var(--blue-main);
+      padding: 10px 16px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
       white-space: nowrap;
+      font-family: inherit;
+      min-height: 40px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-view:hover {
+      background: var(--blue-light);
+    }
+
+    .btn-review {
+      background: var(--blue-main);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      font-family: inherit;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-review:hover {
       background: var(--blue-dark);
     }
 
-    /* MODAL */
+    /* ── MODALS ── */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -231,7 +429,6 @@
       align-items: center;
       z-index: 100;
       padding: 16px;
-      /* Prevents modal from touching screen edges */
     }
 
     .modal {
@@ -261,22 +458,29 @@
       resize: vertical;
     }
 
+    .modal textarea:focus {
+      outline: none;
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
+    }
+
     .modal-actions {
       display: flex;
       gap: 12px;
       justify-content: flex-end;
       flex-wrap: wrap;
-      /* Buttons wrap on tiny screens */
     }
 
     .btn-cancel {
-      background: #E5E7EB;
+      background: var(--border);
       color: #374151;
       border: none;
       padding: 10px 16px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 500;
+      font-family: inherit;
+      min-height: 40px;
     }
 
     .btn-approve {
@@ -287,6 +491,8 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 500;
+      font-family: inherit;
+      min-height: 40px;
     }
 
     .btn-reject {
@@ -297,33 +503,86 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 500;
+      font-family: inherit;
+      min-height: 40px;
     }
 
-    /* ── MOBILE RESPONSIVENESS ── */
+    /* ── FULL SCREEN RESUME VIEWER ── */
+    #viewerModal {
+      background: rgba(11, 42, 91, 0.95);
+      z-index: 200;
+      padding: 0;
+      display: none;
+      flex-direction: column;
+    }
+
+    .viewer-header {
+      background: var(--blue-dark);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .viewer-title {
+      color: white;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .viewer-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .viewer-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .viewer-body {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+      position: relative;
+    }
+
+    .preview-container {
+      background: white;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+      transform-origin: top center;
+    }
+
+    /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
       .navbar {
-        padding: 16px;
-        flex-direction: column;
-        align-items: flex-start;
+        padding: 12px 16px;
       }
 
-      .nav-links {
-        width: 100%;
-        gap: 12px;
-        flex-direction: column;
-        align-items: stretch;
+      .navbar-brand {
+        font-size: 18px;
       }
 
-      .nav-links a,
-      .btn-signout {
-        text-align: center;
-        width: 100%;
+      .nav-links,
+      .btn-signout-desktop {
+        display: none;
       }
 
-      .nav-links a.active {
-        border-bottom: none;
-        background: rgba(255, 255, 255, 0.15);
-        border-radius: 6px;
+      .hamburger {
+        display: inline-flex;
       }
 
       .container {
@@ -335,9 +594,20 @@
         font-size: 24px;
       }
 
+      .filters-toggle {
+        display: flex;
+        margin-bottom: 12px;
+      }
+
       .filters {
+        display: none;
         flex-direction: column;
         padding: 12px;
+        margin-bottom: 16px;
+      }
+
+      .filters.open {
+        display: flex;
       }
 
       .filters select,
@@ -345,12 +615,146 @@
         min-width: 100%;
       }
 
+      .filters-clear {
+        display: block;
+        align-self: flex-start;
+      }
+
+      .viewer-body {
+        padding: 20px 10px;
+      }
+    }
+
+    @media (max-width: 720px) {
+
+      #viewResumes .table-container,
+      #viewAudit .table-container {
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+      }
+
+      #viewResumes table,
+      #viewAudit table {
+        min-width: 0;
+        display: block;
+      }
+
+      #viewResumes thead,
+      #viewAudit thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      #viewResumes tbody,
+      #viewAudit tbody {
+        display: block;
+      }
+
+      #viewResumes tr,
+      #viewAudit tr {
+        display: block;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        margin-bottom: 12px;
+        padding: 16px;
+        position: relative;
+      }
+
+      #viewResumes tr:hover,
+      #viewAudit tr:hover {
+        background: white;
+      }
+
+      #viewResumes td,
+      #viewAudit td {
+        display: block;
+        border-bottom: none;
+        padding: 4px 0;
+        font-size: 14px;
+        text-align: left;
+      }
+
+      #viewResumes td::before,
+      #viewAudit td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+
+      #viewResumes td[data-label="Student"],
+      #viewAudit td[data-label="User"] {
+        font-size: 16px;
+        padding-top: 0;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+
+      #viewResumes td[data-label="Student"]::before,
+      #viewAudit td[data-label="User"]::before {
+        display: none;
+      }
+
+      #viewResumes td[data-label="Action"],
+      #viewAudit td[data-label="Date"] {
+        padding-top: 10px;
+        margin-top: 6px;
+        border-top: 1px solid var(--border);
+      }
+
+      #viewResumes td[data-label="Action"]::before,
+      #viewAudit td[data-label="Date"]::before {
+        display: none;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .action-buttons button,
+      .action-buttons a {
+        width: 100%;
+        min-height: 44px;
+        font-size: 14px;
+      }
+
+      #viewResumes td[colspan],
+      #viewAudit td[colspan] {
+        text-align: center;
+        padding: 32px 16px;
+      }
+
+      #viewResumes td[colspan]::before,
+      #viewAudit td[colspan]::before {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
       .modal-actions {
         flex-direction: column;
       }
 
       .modal-actions button {
         width: 100%;
+      }
+
+      .viewer-title {
+        font-size: 14px;
       }
     }
   </style>
@@ -361,27 +765,60 @@
   <!-- NAVIGATION BAR -->
   <nav class="navbar">
     <div class="navbar-brand">Pro<span>File</span> | Admin Portal</div>
+
     <div class="nav-links">
       <a id="navResumes" class="active" onclick="showView('resumes')">Resumes Dashboard</a>
       <a id="navAudit" onclick="showView('audit')">Audit Logs</a>
-      <a href="/index.html">Student View</a>
-      <button class="btn-signout" onclick="signOut()">Sign Out</button>
+      <button class="btn-signout-desktop" onclick="signOut()">Sign Out</button>
     </div>
+
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg class="icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+      </svg>
+      <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </svg>
+    </button>
   </nav>
 
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a id="m-navResumes" class="active" onclick="showView('resumes'); closeMenu()">Resumes Dashboard</a>
+    <a id="m-navAudit" onclick="showView('audit'); closeMenu()">Audit Logs</a>
+    <div class="menu-separator"></div>
+    <button class="menu-signout" onclick="signOut()">Sign Out</button>
+  </div>
+
+  <!-- RESUMES VIEW -->
   <div class="container" id="viewResumes">
     <h1 class="header-title">Resume Submissions</h1>
     <p class="header-sub">Review, sort, and approve student resumes for SPES, LGIP, and Graduation.</p>
 
-    <!-- FILTERS -->
-    <div class="filters">
-      <select id="filterCategory" onchange="renderTable()">
+    <button class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filtersPanel">
+      <span>
+        Filters
+        <span class="filter-count is-empty" id="filterCount" aria-hidden="true">0</span>
+      </span>
+      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
+
+    <div class="filters" id="filtersPanel">
+      <select id="filterCategory" onchange="onFilterChange()">
         <option value="">All Categories (SPES, LGIP, Grad)</option>
         <option value="SPES">SPES</option>
         <option value="LGIP">LGIP</option>
         <option value="Graduation">Graduation</option>
       </select>
-      <select id="filterCollege" onchange="renderTable()">
+      <select id="filterCollege" onchange="onFilterChange()">
         <option value="">All Colleges</option>
         <option value="CEAS">College of Education, Arts and Sciences</option>
         <option value="CBA">College of Business and Accountancy</option>
@@ -389,10 +826,10 @@
         <option value="CHTM">College of Hospitality and Tourism Management</option>
         <option value="CAHS">College of Allied Health Studies</option>
       </select>
-      <input type="text" id="searchInput" placeholder="Search by student name..." oninput="renderTable()">
+      <input type="text" id="searchInput" placeholder="Search by student name..." oninput="onFilterChange()">
+      <button class="filters-clear" id="filtersClear" onclick="clearFilters()">Clear filters</button>
     </div>
 
-    <!-- TABLE -->
     <div class="table-container">
       <table>
         <thead>
@@ -414,7 +851,7 @@
     </div>
   </div>
 
-  <!-- AUDIT LOGS -->
+  <!-- AUDIT LOGS VIEW -->
   <div class="container" id="viewAudit" style="display:none">
     <h1 class="header-title">Audit Logs</h1>
     <p class="header-sub">Most recent activity across the system.</p>
@@ -456,6 +893,17 @@
     </div>
   </div>
 
+  <!-- FULL-SCREEN RESUME VIEWER -->
+  <div class="modal-overlay" id="viewerModal">
+    <div class="viewer-header">
+      <div class="viewer-title" id="viewerName">Resume Preview</div>
+      <button class="viewer-close" onclick="closeViewer()">Close Preview</button>
+    </div>
+    <div class="viewer-body" id="viewerBody">
+      <div class="preview-container" id="viewerCanvas"></div>
+    </div>
+  </div>
+
   <script>
     const token = localStorage.getItem('profile_token')
     let me = null
@@ -468,9 +916,7 @@
       window.location.href = '/index.html'
     }
 
-    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
-      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-    ))
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
     function clearSession() {
       localStorage.removeItem('profile_token')
@@ -506,14 +952,75 @@
     let currentResumeId = null
     let auditLoaded = false
 
+    /* ── HAMBURGER MENU ── */
+    function openMenu() {
+      document.getElementById('mobileMenu').classList.add('open')
+      document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'true')
+      document.getElementById('hamburgerBtn').setAttribute('aria-label', 'Close menu')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    function closeMenu() {
+      document.getElementById('mobileMenu').classList.remove('open')
+      document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'false')
+      document.getElementById('hamburgerBtn').setAttribute('aria-label', 'Open menu')
+    }
+
+    document.getElementById('hamburgerBtn').addEventListener('click', () => {
+      const isOpen = document.getElementById('hamburgerBtn').getAttribute('aria-expanded') === 'true'
+      if (isOpen) closeMenu()
+      else openMenu()
+    })
+
+    /* ── FILTERS ── */
+    document.getElementById('filtersToggle').addEventListener('click', () => {
+      const btn = document.getElementById('filtersToggle')
+      const panel = document.getElementById('filtersPanel')
+      const isOpen = btn.getAttribute('aria-expanded') === 'true'
+      btn.setAttribute('aria-expanded', String(!isOpen))
+      panel.classList.toggle('open', !isOpen)
+    })
+
+    function activeFilterCount() {
+      let n = 0
+      if (document.getElementById('filterCategory').value) n++
+      if (document.getElementById('filterCollege').value) n++
+      if (document.getElementById('searchInput').value.trim()) n++
+      return n
+    }
+
+    function updateFilterCount() {
+      const el = document.getElementById('filterCount')
+      const n = activeFilterCount()
+      el.textContent = String(n)
+      el.classList.toggle('is-empty', n === 0)
+    }
+
+    function onFilterChange() {
+      updateFilterCount()
+      renderTable()
+    }
+
+    function clearFilters() {
+      document.getElementById('filterCategory').value = ''
+      document.getElementById('filterCollege').value = ''
+      document.getElementById('searchInput').value = ''
+      updateFilterCount()
+      renderTable()
+    }
+
+    /* ── VIEWS ── */
     function showView(name) {
       document.getElementById('viewResumes').style.display = name === 'resumes' ? '' : 'none'
       document.getElementById('viewAudit').style.display = name === 'audit' ? '' : 'none'
       document.getElementById('navResumes').classList.toggle('active', name === 'resumes')
       document.getElementById('navAudit').classList.toggle('active', name === 'audit')
+      document.getElementById('m-navResumes').classList.toggle('active', name === 'resumes')
+      document.getElementById('m-navAudit').classList.toggle('active', name === 'audit')
       if (name === 'audit') loadAuditLogs()
     }
 
+    /* ── RESUMES ── */
     async function loadResumes() {
       try {
         allResumes = await api('/admin/resumes')
@@ -551,19 +1058,155 @@
 
         return `
           <tr>
-            <td><strong>${esc(r.full_name)}</strong><br><span style="color:#6B7280;font-size:12px;">${esc(r.title)}</span></td>
-            <td>${esc(r.category || 'N/A')}</td>
-            <td>${esc(r.program || 'N/A')} <br><span style="color:#6B7280;font-size:12px;">${esc(r.year_level || '')}</span></td>
-            <td><span class="badge ${badgeClass}">${esc(status)}</span></td>
-            <td>${new Date(r.updated_at).toLocaleDateString()}</td>
-            <td>
-              <button class="btn-review" onclick="openModal(${Number(r.id)})">Review</button>
+            <td data-label="Student">
+              <strong>${esc(r.full_name)}</strong><br>
+              <span style="color:#6B7280;font-size:12px;">${esc(r.title)}</span>
+            </td>
+            <td data-label="Category">${esc(r.category || 'N/A')}</td>
+            <td data-label="Program / Year">
+              ${esc(r.program || 'N/A')}
+              ${r.year_level ? `<br><span style="color:#6B7280;font-size:12px;">${esc(r.year_level)}</span>` : ''}
+            </td>
+            <td data-label="Status"><span class="badge ${badgeClass}">${esc(status)}</span></td>
+            <td data-label="Date Submitted">${new Date(r.updated_at).toLocaleDateString()}</td>
+            <td data-label="Action">
+              <div class="action-buttons">
+                <button class="btn-view" onclick="viewResume(${Number(r.id)}, '${esc(r.full_name).replace(/'/g, "\\'")}')">View</button>
+                <button class="btn-review" onclick="openModal(${Number(r.id)})">Review</button>
+              </div>
             </td>
           </tr>
         `
       }).join('')
     }
 
+    /* ── VIEW RESUME CANVAS ── */
+    async function viewResume(id, studentName) {
+      document.getElementById('viewerName').textContent = studentName + "'s Resume";
+      document.getElementById('viewerModal').style.display = 'flex';
+      const canvas = document.getElementById('viewerCanvas');
+      canvas.innerHTML = '<div style="padding:40px;text-align:center;color:#6B7280;">Loading resume data...</div>';
+
+      try {
+        const resume = await api('/api/resumes/' + id);
+        let data = typeof resume.resume_data === 'string' ? JSON.parse(resume.resume_data) : resume.resume_data;
+
+        // Ensure custom sections array is safe
+        if (!Array.isArray(data.customSections)) data.customSections = [];
+
+        const tplNum = parseInt(resume.template_num, 10) || 1;
+
+        // Load the specific template's script if not already loaded
+        const scriptId = 'tpl-script-' + tplNum;
+        if (!document.getElementById(scriptId)) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.id = scriptId;
+            s.src = `template${tplNum}.js`;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+
+        // Replicate the builder logic from form.html for the preview
+        window.__previewRenderer = null;
+        window.initResumeEditor = function (cfg) {
+          if (cfg && typeof cfg.renderFromFormData === 'function') window.__previewRenderer = cfg.renderFromFormData;
+        };
+
+        // Force a re-init of the template to capture the renderer
+        const s = document.createElement('script');
+        s.src = `template${tplNum}.js`;
+        s.onload = () => {
+          if (!window.__previewRenderer) {
+            canvas.innerHTML = '<div style="padding:20px;color:red;">Failed to load template renderer.</div>';
+            return;
+          }
+          renderAdminPreview(canvas, window.__previewRenderer, data);
+        };
+        document.head.appendChild(s);
+
+      } catch (e) {
+        canvas.innerHTML = `<div style="padding:20px;color:red;">Error loading resume: ${esc(e.message)}</div>`;
+      }
+    }
+
+    function renderAdminPreview(root, renderer, data) {
+      root.innerHTML = '';
+
+      // Set up the A4 canvas
+      const paperW = 794, paperH = 1123;
+      root.style.width = paperW + 'px';
+      root.style.height = paperH + 'px';
+      root.style.background = 'white';
+      root.style.position = 'relative';
+      root.style.overflow = 'hidden';
+      root.style.transformOrigin = 'top center';
+
+      // Scale to fit the screen
+      const scale = Math.min((window.innerWidth - 40) / paperW, (window.innerHeight - 100) / paperH, 1);
+      root.style.transform = `scale(${scale})`;
+      // Fix the container height so scaled content doesn't overflow
+      document.getElementById('viewerBody').style.height = (paperH * scale + 40) + 'px';
+
+      const px = v => (typeof v === 'number' ? v : parseInt(v) || 0);
+
+      function buildTextElement(opts = {}) {
+        const el = document.createElement('div');
+        el.style.position = 'absolute';
+        el.style.left = px(opts.left) + 'px';
+        el.style.top = px(opts.top) + 'px';
+        if (opts.width) el.style.width = (parseInt(opts.width) || 200) + 'px';
+        el.style.height = 'auto';
+        const content = document.createElement('div');
+        content.className = 'rs-content';
+        content.style.fontSize = '16px';
+        content.style.lineHeight = '1.45';
+        content.style.color = '#000';
+        content.style.overflow = 'visible';
+        content.style.whiteSpace = 'normal';
+        content.style.overflowWrap = 'anywhere';
+        content.style.wordBreak = 'break-word';
+        content.style.padding = '0';
+
+        if (opts.html) content.innerHTML = opts.html;
+        else content.textContent = opts.text ?? '';
+        if (opts.fontSize) content.style.fontSize = opts.fontSize;
+        if (opts.color) content.style.color = opts.color;
+        if (opts.fontWeight) content.style.fontWeight = opts.fontWeight;
+        el.appendChild(content);
+        root.appendChild(el);
+        return el;
+      }
+
+      const buildHtmlElement = opts => buildTextElement({ ...opts, html: opts.html });
+
+      function buildImageElement(opts = {}) {
+        const el = document.createElement('div');
+        el.style.position = 'absolute';
+        el.style.left = (opts.left ?? 0) + 'px';
+        el.style.top = (opts.top ?? 0) + 'px';
+        el.style.width = (opts.width ?? 100) + 'px';
+        el.style.height = (opts.height ?? 100) + 'px';
+        const img = document.createElement('img');
+        img.src = opts.src;
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:' + (opts.borderRadius ?? '0');
+        img.draggable = false;
+        el.appendChild(img);
+        root.appendChild(el);
+        return el;
+      }
+
+      renderer({ data, buildTextElement, buildHtmlElement, buildImageElement });
+    }
+
+    function closeViewer() {
+      document.getElementById('viewerModal').style.display = 'none';
+      document.getElementById('viewerCanvas').innerHTML = '';
+    }
+
+    /* ── REVIEW MODAL ── */
     function openModal(id) {
       const r = allResumes.find(x => Number(x.id) === id)
       if (!r) return
@@ -592,6 +1235,7 @@
       }
     }
 
+    /* ── AUDIT ── */
     async function loadAuditLogs() {
       const body = document.getElementById('auditBody')
       try {
@@ -603,10 +1247,10 @@
         }
         body.innerHTML = logs.map(l => `
           <tr>
-            <td>${esc(l.username || l.user_id)}</td>
-            <td>${esc(l.action)}</td>
-            <td>${esc(l.details)}</td>
-            <td>${new Date(l.created_at).toLocaleString()}</td>
+            <td data-label="User">${esc(l.username || l.user_id)}</td>
+            <td data-label="Action">${esc(l.action)}</td>
+            <td data-label="Details">${esc(l.details || '—')}</td>
+            <td data-label="Date">${new Date(l.created_at).toLocaleString()}</td>
           </tr>
         `).join('')
       } catch (e) {
@@ -615,7 +1259,24 @@
       }
     }
 
-    // Initial load
+    /* ── GLOBAL EVENTS ── */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('viewerModal').style.display === 'flex') closeViewer()
+        else if (document.getElementById('reviewModal').style.display === 'flex') closeModal()
+        else if (document.getElementById('mobileMenu').classList.contains('open')) closeMenu()
+      }
+    })
+
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('mobileMenu')
+      const btn = document.getElementById('hamburgerBtn')
+      if (!menu.classList.contains('open')) return
+      if (menu.contains(e.target) || btn.contains(e.target)) return
+      closeMenu()
+    })
+
+    updateFilterCount()
     if (token && me && me.role === 'admin') loadResumes()
   </script>
 </body>
