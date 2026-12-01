@@ -15,13 +15,13 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
           .pf-popup-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
           .pf-popup-icon.success { background: #dcf5e4; color: #1f9d55; }
           .pf-popup-icon.error { background: #fde2e0; color: #d64541; }
-          .pf-popup-icon.info { background: #e6eefc; color: #2f5fb3; }
+          .pf-popup-icon.info { background: #E8F5E9; color: #168C42; }
           .pf-popup-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
           .pf-popup-message { font-size: 14px; line-height: 1.5; color: #5b6270; margin: 0 0 20px; }
           .pf-popup-btn { min-width: 110px; padding: 10px 22px; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; }
           .pf-popup-btn.success { background: #1f9d55; }
           .pf-popup-btn.error { background: #d64541; }
-          .pf-popup-btn.info { background: #2f5fb3; }
+          .pf-popup-btn.info { background: #168C42; }
           .pf-popup-btn:hover { filter: brightness(0.92); }
           @keyframes pfFade { from { opacity: 0; } to { opacity: 1; } }
           @keyframes pfPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
