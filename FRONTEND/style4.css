@@ -19,10 +19,10 @@ body {
   --bg: #F3F4F6;
   --surface: #F7F5F0;
   --border: #D4CFC4;
-  --accent: #0B2A5B;
+  --accent: #0B5D2A;
   /* was #2B3A2E */
-  --accent-lt: #1E4E9C;
-  /* was #1E4E9C */
+  --accent-lt: #168C42;
+  /* was #168C42 */
   --sage: #60A5FA;
   /* was #8FB89A */
   --text: #1A1A18;
@@ -173,7 +173,7 @@ body {
 .btn-download {
   height: 32px;
   padding: 0 16px;
-  background: #1E4E9C;
+  background: #168C42;
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
@@ -186,7 +186,7 @@ body {
 }
 
 .btn-download:hover {
-  background: #0B2A5B;
+  background: #0B5D2A;
 }
 
 .btn-download:active {

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0B2A5B">
+  <meta name="theme-color" content="#0B5D2A">
   <title>ProFile - Build Your Resume</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,17 +17,17 @@
     /* ===== THEME: palette copied from the admin portal =====
        These :root values also override the variables form.css uses (--sage, --bg, --accent ...). */
     :root {
-      --blue-dark: #0B2A5B;
-      --blue-main: #1E4E9C;
-      --blue-light: #E8F0FE;
+      --blue-dark: #0B5D2A;
+      --blue-main: #168C42;
+      --blue-light: #E8F5E9;
       --accent-green: #2E7D32;
       --accent-yellow: #F9A825;
       --bg: #F3F4F6;
       --surface: #FFFFFF;
       --border: #D1D5DB;
-      --accent: #0B2A5B;
-      --accent-lt: #1E4E9C;
-      --sage: #1E4E9C;
+      --accent: #0B5D2A;
+      --accent-lt: #168C42;
+      --sage: #168C42;
       --text: #1A1A18;
       --muted: #6B7280;
     }
@@ -73,7 +73,7 @@
 
     .section-icon {
       background: var(--blue-light) !important;
-      color: var(--blue-main) !important;
+      color: #168C42 !important;
     }
 
     .chevron {
@@ -81,8 +81,8 @@
     }
 
     .btn-add {
-      color: var(--blue-main);
-      border-color: var(--blue-main);
+      color: #168C42;
+      border-color: #168C42;
     }
 
     .btn-add:hover {
@@ -94,7 +94,7 @@
     }
 
     .btn-build {
-      background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%) !important;
+      background: linear-gradient(135deg, #0B5D2A 0%, #168C42 100%) !important;
       color: #fff !important;
       box-shadow: 0 4px 14px rgba(11, 42, 91, 0.25);
     }
@@ -119,13 +119,13 @@
     .field input:focus,
     .field textarea:focus,
     .field select:focus {
-      border-color: var(--blue-main);
+      border-color: #168C42;
       box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
       outline: none;
     }
 
     .photo-upload-wrap:hover {
-      border-color: var(--blue-main);
+      border-color: #168C42;
     }
 
     .customize-bar {
@@ -163,7 +163,7 @@
 
     .color-swatch.active {
       border-color: white;
-      outline: 2px solid var(--blue-main);
+      outline: 2px solid #168C42;
     }
 
     .customize-group label {
@@ -186,12 +186,12 @@
     .customize-group input[type="range"] {
       width: 80px;
       padding: 0;
-      accent-color: var(--blue-main);
+      accent-color: #168C42;
     }
 
     .customize-group .size-val {
       font-size: 11px;
-      color: var(--blue-main);
+      color: #168C42;
       font-weight: 500;
       min-width: 28px;
     }
@@ -233,7 +233,7 @@
     }
 
     .custom-section-name-row input:focus {
-      border-color: var(--blue-main);
+      border-color: #168C42;
       box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
     }
 
@@ -253,7 +253,7 @@
     }
 
     .btn-add-custom-section:hover {
-      background: var(--blue-main);
+      background: #168C42;
     }
 
     .custom-section-card {
@@ -329,7 +329,7 @@
 
     .btn-add-entry {
       font-size: 12px;
-      color: var(--blue-main);
+      color: #168C42;
       background: none;
       border: none;
       cursor: pointer;
@@ -343,7 +343,7 @@
       align-items: center;
       gap: 5px;
       padding: 4px 10px;
-      background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%);
+      background: linear-gradient(135deg, #0B5D2A 0%, #168C42 100%);
       color: #fff;
       border: none;
       border-radius: 20px;
@@ -367,7 +367,7 @@
 
     .ai-assist-panel {
       background: var(--bg);
-      border: 1.5px solid var(--blue-main);
+      border: 1.5px solid #168C42;
       border-radius: 10px;
       overflow: hidden;
       margin-bottom: 10px;
@@ -392,7 +392,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 9px 14px;
-      background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%);
+      background: linear-gradient(135deg, #0B5D2A 0%, #168C42 100%);
     }
 
     .ai-panel-title {
@@ -458,7 +458,7 @@
 
     .btn-ai-generate {
       padding: 6px 16px;
-      background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%);
+      background: linear-gradient(135deg, #0B5D2A 0%, #168C42 100%);
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -555,8 +555,8 @@
     .btn-ai-regen {
       padding: 6px 14px;
       background: none;
-      color: var(--blue-main);
-      border: 1.5px solid var(--blue-main);
+      color: #168C42;
+      border: 1.5px solid #168C42;
       border-radius: 7px;
       font-family: "DM Sans", sans-serif;
       font-size: 12px;
@@ -618,7 +618,7 @@
     .entry-card.drag-over,
     .custom-section-card.drag-over,
     .custom-entry.drag-over {
-      outline: 2px dashed var(--blue-main);
+      outline: 2px dashed #168C42;
       outline-offset: 3px;
     }
 
@@ -841,8 +841,8 @@
       }
 
       .mobile-tab.build {
-        background: var(--blue-main);
-        border-color: var(--blue-main);
+        background: #168C42;
+        border-color: #168C42;
         color: #fff;
       }
 
@@ -1275,6 +1275,27 @@
             <option value="'Times New Roman', serif">Times New Roman</option>
           </select>
         </div>
+        <!-- Text Alignment -->
+        <div class="customize-group">
+          <label>Align</label>
+          <select id="textAlign" onchange="applyCustomizations()">
+            <option value="left">Left</option>
+            <option value="center">Center</option>
+            <option value="right">Right</option>
+            <option value="justify">Justify</option>
+          </select>
+        </div>
+
+        <!-- Line Spacing -->
+        <div class="customize-group">
+          <label>Spacing</label>
+          <select id="lineSpacing" onchange="applyCustomizations()">
+            <option value="1.2">Tight (1.2)</option>
+            <option value="1.45" selected>Normal (1.45)</option>
+            <option value="1.6">Loose (1.6)</option>
+            <option value="1.8">Double (1.8)</option>
+          </select>
+        </div>
         <div class="customize-group">
           <label>Size</label>
           <input type="range" id="fontSize" min="9" max="15" value="12" step="1" oninput="applyCustomizations()">
@@ -1284,12 +1305,14 @@
           <div class="customize-group" id="accentColorGroup">
             <label>Color</label>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <div class="color-swatch active" data-color="#2C2C2C" data-light="#8FB89A" style="background:#2C2C2C;"
+              <!-- Gordon College Green & Gold as Default -->
+              <div class="color-swatch active" data-color="#0B5D2A" data-light="#F9A825" style="background:#0B5D2A;"
+                onclick="applyAccentColor('#0B5D2A', '#F9A825', this)"></div>
+              <!-- Other presets -->
+              <div class="color-swatch" data-color="#2C2C2C" data-light="#8FB89A" style="background:#2C2C2C;"
                 onclick="applyAccentColor('#2C2C2C', '#8FB89A', this)"></div>
               <div class="color-swatch" data-color="#1B3A5C" data-light="#7EB5D6" style="background:#1B3A5C;"
                 onclick="applyAccentColor('#1B3A5C', '#7EB5D6', this)"></div>
-              <div class="color-swatch" data-color="#2B3A2E" data-light="#8FB89A" style="background:#2B3A2E;"
-                onclick="applyAccentColor('#2B3A2E', '#8FB89A', this)"></div>
               <div class="color-swatch" data-color="#4A2040" data-light="#C48AB0" style="background:#4A2040;"
                 onclick="applyAccentColor('#4A2040', '#C48AB0', this)"></div>
               <div class="color-swatch" data-color="#3B2A1A" data-light="#C4A882" style="background:#3B2A1A;"
@@ -1309,7 +1332,7 @@
       <div class="preview-wrap" style="width:100%;max-width:100%;">
         <div id="previewOuter" style="width:100%; position:relative;">
           <div id="previewResume"
-            style="width:794px; min-min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
+            style="width:794px; min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
 
             <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
             <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
@@ -1638,10 +1661,7 @@
 
       const avail = parentWidth - 32;
       let scale = avail > 0 ? Math.min(avail / 794, 1) : 1;
-
-      if (window.innerWidth < 768) {
-        scale = Math.min(scale, (window.innerWidth - 32) / 794);
-      }
+      if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
 
       pages.forEach(page => {
         page.style.transform = `scale(${scale})`;
@@ -1669,6 +1689,9 @@
       const fontSel = document.getElementById('fontFamily')
       const font = fontSel.value
       const sizeNum = clampFontSize(document.getElementById('fontSize').value)
+      const align = document.getElementById('textAlign').value
+      const spacing = document.getElementById('lineSpacing').value
+
       document.getElementById('fontSizeVal').textContent = sizeNum + 'px'
 
       const fontName = font.replace(/'/g, '').split(',')[0].trim()
@@ -1686,12 +1709,12 @@
 
       let styleTag = document.getElementById('preview-custom-style')
       if (!styleTag) {
-        styleTag = document.createElement('style')
-        styleTag.id = 'preview-custom-style'
-        document.head.appendChild(styleTag)
+        styleTag = document.createElement('style'); styleTag.id = 'preview-custom-style'; document.head.appendChild(styleTag)
       }
-      // Font family applies to every preview. Font SIZE for renderer templates is applied in renderTemplatePreview().
+
       let css = `#previewResume, #previewResume * { font-family: ${font} !important; }\n`
+      css += `#previewResume .rs-content { text-align: ${align} !important; line-height: ${spacing} !important; }\n`
+
       styleTag.textContent = css
       updatePreview()
     }
@@ -2283,6 +2306,8 @@
         ...(hasSectionColumns ? { sectionColumns: normalizeSectionColumns(sectionColumns) } : {}),
         fontFamily: document.getElementById('fontFamily').value,
         fontSize: String(clampFontSize(document.getElementById('fontSize').value)),
+        textAlign: document.getElementById('textAlign').value,
+        lineSpacing: document.getElementById('lineSpacing').value,
         paperSize,
         templateNum: templateNum,
         photo: photoBase64,
@@ -2351,6 +2376,17 @@
 
         setVal('f-name', data?.name); setVal('f-jobtitle', data?.jobtitle); setVal('f-location', data?.location)
         setVal('f-email', data?.email); setVal('f-phone', data?.phone); setVal('f-skills', data?.skills); setVal('f-summary', data?.summary)
+
+        // Restore alignment and spacing
+        const alignSel = document.getElementById('textAlign')
+        if (data?.textAlign) alignSel.value = data.textAlign
+        else alignSel.value = 'left'
+
+        const spacingSel = document.getElementById('lineSpacing')
+        if (data?.lineSpacing) spacingSel.value = data.lineSpacing
+        else spacingSel.value = '1.45'
+
+        applyCustomizations()
 
         // font
         const fontSel = document.getElementById('fontFamily')
@@ -2596,12 +2632,10 @@
       const wrapper = document.getElementById('previewOuter');
       const canvas = document.getElementById('previewResume');
 
-      // 1. Clean up old pages
       wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
       canvas.querySelectorAll('.page-break-line').forEach(el => el.remove());
       canvas.style.display = 'block';
 
-      // 2. Measure content height
       const activeRoot = document.getElementById('prev-t' + templateNum);
       if (!activeRoot) return;
 
@@ -2610,14 +2644,11 @@
         const bottom = child.offsetTop + child.offsetHeight;
         if (bottom > contentHeight) contentHeight = bottom;
       });
-
       if (contentHeight <= 0) contentHeight = 1123;
 
-      // 3. Determine pages (min 1, max 5)
       let pages = Math.max(1, Math.ceil(contentHeight / 1123));
       if (pages > 5) pages = 5;
 
-      // 4. Configure the outer preview area to look like a document viewer
       wrapper.style.background = '#E5E7EB';
       wrapper.style.padding = '24px 0';
       wrapper.style.display = 'flex';
@@ -2626,17 +2657,15 @@
       wrapper.style.boxShadow = 'none';
       wrapper.style.height = 'auto';
 
-      // 5. Create the visual sliced pages
       for (let i = 0; i < pages; i++) {
         const pageWrapper = document.createElement('div');
         pageWrapper.className = 'resume-page-wrapper';
         pageWrapper.style.cssText = `
           width: 794px; height: 1123px; margin-bottom: 24px; 
           flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-          background: white; position: relative; overflow: hidden;
+          background: white; position: relative;
         `;
 
-        // Clone the canvas and shift it up
         const clone = canvas.cloneNode(true);
         clone.style.display = 'block';
         clone.style.position = 'absolute';
@@ -2645,25 +2674,23 @@
         clone.style.margin = '0';
         clone.style.transform = 'none';
 
+        // Stretch the template background to match the total content height
+        const bgEls = clone.querySelectorAll('[style*="height:1123px"], [style*="height:100%"]');
+        bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+
         pageWrapper.appendChild(clone);
 
-        // Add the top and bottom "safe margin" masks
         const maskTop = document.createElement('div');
         maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-
         const maskBottom = document.createElement('div');
         maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
 
         pageWrapper.appendChild(maskTop);
         pageWrapper.appendChild(maskBottom);
-
         wrapper.appendChild(pageWrapper);
       }
 
-      // Hide the original raw canvas
       canvas.style.display = 'none';
-
-      // Trigger the scaling calculation
       scalePreview();
     }
     initForm()

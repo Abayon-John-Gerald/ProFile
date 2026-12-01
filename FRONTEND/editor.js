@@ -15,13 +15,13 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
           .pf-popup-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
           .pf-popup-icon.success { background: #dcf5e4; color: #1f9d55; }
           .pf-popup-icon.error { background: #fde2e0; color: #d64541; }
-          .pf-popup-icon.info { background: #e6eefc; color: #2f5fb3; }
+          .pf-popup-icon.info { background: #E8F5E9; color: #168C42; }
           .pf-popup-title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
           .pf-popup-message { font-size: 14px; line-height: 1.5; color: #5b6270; margin: 0 0 20px; }
           .pf-popup-btn { min-width: 110px; padding: 10px 22px; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; }
           .pf-popup-btn.success { background: #1f9d55; }
           .pf-popup-btn.error { background: #d64541; }
-          .pf-popup-btn.info { background: #2f5fb3; }
+          .pf-popup-btn.info { background: #168C42; }
           .pf-popup-btn:hover { filter: brightness(0.92); }
           @keyframes pfFade { from { opacity: 0; } to { opacity: 1; } }
           @keyframes pfPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
@@ -51,8 +51,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   function updatePageBreaks(resumeEl) {
     const wrapper = document.querySelector('.canvas-area');
-    const existingPages = wrapper.querySelectorAll('.resume-page-wrapper');
-    existingPages.forEach(el => el.remove());
+    wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove());
 
     let contentHeight = 0;
@@ -63,20 +62,18 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     });
 
     let pages = Math.max(1, Math.ceil(contentHeight / 1123));
-    if (pages > 5) {
-      pages = 5;
-      showPopup({ type: 'error', title: 'Limit Reached', message: 'Your resume is longer than 5 pages. Some content will be cut off.' });
-    }
+    if (pages > 5) pages = 5;
 
     resumeEl.style.display = 'none';
 
     for (let i = 0; i < pages; i++) {
       const pageWrapper = document.createElement('div');
       pageWrapper.className = 'resume-page-wrapper';
+      // Removed overflow:hidden so content doesn't get cut off unexpectedly
       pageWrapper.style.cssText = `
         width: 794px; height: 1123px; margin-bottom: 24px; 
         flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        background: white; position: relative; overflow: hidden;
+        background: white; position: relative; 
       `;
 
       const clone = resumeEl.cloneNode(true);
@@ -87,19 +84,20 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       clone.style.margin = '0';
       clone.style.transform = 'none';
 
+      // Stretch the template background to match the total content height
+      const bgEls = clone.querySelectorAll('[style*="height:1123px"], [style*="height:100%"]');
+      bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+
       pageWrapper.appendChild(clone);
 
-      // ADD THIS MASK: Creates a 40px white border at the top and bottom of every page
-      // so text naturally "cuts off" before touching the edge, creating a safe margin.
+      // Add the 40px safe margins
       const maskTop = document.createElement('div');
       maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-
       const maskBottom = document.createElement('div');
       maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
 
       pageWrapper.appendChild(maskTop);
       pageWrapper.appendChild(maskBottom);
-
       wrapper.appendChild(pageWrapper);
     }
 
@@ -188,9 +186,17 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
         styleTag = document.createElement('style'); styleTag.id = 'global-font-override'; document.head.appendChild(styleTag);
       }
       const selectedFont = data.fontFamily || "'DM Sans', sans-serif";
+      const align = data.textAlign || 'left';
+      const spacing = data.lineSpacing || '1.45';
+
       styleTag.innerHTML = `
         #resume, #resume * { font-family: ${selectedFont} !important; }
-        #resume .text-content { overflow-wrap: anywhere; word-break: break-word; }
+        #resume .text-content { 
+          overflow-wrap: anywhere; 
+          word-break: break-word; 
+          text-align: ${align} !important; 
+          line-height: ${spacing} !important; 
+        }
       `;
       document.querySelectorAll('#resume .text').forEach(el => el.remove())
       const resumeEl = document.getElementById('resume')
@@ -445,11 +451,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
     let scale = availableWidth / 794;
     if (scale > 1) scale = 1;
-
-    // Add a small padding for mobile so pages don't touch the screen edge
-    if (window.innerWidth < 768) {
-      scale = Math.min(scale, (window.innerWidth - 32) / 794);
-    }
+    if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
 
     pages.forEach(page => {
       page.style.transform = `scale(${scale})`;

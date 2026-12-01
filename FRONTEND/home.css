@@ -13,9 +13,9 @@
   --bg: #F3F4F6;
   --surface: #FFFFFF;
   --border: #D1D5DB;
-  --accent: #0B2A5B;
+  --accent: #0B5D2A;
   /* Was green, now Navy Blue */
-  --accent-lt: #1E4E9C;
+  --accent-lt: #168C42;
   /* Was light green, now Blue */
   --sage: #E8F0FE;
   /* Was sage green, now Light Blue */
@@ -172,7 +172,7 @@ body {
 .hero-orb-a {
   width: 220px;
   height: 220px;
-  background: linear-gradient(180deg, #1E4E9C, #0B2A5B);
+  background: linear-gradient(180deg, #168C42, #0B5D2A);
   border-radius: 36px;
   top: -36px;
   left: -26px;
@@ -187,14 +187,14 @@ body {
   bottom: -32px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 35%, #6B7280 0%, #1E4E9C 48%, #0B2A5B 100%);
+    radial-gradient(circle at 35% 35%, #6B7280 0%, #168C42 48%, #0B5D2A 100%);
   opacity: 0.92;
 }
 
 .hero-ribbon-a {
   width: 320px;
   height: 34px;
-  background: linear-gradient(90deg, #1E4E9C, #0B2A5B);
+  background: linear-gradient(90deg, #168C42, #0B5D2A);
   border-radius: 999px;
   left: -58px;
   bottom: 108px;
@@ -205,7 +205,7 @@ body {
 .hero-ribbon-b {
   width: 170px;
   height: 22px;
-  background: linear-gradient(90deg, #6B7280, #0B2A5B);
+  background: linear-gradient(90deg, #6B7280, #0B5D2A);
   border-radius: 999px;
   left: 28px;
   bottom: 54px;
@@ -228,7 +228,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0B2A5B;
+  color: #0B5D2A;
   background: rgba(30, 78, 156, 0.10);
   border: 1px solid rgba(30, 78, 156, 0.28);
   padding: 7px 14px;
@@ -352,7 +352,7 @@ body {
   position: relative;
   height: 320px;
   background: linear-gradient(180deg, #24352a 0%, #18231c 100%);
-  border: 10px solid #0B2A5B;
+  border: 10px solid #0B5D2A;
   border-bottom-width: 12px;
   border-radius: 22px 22px 14px 14px;
   box-shadow: 0 22px 50px rgba(23, 35, 24, 0.24);
@@ -422,7 +422,7 @@ body {
 .resume-section {
   width: 32%;
   height: 8px;
-  background: #0B2A5B;
+  background: #0B5D2A;
   margin: 0 0 10px;
 }
 
@@ -521,7 +521,7 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #0B2A5B;
+  background: #0B5D2A;
   margin-bottom: 10px;
 }
 
@@ -721,7 +721,7 @@ body {
   top: 0;
   width: 24%;
   height: 3%;
-  background: #1E4E9C;
+  background: #168C42;
 }
 
 .preview-t1 .p-name {
@@ -779,7 +779,7 @@ body {
   top: 13%;
   width: 30%;
   height: 2.5%;
-  background: #1E4E9C;
+  background: #168C42;
   border-radius: 2px;
 }
 
@@ -855,7 +855,7 @@ body {
   top: 13%;
   width: 25%;
   height: 2%;
-  background: #1E4E9C;
+  background: #168C42;
   border-radius: 2px;
 }
 
@@ -946,7 +946,7 @@ body {
   justify-content: center;
   border-radius: 50%;
   background: rgba(30, 78, 156, 0.12);
-  color: #1E4E9C;
+  color: #168C42;
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 14px;

@@ -79,7 +79,7 @@ body {
 .btn-download {
     height: 32px;
     padding: 0 16px;
-    background: #1E4E9C;
+    background: #168C42;
     color: #FFFFFF;
     border: none;
     border-radius: 6px;
@@ -92,7 +92,7 @@ body {
 }
 
 .btn-download:hover {
-    background: #0B2A5B;
+    background: #0B5D2A;
 }
 
 .canvas-area {

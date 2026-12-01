@@ -19,10 +19,9 @@
 
     /* Palette copied from the admin portal */
     :root {
-      --blue-dark: #0B2A5B;
-      --blue-main: #1E4E9C;
-      --blue-light: #E8F0FE;
-      --accent-green: #2E7D32;
+      --blue-dark: #0B5D2A;
+      --blue-main: #168C42;
+      --blue-light: #E8F5E9;
       --accent-yellow: #F9A825;
       --text: #1A1A18;
       --muted: #6B7280;
@@ -30,7 +29,9 @@
       --border: #E5E7EB;
     }
 
-    html { -webkit-text-size-adjust: 100%; }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
 
     body {
       font-family: "DM Sans", sans-serif;
@@ -98,7 +99,7 @@
       justify-content: center;
       text-decoration: none;
       color: #fff;
-      background: var(--blue-main);
+      background: #168C42;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 500;
@@ -179,7 +180,7 @@
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--blue-main);
+      color: #168C42;
       margin-bottom: 10px;
     }
 
@@ -291,56 +292,209 @@
       background: #d4d0c8;
     }
 
-    .p-line-1 { left: 28%; top: 24%; width: 60%; }
-    .p-line-2 { left: 28%; top: 28%; width: 48%; }
-    .p-line-3 { left: 28%; top: 36%; width: 55%; }
-    .p-line-6 { left: 28%; top: 58%; width: 50%; }
+    .p-line-1 {
+      left: 28%;
+      top: 24%;
+      width: 60%;
+    }
 
-    .p-line-r { left: auto; }
-    .p-line-r.p-line-6 { right: 4%; top: 42%; width: 25%; }
+    .p-line-2 {
+      left: 28%;
+      top: 28%;
+      width: 48%;
+    }
 
-    .preview-t1 .p-name { left: 28%; background: #fff; }
-    .preview-t1 .p-sub { left: 28%; background: rgba(255, 255, 255, 0.5); }
+    .p-line-3 {
+      left: 28%;
+      top: 36%;
+      width: 55%;
+    }
 
-    .preview-t2 .p-name { left: 6%; top: 5%; background: #fff; opacity: 0.9; }
-    .preview-t2 .p-sub { left: 6%; top: 13%; background: rgba(255, 255, 255, 0.5); }
-    .preview-t2 .p-line-4 { left: 6%; top: 30%; width: 55%; }
-    .preview-t2 .p-line-5 { left: 6%; top: 36%; width: 44%; }
-    .preview-t2 .p-line-6 { left: 6%; top: 44%; width: 50%; }
+    .p-line-6 {
+      left: 28%;
+      top: 58%;
+      width: 50%;
+    }
 
-    .preview-t3 .p-name { left: 6%; top: 6%; background: #1A1A18; }
-    .preview-t3 .p-sub { left: 6%; top: 14%; background: #9a9690; }
-    .preview-t3 .p-line-4 { left: 6%; top: 26%; width: 70%; }
-    .preview-t3 .p-line-5 { left: 6%; top: 32%; width: 55%; }
-    .preview-t3 .p-line-6 { left: 6%; top: 40%; width: 62%; }
+    .p-line-r {
+      left: auto;
+    }
 
-    .preview-t4 .p-name { left: 40%; top: 6%; background: #1A1A18; }
-    .preview-t4 .p-sub { left: 40%; top: 14%; background: #9a9690; }
-    .preview-t4 .p-line-1 { left: 40%; top: 24%; width: 52%; }
-    .preview-t4 .p-line-2 { left: 40%; top: 30%; width: 42%; }
-    .preview-t4 .p-line-3 { left: 40%; top: 38%; width: 48%; }
+    .p-line-r.p-line-6 {
+      right: 4%;
+      top: 42%;
+      width: 25%;
+    }
+
+    .preview-t1 .p-name {
+      left: 28%;
+      background: #fff;
+    }
+
+    .preview-t1 .p-sub {
+      left: 28%;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .preview-t2 .p-name {
+      left: 6%;
+      top: 5%;
+      background: #fff;
+      opacity: 0.9;
+    }
+
+    .preview-t2 .p-sub {
+      left: 6%;
+      top: 13%;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .preview-t2 .p-line-4 {
+      left: 6%;
+      top: 30%;
+      width: 55%;
+    }
+
+    .preview-t2 .p-line-5 {
+      left: 6%;
+      top: 36%;
+      width: 44%;
+    }
+
+    .preview-t2 .p-line-6 {
+      left: 6%;
+      top: 44%;
+      width: 50%;
+    }
+
+    .preview-t3 .p-name {
+      left: 6%;
+      top: 6%;
+      background: #1A1A18;
+    }
+
+    .preview-t3 .p-sub {
+      left: 6%;
+      top: 14%;
+      background: #9a9690;
+    }
+
+    .preview-t3 .p-line-4 {
+      left: 6%;
+      top: 26%;
+      width: 70%;
+    }
+
+    .preview-t3 .p-line-5 {
+      left: 6%;
+      top: 32%;
+      width: 55%;
+    }
+
+    .preview-t3 .p-line-6 {
+      left: 6%;
+      top: 40%;
+      width: 62%;
+    }
+
+    .preview-t4 .p-name {
+      left: 40%;
+      top: 6%;
+      background: #1A1A18;
+    }
+
+    .preview-t4 .p-sub {
+      left: 40%;
+      top: 14%;
+      background: #9a9690;
+    }
+
+    .preview-t4 .p-line-1 {
+      left: 40%;
+      top: 24%;
+      width: 52%;
+    }
+
+    .preview-t4 .p-line-2 {
+      left: 40%;
+      top: 30%;
+      width: 42%;
+    }
+
+    .preview-t4 .p-line-3 {
+      left: 40%;
+      top: 38%;
+      width: 48%;
+    }
 
     /* ---------- Mobile ---------- */
     @media (max-width: 768px) {
-      .site-header { padding: 0 16px; }
-      .site-nav { display: none; }
-      .section { padding: 28px 16px 24px; }
-      .section-header { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .resume-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .site-header {
+        padding: 0 16px;
+      }
+
+      .site-nav {
+        display: none;
+      }
+
+      .section {
+        padding: 28px 16px 24px;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .resume-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
     }
 
     @media (max-width: 480px) {
-      .site-header { height: auto; min-height: 60px; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-      .header-actions { width: 100%; justify-content: space-between; }
-      .header-actions .btn-ghost, .header-actions .btn-reset { flex: 1; }
-      .btn-ghost, .btn-reset, .btn-danger { min-height: 44px; }
-      .resume-info { padding: 10px; }
-      .resume-info .actions-row { flex-wrap: wrap; }
-      .resume-info .actions-row button { flex: 1; }
+      .site-header {
+        height: auto;
+        min-height: 60px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .header-actions .btn-ghost,
+      .header-actions .btn-reset {
+        flex: 1;
+      }
+
+      .btn-ghost,
+      .btn-reset,
+      .btn-danger {
+        min-height: 44px;
+      }
+
+      .resume-info {
+        padding: 10px;
+      }
+
+      .resume-info .actions-row {
+        flex-wrap: wrap;
+      }
+
+      .resume-info .actions-row button {
+        flex: 1;
+      }
     }
 
     @media (max-width: 340px) {
-      .resume-grid { grid-template-columns: 1fr; }
+      .resume-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -435,7 +589,7 @@
 
         if (!res.ok) {
           if (res.status === 401) {
-            container.innerHTML = "<p style='grid-column:1/-1;'>Session expired. Please <a href='login.html' style='color:#1E4E9C;'>log in again</a>.</p>";
+            container.innerHTML = "<p style='grid-column:1/-1;'>Session expired. Please <a href='login.html' style='color:#168C42;'>log in again</a>.</p>";
             return;
           }
           throw new Error(`Server error: ${res.status}`);
@@ -445,7 +599,7 @@
         container.innerHTML = '';
 
         if (!data.length) {
-          container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; color: #6B7280;'>No resumes yet. <a href='form.html?template=1' style='color: #1E4E9C; font-weight:500;'>Create your first one!</a></p>";
+          container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; color: #6B7280;'>No resumes yet. <a href='form.html?template=1' style='color: #168C42; font-weight:500;'>Create your first one!</a></p>";
           return;
         }
 

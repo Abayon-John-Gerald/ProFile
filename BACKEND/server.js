@@ -607,8 +607,12 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 <style>
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: ${pdfW}px; margin: 0; padding: 0; overflow: visible; background: white; }
-#resume { position: relative; top: 0; left: 0; box-shadow: none; height: auto; overflow: visible; }
+html, body { width: ${pdfW}px; margin: 0; padding: 0; background: white; }
+/* Force the resume container to be exactly as tall as the content */
+#resume { position: relative; top: 0; left: 0; box-shadow: none; min-height: 1123px; height: auto; overflow: hidden; }
+/* Make sure inner fixed height blocks stretch */
+#resume [style*="height:1123px"] { height: auto !important; min-height: 100%; }
+#resume [style*="height:100%"] { height: auto !important; min-height: 100%; }
 .drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
 .page-break-line { display: none !important; }

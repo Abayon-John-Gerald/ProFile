@@ -20,19 +20,25 @@
 
     /* Palette copied from the admin portal */
     :root {
-      --blue-dark: #0B2A5B;
-      --blue-main: #1E4E9C;
-      --blue-light: #E8F0FE;
+      --blue-dark: #0B5D2A;
+      /* Deep Green */
+      --blue-main: #168C42;
+      /* Main Green */
+      --blue-light: #E8F5E9;
+      /* Light Green */
       --accent-green: #2E7D32;
       --accent-yellow: #F9A825;
       --bg: #F3F4F6;
       --border: #D1D5DB;
       --text: #1A1A18;
       --muted: #6B7280;
-      --panel: #0B2A5B;
+      --panel: #0B5D2A;
+      /* Left panel background */
     }
 
-    html { -webkit-text-size-adjust: 100%; }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
 
     body {
       font-family: "DM Sans", sans-serif;
@@ -149,7 +155,7 @@
     }
 
     .form-sub a {
-      color: var(--blue-main);
+      color: #168C42;
       text-decoration: none;
       font-weight: 500;
     }
@@ -185,7 +191,7 @@
     }
 
     .field input:focus {
-      border-color: var(--blue-main);
+      border-color: #168C42;
       box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
     }
 
@@ -212,7 +218,7 @@
     .btn {
       width: 100%;
       height: 46px;
-      background: linear-gradient(135deg, #0B2A5B 0%, #1E4E9C 100%);
+      background: linear-gradient(135deg, #0B5D2A 0%, #168C42 100%);
       color: #fff;
       border: none;
       border-radius: 10px;
@@ -392,7 +398,7 @@
           style="position:absolute;top:0;left:30px;width:280px;height:410px;background:#fff;border-radius:6px;transform:rotate(2deg);border:0.5px solid #D1D5DB;box-shadow:4px 8px 32px rgba(0,0,0,0.25);">
           <!-- Header block -->
           <div
-            style="background:#1E4E9C;border-radius:6px 6px 0 0;padding:22px 20px;display:flex;flex-direction:column;gap:8px;">
+            style="background:#168C42;border-radius:6px 6px 0 0;padding:22px 20px;display:flex;flex-direction:column;gap:8px;">
             <div style="height:12px;width:55%;background:rgba(255,255,255,0.8);border-radius:99px;"></div>
             <div style="height:8px;width:38%;background:rgba(249,168,37,0.8);border-radius:99px;"></div>
             <div style="margin-top:6px;display:flex;gap:12px;">
@@ -403,7 +409,7 @@
           <!-- Body -->
           <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
             <div>
-              <div style="height:7px;width:35%;background:#1E4E9C;border-radius:99px;margin-bottom:10px;"></div>
+              <div style="height:7px;width:35%;background:#168C42;border-radius:99px;margin-bottom:10px;"></div>
               <div style="display:flex;flex-direction:column;gap:7px;">
                 <div style="height:6px;width:92%;background:#E5E7EB;border-radius:99px;"></div>
                 <div style="height:6px;width:78%;background:#E5E7EB;border-radius:99px;"></div>
@@ -412,7 +418,7 @@
             </div>
             <div style="height:1px;background:#E5E7EB;"></div>
             <div>
-              <div style="height:7px;width:30%;background:#1E4E9C;border-radius:99px;margin-bottom:10px;"></div>
+              <div style="height:7px;width:30%;background:#168C42;border-radius:99px;margin-bottom:10px;"></div>
               <div style="display:flex;flex-direction:column;gap:7px;">
                 <div style="height:6px;width:80%;background:#E5E7EB;border-radius:99px;"></div>
                 <div style="height:6px;width:65%;background:#E5E7EB;border-radius:99px;"></div>
@@ -420,12 +426,12 @@
             </div>
             <div style="height:1px;background:#E5E7EB;"></div>
             <div>
-              <div style="height:7px;width:25%;background:#1E4E9C;border-radius:99px;margin-bottom:10px;"></div>
+              <div style="height:7px;width:25%;background:#168C42;border-radius:99px;margin-bottom:10px;"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <div style="height:18px;width:52px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
-                <div style="height:18px;width:42px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
-                <div style="height:18px;width:60px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
-                <div style="height:18px;width:46px;background:rgba(30,78,156,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:52px;background:rgba(22,140,66,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:42px;background:rgba(22,140,66,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:60px;background:rgba(22,140,66,0.18);border-radius:99px;"></div>
+                <div style="height:18px;width:46px;background:rgba(22,140,66,0.18);border-radius:99px;"></div>
               </div>
             </div>
             <div style="height:1px;background:#E5E7EB;"></div>
@@ -460,8 +466,8 @@
 
       <div class="field">
         <label>Username</label>
-        <input type="text" id="username" placeholder="e.g. juandelacruz" autocomplete="username"
-          autocapitalize="none" autocorrect="off">
+        <input type="text" id="username" placeholder="e.g. juandelacruz" autocomplete="username" autocapitalize="none"
+          autocorrect="off">
       </div>
       <div class="field">
         <label>Password</label>

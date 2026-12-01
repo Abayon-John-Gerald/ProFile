@@ -18,14 +18,14 @@ body {
 :root {
   --bg: #F3F4F6;
   --border: #D4CFC4;
-  --accent: #0B2A5B;
+  --accent: #0B5D2A;
   /* was #2B3A2E */
   --sage: #60A5FA;
   /* was #8FB89A */
   --text: #1A1A18;
   --muted: #7A776E;
   --shadow: 0 2px 20px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  --hdr-bg: #1E4E9C;
+  --hdr-bg: #168C42;
   /* was #4A5568 — now matches the Admin Blue */
   --col-l: 260px;
 }
@@ -87,7 +87,7 @@ body {
 .btn-download {
   height: 32px;
   padding: 0 16px;
-  background: #1E4E9C;
+  background: #168C42;
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
@@ -100,7 +100,7 @@ body {
 }
 
 .btn-download:hover {
-  background: #0B2A5B;
+  background: #0B5D2A;
 }
 
 .toolbar {

@@ -9,9 +9,9 @@
     rel="stylesheet">
   <style>
     :root {
-      --blue-dark: #0B2A5B;
-      --blue-main: #1E4E9C;
-      --blue-light: #E8F0FE;
+      --blue-dark: #0B5D2A;
+      --blue-main: #168C42;
+      --blue-light: #E8F5E9;
       --accent-green: #2E7D32;
       --accent-yellow: #F9A825;
       --text: #1A1A18;
@@ -244,7 +244,7 @@
       height: 22px;
       padding: 0 7px;
       border-radius: 11px;
-      background: var(--blue-main);
+      background: #168C42;
       color: white;
       font-size: 11px;
       font-weight: 700;
@@ -289,7 +289,7 @@
 
     .filters select:focus,
     .filters input:focus {
-      border-color: var(--blue-main);
+      border-color: #168C42;
       box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
     }
 
@@ -378,8 +378,8 @@
 
     .btn-view {
       background: white;
-      color: var(--blue-main);
-      border: 1px solid var(--blue-main);
+      color: #168C42;
+      border: 1px solid #168C42;
       padding: 10px 16px;
       border-radius: 6px;
       cursor: pointer;
@@ -399,7 +399,7 @@
     }
 
     .btn-review {
-      background: var(--blue-main);
+      background: #168C42;
       color: white;
       border: none;
       padding: 10px 16px;
@@ -460,7 +460,7 @@
 
     .modal textarea:focus {
       outline: none;
-      border-color: var(--blue-main);
+      border-color: #168C42;
       box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
     }
 
@@ -1137,15 +1137,13 @@
     function renderAdminPreview(root, renderer, data) {
       root.innerHTML = '';
 
-      // Create a hidden source container to hold the raw template output
       const sourceCanvas = document.createElement('div');
       sourceCanvas.style.cssText = `width: 794px; height: auto; min-height: 1123px; background: white; position: absolute; left: -9999px; top: 0; overflow: visible;`;
       document.body.appendChild(sourceCanvas);
 
-      // We need a fake parent to capture the builders
       const captureDiv = document.createElement('div');
       captureDiv.id = 'resume';
-      captureDiv.style.cssText = 'width: 794px; height: auto; position: relative; overflow: visible;';
+      captureDiv.style.cssText = 'width: 794px; min-height: 1123px; height: auto; position: relative; overflow: visible;';
       sourceCanvas.appendChild(captureDiv);
 
       const px = v => (typeof v === 'number' ? v : parseInt(v) || 0);
@@ -1188,10 +1186,8 @@
         return el;
       }
 
-      // Render the data
       renderer({ data, buildTextElement, buildHtmlElement, buildImageElement });
 
-      // Measure height
       let contentHeight = 0;
       Array.from(captureDiv.children).forEach(child => {
         const bottom = child.offsetTop + child.offsetHeight;
@@ -1201,11 +1197,9 @@
       let pages = Math.max(1, Math.ceil(contentHeight / 1123));
       if (pages > 5) pages = 5;
 
-      // Setup viewer wrapper
       root.innerHTML = '';
       root.style.cssText = `display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0;`;
 
-      // Build the visual pages
       for (let i = 0; i < pages; i++) {
         const pageWrapper = document.createElement('div');
         pageWrapper.style.cssText = `width: 794px; height: 1123px; flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2); background: white; position: relative; overflow: hidden;`;
@@ -1217,9 +1211,12 @@
         clone.style.left = '0';
         clone.style.margin = '0';
 
+        // Stretch background
+        const bgEls = clone.querySelectorAll('[style*="height:1123px"]');
+        bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+
         pageWrapper.appendChild(clone);
 
-        // Add masks to fix bleed
         const maskTop = document.createElement('div');
         maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
         const maskBottom = document.createElement('div');
@@ -1231,7 +1228,6 @@
         root.appendChild(pageWrapper);
       }
 
-      // Scale the pages to fit the viewer
       const scale = Math.min((window.innerWidth - 64) / 794, (window.innerHeight - 150) / 1123, 1);
       Array.from(root.children).forEach(page => {
         page.style.transform = `scale(${scale})`;
@@ -1239,7 +1235,6 @@
         page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
       });
 
-      // Cleanup hidden canvas
       document.body.removeChild(sourceCanvas);
     }
 
