@@ -17,11 +17,16 @@
     /* ===== THEME: palette copied from the admin portal =====
        These :root values also override the variables form.css uses (--sage, --bg, --accent ...). */
     :root {
-      --blue-dark: #0B2A5B;
-      --blue-main: #1E4E9C;
-      --blue-light: #E8F0FE;
+      --blue-dark: #0B5D2A;
+      /* Deep Green */
+      --blue-main: #168C42;
+      /* Mid Green */
+      --blue-light: #E8F5E9;
+      /* Light Green tint */
+
       --accent-green: #2E7D32;
       --accent-yellow: #F9A825;
+      /* Gold/Yellow */
       --bg: #F3F4F6;
       --surface: #FFFFFF;
       --border: #D1D5DB;
@@ -1275,6 +1280,27 @@
             <option value="'Times New Roman', serif">Times New Roman</option>
           </select>
         </div>
+        <!-- Text Alignment -->
+        <div class="customize-group">
+          <label>Align</label>
+          <select id="textAlign" onchange="applyCustomizations()">
+            <option value="left">Left</option>
+            <option value="center">Center</option>
+            <option value="right">Right</option>
+            <option value="justify">Justify</option>
+          </select>
+        </div>
+
+        <!-- Line Spacing -->
+        <div class="customize-group">
+          <label>Spacing</label>
+          <select id="lineSpacing" onchange="applyCustomizations()">
+            <option value="1.2">Tight (1.2)</option>
+            <option value="1.45" selected>Normal (1.45)</option>
+            <option value="1.6">Loose (1.6)</option>
+            <option value="1.8">Double (1.8)</option>
+          </select>
+        </div>
         <div class="customize-group">
           <label>Size</label>
           <input type="range" id="fontSize" min="9" max="15" value="12" step="1" oninput="applyCustomizations()">
@@ -1309,7 +1335,7 @@
       <div class="preview-wrap" style="width:100%;max-width:100%;">
         <div id="previewOuter" style="width:100%; position:relative;">
           <div id="previewResume"
-            style="width:794px; min-min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
+            style="width:794px; min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
 
             <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
             <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
@@ -1638,10 +1664,7 @@
 
       const avail = parentWidth - 32;
       let scale = avail > 0 ? Math.min(avail / 794, 1) : 1;
-
-      if (window.innerWidth < 768) {
-        scale = Math.min(scale, (window.innerWidth - 32) / 794);
-      }
+      if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
 
       pages.forEach(page => {
         page.style.transform = `scale(${scale})`;
@@ -1669,6 +1692,9 @@
       const fontSel = document.getElementById('fontFamily')
       const font = fontSel.value
       const sizeNum = clampFontSize(document.getElementById('fontSize').value)
+      const align = document.getElementById('textAlign').value
+      const spacing = document.getElementById('lineSpacing').value
+
       document.getElementById('fontSizeVal').textContent = sizeNum + 'px'
 
       const fontName = font.replace(/'/g, '').split(',')[0].trim()
@@ -1686,12 +1712,12 @@
 
       let styleTag = document.getElementById('preview-custom-style')
       if (!styleTag) {
-        styleTag = document.createElement('style')
-        styleTag.id = 'preview-custom-style'
-        document.head.appendChild(styleTag)
+        styleTag = document.createElement('style'); styleTag.id = 'preview-custom-style'; document.head.appendChild(styleTag)
       }
-      // Font family applies to every preview. Font SIZE for renderer templates is applied in renderTemplatePreview().
+
       let css = `#previewResume, #previewResume * { font-family: ${font} !important; }\n`
+      css += `#previewResume .rs-content { text-align: ${align} !important; line-height: ${spacing} !important; }\n`
+
       styleTag.textContent = css
       updatePreview()
     }
@@ -2283,6 +2309,8 @@
         ...(hasSectionColumns ? { sectionColumns: normalizeSectionColumns(sectionColumns) } : {}),
         fontFamily: document.getElementById('fontFamily').value,
         fontSize: String(clampFontSize(document.getElementById('fontSize').value)),
+        textAlign: document.getElementById('textAlign').value,
+        lineSpacing: document.getElementById('lineSpacing').value,
         paperSize,
         templateNum: templateNum,
         photo: photoBase64,
@@ -2351,6 +2379,17 @@
 
         setVal('f-name', data?.name); setVal('f-jobtitle', data?.jobtitle); setVal('f-location', data?.location)
         setVal('f-email', data?.email); setVal('f-phone', data?.phone); setVal('f-skills', data?.skills); setVal('f-summary', data?.summary)
+
+        // Restore alignment and spacing
+        const alignSel = document.getElementById('textAlign')
+        if (data?.textAlign) alignSel.value = data.textAlign
+        else alignSel.value = 'left'
+
+        const spacingSel = document.getElementById('lineSpacing')
+        if (data?.lineSpacing) spacingSel.value = data.lineSpacing
+        else spacingSel.value = '1.45'
+
+        applyCustomizations()
 
         // font
         const fontSel = document.getElementById('fontFamily')
@@ -2596,12 +2635,10 @@
       const wrapper = document.getElementById('previewOuter');
       const canvas = document.getElementById('previewResume');
 
-      // 1. Clean up old pages
       wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
       canvas.querySelectorAll('.page-break-line').forEach(el => el.remove());
       canvas.style.display = 'block';
 
-      // 2. Measure content height
       const activeRoot = document.getElementById('prev-t' + templateNum);
       if (!activeRoot) return;
 
@@ -2610,14 +2647,11 @@
         const bottom = child.offsetTop + child.offsetHeight;
         if (bottom > contentHeight) contentHeight = bottom;
       });
-
       if (contentHeight <= 0) contentHeight = 1123;
 
-      // 3. Determine pages (min 1, max 5)
       let pages = Math.max(1, Math.ceil(contentHeight / 1123));
       if (pages > 5) pages = 5;
 
-      // 4. Configure the outer preview area to look like a document viewer
       wrapper.style.background = '#E5E7EB';
       wrapper.style.padding = '24px 0';
       wrapper.style.display = 'flex';
@@ -2626,17 +2660,15 @@
       wrapper.style.boxShadow = 'none';
       wrapper.style.height = 'auto';
 
-      // 5. Create the visual sliced pages
       for (let i = 0; i < pages; i++) {
         const pageWrapper = document.createElement('div');
         pageWrapper.className = 'resume-page-wrapper';
         pageWrapper.style.cssText = `
           width: 794px; height: 1123px; margin-bottom: 24px; 
           flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-          background: white; position: relative; overflow: hidden;
+          background: white; position: relative;
         `;
 
-        // Clone the canvas and shift it up
         const clone = canvas.cloneNode(true);
         clone.style.display = 'block';
         clone.style.position = 'absolute';
@@ -2645,25 +2677,23 @@
         clone.style.margin = '0';
         clone.style.transform = 'none';
 
+        // Stretch the template background to match the total content height
+        const bgEls = clone.querySelectorAll('[style*="height:1123px"], [style*="height:100%"]');
+        bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+
         pageWrapper.appendChild(clone);
 
-        // Add the top and bottom "safe margin" masks
         const maskTop = document.createElement('div');
         maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-
         const maskBottom = document.createElement('div');
         maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
 
         pageWrapper.appendChild(maskTop);
         pageWrapper.appendChild(maskBottom);
-
         wrapper.appendChild(pageWrapper);
       }
 
-      // Hide the original raw canvas
       canvas.style.display = 'none';
-
-      // Trigger the scaling calculation
       scalePreview();
     }
     initForm()

@@ -641,7 +641,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:280px;
-                    min-min-height:1123px;
+                    min-height:1123px;
                     background:${accent};
                 "></div>
             `
@@ -655,7 +655,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:514px;
-                    min-min-height:1123px;
+                    min-height:1123px;
                     background:#FFFFFF;
                 "></div>
             `
