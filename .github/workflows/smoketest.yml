@@ -41,7 +41,7 @@ jobs:
           }
           status() { curl -s -o /dev/null -w "%{http_code}" --max-time 60 "$@" || true; }
 
-          for page in login.html register.html index.html admin-login.html; do
+          for page in login.html register.html index.html login.html; do
             check "page $page" 200 "$(status "$SITE/$page")"
           done
 

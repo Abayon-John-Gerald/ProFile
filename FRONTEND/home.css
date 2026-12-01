@@ -9,18 +9,19 @@
 }
 
 :root {
-  --bg: #e7e4dc;
-  --surface: #f6f4ef;
-  --surface-2: #ece8df;
-  --border: #d2cdbc;
-  --accent: #203225;
-  --accent-lt: #385141;
-  --sage: #76b25b;
-  --sage-soft: #a9cc9b;
-  --text: #182018;
-  --muted: #667060;
-  --shadow: 0 18px 40px rgba(21, 31, 23, 0.12);
-  --radius: 20px;
+  /* New Admin-Matching Colors */
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --border: #D1D5DB;
+  --accent: #0B2A5B;
+  /* Was green, now Navy Blue */
+  --accent-lt: #1E4E9C;
+  /* Was light green, now Blue */
+  --sage: #E8F0FE;
+  /* Was sage green, now Light Blue */
+  --text: #1A1A18;
+  --muted: #6B7280;
+  --yellow: #F9A825;
 }
 
 body {
@@ -55,7 +56,7 @@ body {
 }
 
 .logo span {
-  color: var(--sage);
+  color: var(--yellow);
 }
 
 .site-nav {
@@ -723,7 +724,7 @@ body {
   top: 0;
   width: 24%;
   height: 3%;
-  background: #8FB89A;
+  background: #1E4E9C;
 }
 
 .preview-t1 .p-name {
@@ -781,7 +782,7 @@ body {
   top: 13%;
   width: 30%;
   height: 2.5%;
-  background: #8FB89A;
+  background: #1E4E9C;
   border-radius: 2px;
 }
 
@@ -857,7 +858,7 @@ body {
   top: 13%;
   width: 25%;
   height: 2%;
-  background: #8FB89A;
+  background: #1E4E9C;
   border-radius: 2px;
 }
 

@@ -16,14 +16,17 @@ body {
 }
 
 :root {
-  --bg: #EDEAE3;
+  --bg: #F3F4F6;
   --border: #D4CFC4;
-  --accent: #2B3A2E;
-  --sage: #8FB89A;
+  --accent: #0B2A5B;
+  /* was #2B3A2E */
+  --sage: #60A5FA;
+  /* was #8FB89A */
   --text: #1A1A18;
   --muted: #7A776E;
   --shadow: 0 2px 20px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  --hdr-bg: #4A5568;
+  --hdr-bg: #1E4E9C;
+  /* was #4A5568 — now matches the Admin Blue */
   --col-l: 260px;
 }
 
@@ -50,11 +53,11 @@ body {
 .header-logo {
   font-family: 'DM Serif Display', serif;
   font-size: 18px;
-  color: #EDE9DF;
+  color: #FFFFFF;
 }
 
 .header-logo span {
-  color: #8FB89A;
+  color: #F9A825;
 }
 
 .header-right {
@@ -78,14 +81,14 @@ body {
 
 .btn-reset:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #EDE9DF;
+  color: #FFFFFF;
 }
 
 .btn-download {
   height: 32px;
   padding: 0 16px;
-  background: #8FB89A;
-  color: var(--accent);
+  background: #1E4E9C;
+  color: #FFFFFF;
   border: none;
   border-radius: 6px;
   font-family: 'DM Sans', sans-serif;
@@ -97,7 +100,7 @@ body {
 }
 
 .btn-download:hover {
-  background: #A5CCAF;
+  background: #0B2A5B;
 }
 
 .toolbar {
@@ -162,7 +165,7 @@ body {
 }
 
 .text.selected {
-  outline: 1.5px dashed #8FB89A;
+  outline: 1.5px dashed #60A5FA;
   outline-offset: 1px;
 }
 
@@ -219,8 +222,8 @@ body {
   bottom: 3px;
   width: 7px;
   height: 7px;
-  border-right: 2px solid #8FB89A;
-  border-bottom: 2px solid #8FB89A;
+  border-right: 2px solid #60A5FA;
+  border-bottom: 2px solid #60A5FA;
   border-radius: 0 0 2px 0;
 }
 

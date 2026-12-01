@@ -127,6 +127,26 @@
       text-align: center;
       padding: 8px 0;
     }
+
+    /* ---------------------------------------------------
+       ACCURATE MOCKUP ENGINE CSS (For Templates 1-12)
+       --------------------------------------------------- */
+    .mock-bg { position: absolute; inset: 0; }
+    .mock-col { position: absolute; top: 0; bottom: 0; width: 35%; }
+    .mock-head { position: absolute; top: 0; left: 0; right: 0; }
+    .mock-circle { position: absolute; border-radius: 50%; }
+    .mock-rect { position: absolute; }
+    .mock-line { position: absolute; height: 2%; border-radius: 99px; background: #d4d0c8; }
+    .mock-title { position: absolute; height: 4%; border-radius: 2px; }
+    
+    .template-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 794 / 1123;
+      background: #f8f7f4;
+      overflow: hidden;
+      border-radius: 6px 6px 0 0;
+    }
   </style>
 
   <header class="site-header">
@@ -251,241 +271,8 @@
         </button>
       </div>
 
-      <div class="template-grid" id="templateGrid">
-        <!-- T1 -->
-        <a class="template-card" href="form.html?template=1" data-name="classic sidebar">
-          <div class="template-preview preview-t1">
-            <div class="p-sidebar" style="background:#2C2C2C;"></div>
-            <div style="position:absolute;left:0;top:0;width:24%;height:28%;background:#3A3A3A;"></div>
-            <div class="p-name" style="background:#1A1A18;"></div>
-            <div class="p-sub" style="background:#D4CFC4;"></div>
-            <div class="p-line p-line-1"></div>
-            <div class="p-line p-line-2"></div>
-            <div class="p-line p-line-3"></div>
-            <div class="p-line p-line-4"></div>
-            <div class="p-line p-line-5"></div>
-            <div class="p-line p-line-6"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Classic Sidebar</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T2 -->
-        <a class="template-card" href="form.html?template=2" data-name="bold header">
-          <div class="template-preview preview-t2">
-            <div
-              style="position:absolute;left:0;top:0;width:100%;height:22%;background:#4A5568;clip-path:polygon(0 0,100% 0,100% 75%,0 100%);">
-            </div>
-            <div class="p-name" style="background:white;opacity:0.9;top:5%;left:6%;"></div>
-            <div class="p-sub" style="background:rgba(255,255,255,0.5);top:13%;left:6%;"></div>
-            <div class="p-line p-line-4"></div>
-            <div class="p-line p-line-5"></div>
-            <div class="p-line p-line-6"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Modern Header</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T3 -->
-        <a class="template-card" href="form.html?template=3" data-name="minimal">
-          <div class="template-preview preview-t3">
-            <div class="p-name"></div>
-            <div class="p-sub"></div>
-            <div class="p-rule"></div>
-            <div class="p-line p-line-4"></div>
-            <div class="p-line p-line-5"></div>
-            <div class="p-line p-line-6"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Minimal</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T4 -->
-        <a class="template-card" href="form.html?template=4" data-name="two column">
-          <div class="template-preview preview-t4">
-            <div class="p-col-l"></div>
-            <div class="p-name"></div>
-            <div class="p-sub"></div>
-            <div class="p-line p-line-1"></div>
-            <div class="p-line p-line-2"></div>
-            <div class="p-line p-line-3"></div>
-            <div class="p-line-r p-line-4"></div>
-            <div class="p-line-r p-line-5"></div>
-            <div class="p-line-r p-line-6"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Two Column</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T5 -->
-        <a class="template-card" href="form.html?template=5" data-name="navy serif">
-          <div class="template-preview preview-t5">
-            <div style="position:absolute;left:0;top:0;width:100%;height:15%;background:#0B132B;"></div>
-            <div class="p-name" style="left:50%;transform:translateX(-50%);top:6%;width:60%;"></div>
-            <div class="p-sub" style="left:50%;transform:translateX(-50%);top:12%;width:40%;"></div>
-            <div class="p-rule" style="top:20%;"></div>
-            <div class="p-pill"
-              style="left:50%;transform:translateX(-50%);top:18%;width:30%;height:6%;background:#0B132B;"></div>
-            <div class="p-line" style="top:32%;width:80%;left:10%;height:8%;"></div>
-            <div class="p-line" style="top:45%;width:40%;left:10%;height:10%;"></div>
-            <div class="p-line" style="top:45%;width:40%;left:55%;height:10%;"></div>
-            <div class="p-line" style="top:65%;width:90%;left:5%;height:12%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Navy Serif</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T6 -->
-        <a class="template-card" href="form.html?template=6" data-name="navy circle sidebar">
-          <div class="template-preview preview-t6">
-            <div class="p-sidebar" style="width:35%;background:#0B132B;border-radius:0 0 50% 0;height:60%;"></div>
-            <div class="p-circle" style="left:8%;top:5%;width:20%;height:auto;aspect-ratio:1;"></div>
-            <div class="p-name" style="left:45%;top:10%;width:45%;"></div>
-            <div class="p-sub" style="left:45%;top:18%;width:30%;"></div>
-            <div class="p-line" style="left:45%;top:30%;width:50%;height:12%;"></div>
-            <div class="p-line" style="left:45%;top:50%;width:50%;height:8%;"></div>
-            <div class="p-line" style="left:45%;top:65%;width:50%;height:10%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Navy Circle Sidebar</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T7 -->
-        <a class="template-card" href="form.html?template=7" data-name="green split">
-          <div class="template-preview preview-t7">
-            <div
-              style="position:absolute;left:-10%;top:-10%;width:50%;aspect-ratio:1;background:#2F4C32;border-radius:50%;">
-            </div>
-            <div class="p-name" style="left:35%;top:10%;width:55%;"></div>
-            <div class="p-sub" style="left:35%;top:18%;width:35%;"></div>
-            <div class="p-line" style="left:35%;top:28%;width:55%;height:10%;"></div>
-            <div class="p-h-rule" style="top:35%;background:#111;"></div>
-            <div class="p-line" style="left:5%;top:40%;width:25%;height:20%;"></div>
-            <div class="p-v-rule" style="left:35%;top:40%;height:55%;"></div>
-            <div class="p-line" style="left:45%;top:40%;width:50%;height:15%;"></div>
-            <div class="p-line" style="left:45%;top:60%;width:50%;height:20%;"></div>
-            <div class="p-line" style="left:45%;top:85%;width:50%;height:10%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Green Split</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T8 -->
-        <a class="template-card" href="form.html?template=8" data-name="green pastel sidebar">
-          <div class="template-preview preview-t8">
-            <div class="p-sidebar" style="width:35%;height:50%;background:#3A5F3E;"></div>
-            <div class="p-sidebar" style="width:35%;height:50%;top:50%;background:#D6E4D6;"></div>
-            <div class="p-circle" style="left:5%;top:5%;width:25%;height:auto;aspect-ratio:1;"></div>
-            <div class="p-name" style="left:45%;top:10%;width:45%;"></div>
-            <div class="p-sub" style="left:45%;top:18%;width:30%;"></div>
-            <div class="p-line" style="left:45%;top:30%;width:50%;height:10%;"></div>
-            <div class="p-line" style="left:45%;top:45%;width:50%;height:10%;"></div>
-            <div class="p-line" style="left:45%;top:60%;width:50%;height:10%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Green Pastel Sidebar</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T9 -->
-        <a class="template-card" href="form.html?template=9" data-name="purple split">
-          <div class="template-preview preview-t9">
-            <div class="p-sidebar" style="width:35%;background:#E8E8E8;"></div>
-            <div style="position:absolute;left:0;top:0;width:8%;height:15%;background:#6A4766;"></div>
-            <div class="p-box" style="width:20%;height:20%;background:#ccc;left:7%;top:5%;"></div>
-            <div style="position:absolute;left:35%;top:0;width:65%;height:12%;background:#6A4766;"></div>
-            <div style="position:absolute;left:35%;top:40%;width:65%;height:25%;background:#6A4766;"></div>
-            <div class="p-line" style="left:40%;top:16%;width:40%;"></div>
-            <div class="p-line" style="left:40%;top:30%;width:50%;"></div>
-            <div class="p-line" style="left:40%;top:45%;width:50%;background:#ccc;"></div>
-            <div class="p-line" style="left:40%;top:70%;width:50%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Purple Split</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T10 -->
-        <a class="template-card" href="form.html?template=10" data-name="green grid header">
-          <div class="template-preview preview-t10">
-            <div style="position:absolute;left:0;top:0;width:100%;height:15%;background:#1C291C;"></div>
-            <div class="p-circle" style="left:5%;top:3%;width:12%;height:auto;aspect-ratio:1;background:#ccc;"></div>
-            <div class="p-name" style="left:25%;top:5%;width:40%;background:white;"></div>
-            <div class="p-sub" style="left:25%;top:11%;width:25%;background:rgba(255,255,255,0.5);"></div>
-            <div style="position:absolute;left:0;top:15%;width:100%;height:5%;background:#EAEAEA;"></div>
-            <div class="p-v-rule" style="left:33%;top:20%;height:80%;"></div>
-            <div class="p-h-rule" style="top:40%;"></div>
-            <div class="p-h-rule" style="top:60%;"></div>
-            <div class="p-h-rule" style="top:80%;"></div>
-            <div class="p-line" style="left:5%;top:25%;width:20%;"></div>
-            <div class="p-line" style="left:38%;top:25%;width:55%;"></div>
-            <div class="p-line" style="left:5%;top:45%;width:20%;"></div>
-            <div class="p-line" style="left:38%;top:45%;width:55%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Green Grid Header</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T11 -->
-        <a class="template-card" href="form.html?template=11" data-name="dark green accent">
-          <div class="template-preview preview-t11">
-            <div class="p-sidebar" style="width:35%;background:#243424;"></div>
-            <div class="p-circle" style="left:5%;top:5%;width:25%;height:auto;aspect-ratio:1;"></div>
-            <div class="p-name" style="left:40%;top:8%;width:50%;"></div>
-            <div class="p-sub" style="left:40%;top:15%;width:30%;"></div>
-            <div class="p-h-rule" style="top:20%;background:#243424;"></div>
-            <div class="p-line" style="left:40%;top:25%;width:50%;height:10%;"></div>
-            <div class="p-line" style="left:40%;top:45%;width:50%;height:15%;"></div>
-            <div class="p-line" style="left:40%;top:70%;width:50%;height:10%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Dark Green Accent</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-        <!-- T12 -->
-        <a class="template-card" href="form.html?template=12" data-name="brown full width">
-          <div class="template-preview preview-t12">
-            <div style="position:absolute;left:0;top:0;width:100%;height:12%;background:#4A3B32;"></div>
-            <div class="p-name"
-              style="left:50%;transform:translateX(-50%);top:4%;width:60%;background:transparent;border:1px solid white;">
-            </div>
-            <div style="position:absolute;left:0;top:12%;width:100%;height:5%;background:#7A6353;"></div>
-            <div style="position:absolute;left:0;top:17%;width:100%;height:5%;background:#9C826E;"></div>
-            <div class="p-line" style="left:10%;top:30%;width:80%;height:5%;"></div>
-            <div class="p-h-rule" style="top:38%;"></div>
-            <div class="p-line" style="left:10%;top:45%;width:80%;height:3%;"></div>
-            <div class="p-h-rule" style="top:55%;"></div>
-            <div class="p-line" style="left:10%;top:60%;width:80%;height:10%;"></div>
-            <div class="p-h-rule" style="top:75%;"></div>
-            <div class="p-line" style="left:10%;top:82%;width:80%;height:5%;"></div>
-          </div>
-          <div class="template-info">
-            <span class="template-name">Brown Full-Width</span>
-            <span class="template-tag tag-free">Free</span>
-          </div>
-        </a>
-
-      </div>
+      <!-- Clean Grid where JS injects the accurate mockups -->
+      <div class="template-grid" id="templateGrid"></div>
     </section>
 
     <section class="workflow" id="how-it-works">
@@ -518,6 +305,160 @@
   <footer class="site-footer">ProFile - A Resume builder for focused, ATS-friendly applications.</footer>
 
   <script>
+    // ---------------------------------------------------
+    // RENDER TEMPLATE GRID WITH ACCURATE MOCKUPS
+    // ---------------------------------------------------
+    const TEMPLATE_NAMES = {
+      '1': 'Classic Charcoal Sidebar', 
+      '2': 'Angled Modern Header', 
+      '3': 'Minimalist Serif', 
+      '4': 'Light Two-Column',
+      '5': 'Centered Navy Serif', 
+      '6': 'Navy Circle Curve', 
+      '7': 'Geometric Green Split', 
+      '8': 'Pastel Green Sidebar',
+      '9': 'Purple Block Split', 
+      '10': 'Green Banner Grid', 
+      '11': 'Dark Forest Timeline', 
+      '12': 'Brown Boxed Header'
+    }
+
+    function getTemplateMockup(templateNum) {
+      const mocks = {
+        1: `<div class="mock-bg">
+              <div class="mock-col side-l" style="width:28%; background:#2C2C2C;"></div>
+              <div class="mock-rect" style="left:0; top:0; width:28%; height:24%; background:#3A3A3A;"></div>
+              <div class="mock-title" style="left:36%; top:8%; width:50%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:36%; top:14%; width:40%; background:#9a9690;"></div>
+              <div class="mock-line" style="left:36%; top:20%; width:55%;"></div>
+              <div class="mock-line" style="left:36%; top:25%; width:50%;"></div>
+              <div class="mock-line" style="left:8%; top:35%; width:15%; background:#8FB89A;"></div>
+              <div class="mock-line" style="left:8%; top:40%; width:12%; background:#444;"></div>
+            </div>`,
+        2: `<div class="mock-bg">
+              <div class="mock-head" style="height:22%; background:#4A5568; clip-path:polygon(0 0,100% 0,100% 75%,0 100%);"></div>
+              <div class="mock-title" style="left:8%; top:6%; width:50%; background:#fff; opacity:0.9;"></div>
+              <div class="mock-line" style="left:8%; top:14%; width:30%; background:rgba(255,255,255,0.5);"></div>
+              <div class="mock-line" style="left:8%; top:30%; width:60%; background:#4A5568;"></div>
+              <div class="mock-line" style="left:8%; top:35%; width:45%;"></div>
+              <div class="mock-line" style="left:8%; top:50%; width:80%;"></div>
+              <div class="mock-line" style="left:8%; top:55%; width:70%;"></div>
+            </div>`,
+        3: `<div class="mock-bg">
+              <div class="mock-title" style="left:10%; top:8%; width:60%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:10%; top:16%; width:40%;"></div>
+              <div class="mock-line" style="left:10%; top:22%; width:80%; background:#e5e5e5;"></div>
+              <div class="mock-line" style="left:10%; top:30%; width:50%; background:#2B3A2E;"></div>
+              <div class="mock-line" style="left:10%; top:36%; width:85%;"></div>
+              <div class="mock-line" style="left:10%; top:50%; width:45%; background:#2B3A2E;"></div>
+              <div class="mock-line" style="left:10%; top:56%; width:80%;"></div>
+            </div>`,
+        4: `<div class="mock-bg">
+              <div class="mock-col side-l" style="width:32%; background:#EDEAE3;"></div>
+              <div class="mock-title" style="left:40%; top:8%; width:50%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:40%; top:16%; width:30%;"></div>
+              <div class="mock-line" style="left:40%; top:25%; width:45%; background:#8FB89A;"></div>
+              <div class="mock-line" style="left:40%; top:32%; width:50%;"></div>
+              <div class="mock-line" style="left:40%; top:45%; width:45%; background:#8FB89A;"></div>
+              <div class="mock-line" style="left:8%; top:25%; width:20%; background:#2B3A2E;"></div>
+              <div class="mock-line" style="left:8%; top:40%; width:18%; background:#2B3A2E;"></div>
+            </div>`,
+        5: `<div class="mock-bg">
+              <div class="mock-head" style="height:15%; background:#0B132B;"></div>
+              <div class="mock-title" style="left:50%; transform:translateX(-50%); top:5%; width:50%; background:#fff;"></div>
+              <div class="mock-line" style="left:50%; transform:translateX(-50%); top:11%; width:30%; background:rgba(255,255,255,0.5);"></div>
+              <div class="mock-rect" style="left:50%; transform:translateX(-50%); top:18%; width:30%; height:4%; background:#0B132B; border-radius:99px;"></div>
+              <div class="mock-line" style="left:15%; top:28%; width:70%;"></div>
+              <div class="mock-line" style="left:10%; top:45%; width:38%; height:3%; background:#0B132B;"></div>
+              <div class="mock-line" style="left:52%; top:45%; width:38%; height:3%; background:#0B132B;"></div>
+            </div>`,
+        6: `<div class="mock-bg">
+              <div class="mock-col side-l" style="width:35%; background:#0B132B; border-radius:0 0 50% 0; height:70%;"></div>
+              <div class="mock-circle" style="left:7%; top:6%; width:21%; aspect-ratio:1; background:#d4d0c8;"></div>
+              <div class="mock-title" style="left:45%; top:10%; width:45%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:45%; top:18%; width:30%;"></div>
+              <div class="mock-line" style="left:45%; top:30%; width:45%; background:#0B132B; height:3%;"></div>
+              <div class="mock-line" style="left:45%; top:50%; width:45%; background:#0B132B; height:3%;"></div>
+            </div>`,
+        7: `<div class="mock-bg">
+              <div class="mock-circle" style="left:-10%; top:-10%; width:45%; aspect-ratio:1; background:#2F4C32;"></div>
+              <div class="mock-title" style="left:35%; top:10%; width:55%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:35%; top:18%; width:35%;"></div>
+              <div class="mock-line" style="left:0; top:35%; width:100%; height:1%; background:#111;"></div>
+              <div class="mock-line" style="left:34%; top:45%; width:1%; height:40%; background:#111;"></div>
+              <div class="mock-line" style="left:40%; top:45%; width:50%;"></div>
+              <div class="mock-line" style="left:40%; top:65%; width:50%;"></div>
+            </div>`,
+        8: `<div class="mock-bg">
+              <div class="mock-col side-l" style="width:35%; height:34%; background:#3A5F3E;"></div>
+              <div class="mock-col side-l" style="width:35%; height:66%; top:34%; background:#A3B89F;"></div>
+              <div class="mock-circle" style="left:7%; top:8%; width:21%; aspect-ratio:1; background:#d4d0c8;"></div>
+              <div class="mock-title" style="left:45%; top:10%; width:45%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:45%; top:18%; width:35%;"></div>
+              <div class="mock-line" style="left:45%; top:32%; width:50%;"></div>
+              <div class="mock-line" style="left:45%; top:48%; width:50%;"></div>
+            </div>`,
+        9: `<div class="mock-bg">
+              <div class="mock-col side-l" style="width:35%; background:#EEECEF;"></div>
+              <div class="mock-rect" style="left:8%; top:8%; width:19%; aspect-ratio:1; background:#6A4766; border-radius:15%;"></div>
+              <div class="mock-head" style="left:35%; width:65%; height:8%; background:#6A4766;"></div>
+              <div class="mock-rect" style="left:35%; top:28%; width:65%; height:4%; background:#6A4766;"></div>
+              <div class="mock-title" style="left:42%; top:10%; width:40%; background:#fff;"></div>
+              <div class="mock-line" style="left:42%; top:22%; width:50%;"></div>
+              <div class="mock-line" style="left:8%; top:35%; width:20%; background:#6A4766;"></div>
+            </div>`,
+        10: `<div class="mock-bg">
+              <div class="mock-head" style="height:15%; background:#1C291C;"></div>
+              <div class="mock-circle" style="left:5%; top:4%; width:10%; aspect-ratio:1; background:#d4d0c8;"></div>
+              <div class="mock-title" style="left:22%; top:5%; width:40%; background:#fff;"></div>
+              <div class="mock-head" style="top:15%; height:5%; background:#E9EDE8;"></div>
+              <div class="mock-col side-l" style="top:20%; width:33%; background:#F1F3F0;"></div>
+              <div class="mock-line" style="left:33.5%; top:20%; width:0.5%; height:80%; background:#ddd;"></div>
+              <div class="mock-line" style="left:8%; top:25%; width:20%; background:#1C291C;"></div>
+              <div class="mock-line" style="left:40%; top:25%; width:50%; background:#1C291C;"></div>
+            </div>`,
+        11: `<div class="mock-bg">
+              <div class="mock-col side-l" style="width:35%; background:#243424;"></div>
+              <div class="mock-circle" style="left:7%; top:6%; width:21%; aspect-ratio:1; background:#d4d0c8; border:2px solid rgba(255,255,255,0.3);"></div>
+              <div class="mock-title" style="left:45%; top:8%; width:50%; background:#1A1A18;"></div>
+              <div class="mock-line" style="left:45%; top:15%; width:35%;"></div>
+              <div class="mock-line" style="left:35%; top:22%; width:65%; height:1px; background:#243424;"></div>
+              <div class="mock-line" style="left:8%; top:40%; width:20%; height:2%; background:#fff;"></div>
+            </div>`,
+        12: `<div class="mock-bg">
+              <div class="mock-head" style="height:12%; background:#4A3B32;"></div>
+              <div class="mock-title" style="left:50%; transform:translateX(-50%); top:4%; width:50%; background:transparent; border:1px solid rgba(255,255,255,0.5);"></div>
+              <div class="mock-head" style="top:12%; height:5%; background:#F7F4F1; display:flex; justify-content:center; align-items:center; gap:4px;">
+                <div style="width:15%; height:30%; background:#9C826E; border-radius:99px;"></div>
+                <div style="width:15%; height:30%; background:#9C826E; border-radius:99px;"></div>
+              </div>
+              <div class="mock-rect" style="left:10%; top:25%; width:80%; height:12%; background:#F7F4F1; border-left:2px solid #4A3B32;"></div>
+              <div class="mock-line" style="left:14%; top:28%; width:20%; background:#4A3B32;"></div>
+            </div>`
+      };
+      return mocks[templateNum] || mocks[1];
+    }
+
+    function renderTemplateGrid() {
+      const grid = document.getElementById('templateGrid')
+      let html = ''
+      for (let i = 1; i <= 12; i++) {
+        const name = TEMPLATE_NAMES[i] || 'Template ' + i
+        html += `
+          <a class="template-card" href="form.html?template=${i}" data-name="${name.toLowerCase()}">
+            <div class="template-preview">
+              ${getTemplateMockup(i)}
+            </div>
+            <div class="template-info">
+              <span class="template-name">${name}</span>
+              <span class="template-tag tag-free">Free</span>
+            </div>
+          </a>
+        `
+      }
+      grid.innerHTML = html
+    }
+
     //  Template search 
     function filterTemplates() {
       const q = document.getElementById('searchInput').value.toLowerCase()
@@ -545,7 +486,6 @@
         const userStr = localStorage.getItem('profile_user')
         if (userStr) {
           const user = JSON.parse(userStr)
-          // Fixed the undefined 'key' bug here
           const key = 'profile_onboarded_' + (user.id || user.username)
           if (!localStorage.getItem(key)) {
             document.getElementById('welcomeOverlay').style.display = 'flex'
@@ -569,14 +509,12 @@
 
     function goToStep2() {
       if (!selectedRole) return
-      // Save role locally
       const userStr = localStorage.getItem('profile_user')
       if (userStr) {
         const user = JSON.parse(userStr)
         user.userType = selectedRole
         localStorage.setItem('profile_user', JSON.stringify(user))
       }
-      // saving to backend
       fetch('/api/onboard', {
         method: 'POST',
         headers: {
@@ -632,6 +570,7 @@
     }
 
     // Run on load
+    renderTemplateGrid()
     checkOnboarding()
   </script>
 
