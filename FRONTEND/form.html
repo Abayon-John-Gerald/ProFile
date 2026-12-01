@@ -1709,11 +1709,23 @@
 
       let styleTag = document.getElementById('preview-custom-style')
       if (!styleTag) {
-        styleTag = document.createElement('style'); styleTag.id = 'preview-custom-style'; document.head.appendChild(styleTag)
+        styleTag = document.createElement('style');
+        styleTag.id = 'preview-custom-style';
+        document.head.appendChild(styleTag)
       }
 
-      let css = `#previewResume, #previewResume * { font-family: ${font} !important; }\n`
-      css += `#previewResume .rs-content { text-align: ${align} !important; line-height: ${spacing} !important; }\n`
+      // Apply to text-content WITHOUT !important
+      let css = `
+        #previewResume, #previewResume * { 
+          font-family: ${font} !important; 
+        }
+        #previewResume .rs-content { 
+          text-align: ${align};
+          line-height: ${spacing};
+          overflow-wrap: anywhere; 
+          word-break: break-word; 
+        }
+      `
 
       styleTag.textContent = css
       updatePreview()

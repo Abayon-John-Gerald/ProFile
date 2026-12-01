@@ -183,19 +183,25 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       }
       let styleTag = document.getElementById('global-font-override');
       if (!styleTag) {
-        styleTag = document.createElement('style'); styleTag.id = 'global-font-override'; document.head.appendChild(styleTag);
+        styleTag = document.createElement('style');
+        styleTag.id = 'global-font-override';
+        document.head.appendChild(styleTag);
       }
+
       const selectedFont = data.fontFamily || "'DM Sans', sans-serif";
       const align = data.textAlign || 'left';
       const spacing = data.lineSpacing || '1.45';
 
+      // Apply to text-content WITHOUT !important so structural elements can override it
       styleTag.innerHTML = `
-        #resume, #resume * { font-family: ${selectedFont} !important; }
-        #resume .text-content { 
+        #resume, #resume * { 
+          font-family: ${selectedFont} !important; 
+        }
+        #resume .text-content, #resume .rs-content { 
+          text-align: ${align};
+          line-height: ${spacing};
           overflow-wrap: anywhere; 
           word-break: break-word; 
-          text-align: ${align} !important; 
-          line-height: ${spacing} !important; 
         }
       `;
       document.querySelectorAll('#resume .text').forEach(el => el.remove())
