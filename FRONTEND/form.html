@@ -1306,11 +1306,10 @@
       </div>
 
       <div class="preview-label">Live Preview — <span id="templateLabel">Classic Sidebar</span></div>
-      <div class="preview-wrap" style="width:100%;max-width:100%;overflow:visible;">
-        <div id="previewOuter"
-          style="width:100%;position:relative;overflow:visible;box-shadow:0 2px 20px rgba(0,0,0,0.10);">
+      <div class="preview-wrap" style="width:100%;max-width:100%;">
+        <div id="previewOuter" style="width:100%; position:relative;">
           <div id="previewResume"
-            style="width:794px;min-min-height:1123px;height:auto;background:white;position:relative;overflow:visible;transform-origin:top left;font-size:13px;">
+            style="width:794px; min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
 
             <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
             <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
@@ -1631,7 +1630,7 @@
        =================================================================== */
     function scalePreview() {
       const outer = document.getElementById('previewOuter');
-      const pages = outer.querySelectorAll('.resume-page');
+      const pages = outer.querySelectorAll('.resume-page-wrapper');
       if (!outer || !pages.length) return;
 
       const parentWidth = outer.parentElement.clientWidth;
@@ -1643,11 +1642,11 @@
       pages.forEach(page => {
         page.style.transform = `scale(${scale})`;
         page.style.transformOrigin = 'top center';
-        // Calculate exactly how much space the page takes up visually
-        const scaledHeight = 1123 * scale;
-        page.style.margin = `0 auto ${scaledHeight + 24}px auto`;
-        // We use an invisible block to reserve height
-        page.style.clipPath = `inset(0 0 0 0)`;
+
+        page.style.width = `794px`;
+        page.style.height = `1123px`;
+        // Compensate for the CSS transform's empty layout space
+        page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
       });
 
       outer.style.height = 'auto';
@@ -2597,14 +2596,14 @@
       const wrapper = document.getElementById('previewOuter');
       const canvas = document.getElementById('previewResume');
 
-      // 1. Clean up old pages
-      wrapper.querySelectorAll('.resume-page').forEach(el => el.remove());
+      // Cleanup old pages
+      wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
       canvas.querySelectorAll('.page-break-line').forEach(el => el.remove());
       canvas.style.display = 'block';
 
-      // 2. Measure content
       const activeRoot = document.getElementById('prev-t' + templateNum);
       if (!activeRoot) return;
+
       let contentHeight = 0;
       Array.from(activeRoot.children).forEach(child => {
         const bottom = child.offsetTop + child.offsetHeight;
@@ -2613,42 +2612,43 @@
 
       if (contentHeight <= 0) contentHeight = 1123;
 
-      // 3. Determine pages
       let pages = Math.max(1, Math.ceil(contentHeight / 1123));
       if (pages > 5) pages = 5;
 
-      // 4. Build visual pages
-      wrapper.style.background = 'transparent';
-      wrapper.style.height = 'auto';
+      // Configure the outer preview area to look like a document viewer
+      wrapper.style.background = '#E5E7EB';
+      wrapper.style.padding = '24px 0';
+      wrapper.style.display = 'flex';
+      wrapper.style.flexDirection = 'column';
+      wrapper.style.alignItems = 'center';
       wrapper.style.boxShadow = 'none';
+      wrapper.style.height = 'auto';
 
+      // Create the sliced pages
       for (let i = 0; i < pages; i++) {
-        const pageDiv = document.createElement('div');
-        pageDiv.className = 'resume-page';
-        pageDiv.style.cssText = `
-          width: 794px; height: 1123px; background: white; position: relative; overflow: hidden;
-          margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        `;
-
-        const inner = document.createElement('div');
-        inner.style.cssText = `
-          position: absolute; top: -${i * 1123}px; left: 0; width: 100%; height: 100%;
-          pointer-events: none;
+        const pageWrapper = document.createElement('div');
+        pageWrapper.className = 'resume-page-wrapper';
+        pageWrapper.style.cssText = `
+          width: 794px; height: 1123px; margin-bottom: 24px; 
+          flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+          background: white; position: relative; overflow: hidden;
         `;
 
         const clone = canvas.cloneNode(true);
         clone.style.display = 'block';
-        clone.style.transform = 'none'; // reset transform
-        inner.appendChild(clone);
-        pageDiv.appendChild(inner);
+        clone.style.position = 'absolute';
+        clone.style.top = `-${i * 1123}px`;
+        clone.style.left = '0';
+        clone.style.margin = '0';
+        clone.style.transform = 'none';
 
-        wrapper.appendChild(pageDiv);
+        pageWrapper.appendChild(clone);
+        wrapper.appendChild(pageWrapper);
       }
 
-      // Hide the original canvas so it doesn't double-render
+      // Hide the original canvas
       canvas.style.display = 'none';
 
-      // Trigger the form's existing scaling function
       scalePreview();
     }
     initForm()

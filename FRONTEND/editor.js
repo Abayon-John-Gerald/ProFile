@@ -50,19 +50,12 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   }
 
   function updatePageBreaks(resumeEl) {
-    // 1. Remove existing visual pages if they exist
     const wrapper = document.querySelector('.canvas-area');
-    const existingPages = wrapper.querySelectorAll('.resume-page');
-    existingPages.forEach(el => {
-      const content = el.querySelector('.text, .img-element, div:not(.page-break-line)');
-      if (content && !resumeEl.contains(content)) {
-        resumeEl.appendChild(content);
-      }
-      el.remove();
-    });
+    const existingPages = wrapper.querySelectorAll('.resume-page-wrapper');
+    existingPages.forEach(el => el.remove());
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove());
 
-    // 2. Measure actual content height
+    // 1. Measure actual content height
     let contentHeight = 0;
     Array.from(resumeEl.children).forEach(child => {
       if (child.classList.contains('page-break-line')) return;
@@ -70,42 +63,49 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       if (bottom > contentHeight) contentHeight = bottom;
     });
 
-    // 3. Determine page count (min 1, max 5)
+    // 2. Determine page count (min 1, max 5)
     let pages = Math.max(1, Math.ceil(contentHeight / 1123));
     if (pages > 5) {
       pages = 5;
       showPopup({ type: 'error', title: 'Limit Reached', message: 'Your resume is longer than 5 pages. Some content will be cut off.' });
     }
 
-    // 4. Hide the raw canvas
+    // 3. Hide the raw canvas
     resumeEl.style.display = 'none';
 
-    // 5. Create the visual pages
+    // 4. Create the visual pages
     for (let i = 0; i < pages; i++) {
-      const pageDiv = document.createElement('div');
-      pageDiv.className = 'resume-page';
-      pageDiv.style.cssText = `
-        width: 794px; height: 1123px; background: white; position: relative; overflow: hidden;
-        margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); flex-shrink: 0;
+      // The outer wrapper controls the exact layout height so there are no gaps
+      const pageWrapper = document.createElement('div');
+      pageWrapper.className = 'resume-page-wrapper';
+      pageWrapper.style.cssText = `
+        width: 794px; height: 1123px; margin-bottom: 24px; 
+        flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        background: white; position: relative; overflow: hidden;
       `;
 
-      // Create an inner wrapper that gets shifted up to reveal the correct slice
-      const inner = document.createElement('div');
-      inner.style.cssText = `
-        position: absolute; top: -${i * 1123}px; left: 0; width: 100%; height: 100%;
-        pointer-events: none;
-      `;
-
-      // Clone the entire canvas into the page, but clip it
+      // The clone holds the actual content, shifted up to reveal the correct slice
       const clone = resumeEl.cloneNode(true);
       clone.style.display = 'block';
-      inner.appendChild(clone);
-      pageDiv.appendChild(inner);
+      clone.style.position = 'absolute';
+      clone.style.top = `-${i * 1123}px`;
+      clone.style.left = '0';
+      clone.style.margin = '0';
+      clone.style.transform = 'none'; // ensure no parent transforms mess this up
 
-      wrapper.appendChild(pageDiv);
+      pageWrapper.appendChild(clone);
+      wrapper.appendChild(pageWrapper);
     }
 
-    setTimeout(scaleResumePreview, 50);
+    // Ensure container styling is correct
+    wrapper.style.background = '#E5E7EB';
+    wrapper.style.padding = '24px 0';
+    wrapper.style.display = 'flex';
+    wrapper.style.flexDirection = 'column';
+    wrapper.style.alignItems = 'center';
+
+    // Trigger resize to scale the new pages
+    window.dispatchEvent(new Event('resize'));
   }
 
   function applyPaperSize(size) {
@@ -414,19 +414,30 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   function scaleResumePreview() {
     const wrapper = document.querySelector('.canvas-area');
-    const resumeEl = document.getElementById('resume');
-    if (!wrapper || !resumeEl) return;
+    const pages = wrapper.querySelectorAll('.resume-page-wrapper');
+    if (!wrapper || !pages.length) return;
+
     const wrapperStyle = window.getComputedStyle(wrapper);
-    const paddingLeft = parseFloat(wrapperStyle.paddingLeft);
-    const paddingRight = parseFloat(wrapperStyle.paddingRight);
+    const paddingLeft = parseFloat(wrapperStyle.paddingLeft) || 0;
+    const paddingRight = parseFloat(wrapperStyle.paddingRight) || 0;
     const availableWidth = wrapper.clientWidth - paddingLeft - paddingRight;
-    const paperWidth = resumeEl.offsetWidth;
-    let scale = availableWidth / paperWidth;
+
+    let scale = availableWidth / 794;
     if (scale > 1) scale = 1;
-    resumeEl.style.transform = `scale(${scale})`;
-    resumeEl.style.transformOrigin = 'top center';
-    const paperHeight = resumeEl.offsetHeight;
-    wrapper.style.height = (paperHeight * scale) + 'px';
+
+    pages.forEach(page => {
+      // Scale the content visually
+      page.style.transform = `scale(${scale})`;
+      page.style.transformOrigin = 'top center';
+
+      // Update the wrapper's physical dimensions to match the scaled size, preventing gaps
+      page.style.width = `794px`;
+      page.style.height = `1123px`;
+      // We have to compensate for the CSS transform not affecting layout
+      page.style.marginBottom = `${24}px`;
+      // This negative margin pulls the next item up by the exact amount of "empty" space left behind
+      page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
+    });
   }
 
   window.addEventListener('resize', scaleResumePreview);
