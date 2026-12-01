@@ -1081,23 +1081,23 @@
     }
 
     /* ── VIEW RESUME CANVAS ── */
-        /* ── VIEW RESUME CANVAS ── */
+    /* ── VIEW RESUME CANVAS ── */
     async function viewResume(id, studentName) {
       document.getElementById('viewerName').textContent = studentName + "'s Resume";
       document.getElementById('viewerModal').style.display = 'flex';
       const canvas = document.getElementById('viewerCanvas');
       canvas.innerHTML = '<div style="padding:40px;text-align:center;color:#6B7280;">Loading resume data...</div>';
-      
+
       try {
         // CHANGED: Use the new admin endpoint
         const resume = await api('/admin/resumes/' + id);
         let data = typeof resume.resume_data === 'string' ? JSON.parse(resume.resume_data) : resume.resume_data;
-        
+
         if (!Array.isArray(data.customSections)) data.customSections = [];
-        
+
         const tplNum = parseInt(resume.template_num, 10) || 1;
         const scriptId = 'tpl-script-' + tplNum;
-        
+
         // Ensure the template script is loaded
         if (!document.getElementById(scriptId)) {
           await new Promise((resolve, reject) => {
@@ -1137,20 +1137,16 @@
     function renderAdminPreview(root, renderer, data) {
       root.innerHTML = '';
 
-      // Set up the A4 canvas
-      const paperW = 794, paperH = 1123;
-      root.style.width = paperW + 'px';
-      root.style.height = paperH + 'px';
-      root.style.background = 'white';
-      root.style.position = 'relative';
-      root.style.overflow = 'hidden';
-      root.style.transformOrigin = 'top center';
+      // Create a hidden source container to hold the raw template output
+      const sourceCanvas = document.createElement('div');
+      sourceCanvas.style.cssText = `width: 794px; height: auto; min-height: 1123px; background: white; position: absolute; left: -9999px; top: 0; overflow: visible;`;
+      document.body.appendChild(sourceCanvas);
 
-      // Scale to fit the screen
-      const scale = Math.min((window.innerWidth - 40) / paperW, (window.innerHeight - 100) / paperH, 1);
-      root.style.transform = `scale(${scale})`;
-      // Fix the container height so scaled content doesn't overflow
-      document.getElementById('viewerBody').style.height = (paperH * scale + 40) + 'px';
+      // We need a fake parent to capture the builders
+      const captureDiv = document.createElement('div');
+      captureDiv.id = 'resume';
+      captureDiv.style.cssText = 'width: 794px; height: auto; position: relative; overflow: visible;';
+      sourceCanvas.appendChild(captureDiv);
 
       const px = v => (typeof v === 'number' ? v : parseInt(v) || 0);
 
@@ -1163,22 +1159,14 @@
         el.style.height = 'auto';
         const content = document.createElement('div');
         content.className = 'rs-content';
-        content.style.fontSize = '16px';
-        content.style.lineHeight = '1.45';
-        content.style.color = '#000';
-        content.style.overflow = 'visible';
-        content.style.whiteSpace = 'normal';
-        content.style.overflowWrap = 'anywhere';
-        content.style.wordBreak = 'break-word';
-        content.style.padding = '0';
-
+        content.style.cssText = 'font-size:16px; line-height:1.45; color:#000; overflow:visible; white-space:normal; overflow-wrap:anywhere; word-break:break-word; padding:0;';
         if (opts.html) content.innerHTML = opts.html;
         else content.textContent = opts.text ?? '';
         if (opts.fontSize) content.style.fontSize = opts.fontSize;
         if (opts.color) content.style.color = opts.color;
         if (opts.fontWeight) content.style.fontWeight = opts.fontWeight;
         el.appendChild(content);
-        root.appendChild(el);
+        captureDiv.appendChild(el);
         return el;
       }
 
@@ -1196,11 +1184,63 @@
         img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:' + (opts.borderRadius ?? '0');
         img.draggable = false;
         el.appendChild(img);
-        root.appendChild(el);
+        captureDiv.appendChild(el);
         return el;
       }
 
+      // Render the data
       renderer({ data, buildTextElement, buildHtmlElement, buildImageElement });
+
+      // Measure height
+      let contentHeight = 0;
+      Array.from(captureDiv.children).forEach(child => {
+        const bottom = child.offsetTop + child.offsetHeight;
+        if (bottom > contentHeight) contentHeight = bottom;
+      });
+
+      let pages = Math.max(1, Math.ceil(contentHeight / 1123));
+      if (pages > 5) pages = 5;
+
+      // Setup viewer wrapper
+      root.innerHTML = '';
+      root.style.cssText = `display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0;`;
+
+      // Build the visual pages
+      for (let i = 0; i < pages; i++) {
+        const pageWrapper = document.createElement('div');
+        pageWrapper.style.cssText = `width: 794px; height: 1123px; flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2); background: white; position: relative; overflow: hidden;`;
+
+        const clone = captureDiv.cloneNode(true);
+        clone.style.display = 'block';
+        clone.style.position = 'absolute';
+        clone.style.top = `-${i * 1123}px`;
+        clone.style.left = '0';
+        clone.style.margin = '0';
+
+        pageWrapper.appendChild(clone);
+
+        // Add masks to fix bleed
+        const maskTop = document.createElement('div');
+        maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
+        const maskBottom = document.createElement('div');
+        maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
+
+        pageWrapper.appendChild(maskTop);
+        pageWrapper.appendChild(maskBottom);
+
+        root.appendChild(pageWrapper);
+      }
+
+      // Scale the pages to fit the viewer
+      const scale = Math.min((window.innerWidth - 64) / 794, (window.innerHeight - 150) / 1123, 1);
+      Array.from(root.children).forEach(page => {
+        page.style.transform = `scale(${scale})`;
+        page.style.transformOrigin = 'top center';
+        page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
+      });
+
+      // Cleanup hidden canvas
+      document.body.removeChild(sourceCanvas);
     }
 
     function closeViewer() {

@@ -284,16 +284,17 @@ body {
   .header {
     flex-direction: column;
     height: auto;
-    padding: 12px;
+    padding: 12px 16px;
     gap: 12px;
   }
 
   .header-right {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr; /* 2 columns on mobile */
     gap: 8px;
   }
+
 
   .header-right .btn-download,
   .header-right .btn-ghost,
@@ -301,13 +302,14 @@ body {
     width: 100%;
     text-align: center;
     justify-content: center;
-    font-size: 12px;
-    padding: 8px 4px;
+    min-height: 44px; /* Proper touch target */
+    font-size: 13px;
+    padding: 8px;
   }
 
   /* Make canvas area take full width */
   .canvas-area {
-    padding: 16px 8px;
+    padding: 16px 8px 40px;
   }
 }
 

@@ -409,7 +409,7 @@ initResumeEditor({
       html: `
         <div style="
           width:280px;
-          min-height:1123px;
+          min-min-height:1123px;
           background:${accent};
         "></div>
       `
