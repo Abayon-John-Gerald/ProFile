@@ -593,7 +593,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:260px;
-                    height:1123px;
+                    min-height:1123px;
                     background:${sidebarBg};
                 "></div>
             `
@@ -606,7 +606,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:534px;
-                    height:1123px;
+                    min-height:1123px;
                     background:#FFFFFF;
                 "></div>
             `

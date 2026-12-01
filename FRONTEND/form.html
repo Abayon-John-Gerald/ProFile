@@ -1301,7 +1301,7 @@
         <div id="previewOuter"
           style="width:100%;position:relative;overflow:visible;box-shadow:0 2px 20px rgba(0,0,0,0.10);">
           <div id="previewResume"
-            style="width:794px;height:1123px;background:white;position:relative;overflow:hidden;transform-origin:top left;font-size:13px;">
+            style="width:794px;min-min-height:1123px;height:auto;background:white;position:relative;overflow:visible;transform-origin:top left;font-size:13px;">
 
             <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
             <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
@@ -1581,6 +1581,7 @@
         } else {
           drawRenderer(root, renderer, data)
         }
+        updatePageBreaks();
       } catch (e) {
         console.error('Preview render error (template ' + templateNum + '):', e)
         showPreviewMessage('The preview could not be drawn. Your data is safe - see the browser console for details.')
@@ -2575,6 +2576,45 @@
       loadSavedForm(serverData)
       initialised = true
       saveDraft()
+    }
+
+    function updatePageBreaks() {
+      const root = document.getElementById('prev-t' + templateNum);
+      if (!root) return;
+      root.querySelectorAll('.page-break-line').forEach(el => el.remove());
+
+      let contentHeight = 0;
+      Array.from(root.children).forEach(child => {
+        if (child.classList.contains('page-break-line')) return;
+        const bottom = child.offsetTop + child.offsetHeight;
+        if (bottom > contentHeight) contentHeight = bottom;
+      });
+
+      if (contentHeight <= 1123) {
+        document.getElementById('previewResume').style.height = 'auto';
+        document.getElementById('previewResume').style.overflow = 'visible';
+        return;
+      }
+
+      let pages = Math.ceil(contentHeight / 1123);
+      if (pages > 5) pages = 5;
+
+      document.getElementById('previewResume').style.height = (pages * 1123) + 'px';
+      document.getElementById('previewResume').style.overflow = 'visible';
+
+      for (let i = 1; i < pages; i++) {
+        const line = document.createElement('div');
+        line.className = 'page-break-line';
+        line.style.position = 'absolute';
+        line.style.top = (i * 1123) + 'px';
+        line.style.left = '0';
+        line.style.width = '100%';
+        line.style.borderTop = '2px dashed #1E4E9C';
+        line.style.zIndex = 9999;
+        line.style.pointerEvents = 'none';
+        line.innerHTML = '<span style="position:absolute; right:10px; top:4px; background:#1E4E9C; color:white; padding:2px 8px; border-radius:4px; font-size:10px; font-family:sans-serif; font-weight:bold;">Page ' + (i + 1) + '</span>';
+        root.appendChild(line);
+      }
     }
     initForm()
   </script>

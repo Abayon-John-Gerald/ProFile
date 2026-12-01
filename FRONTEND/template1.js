@@ -843,7 +843,7 @@ initResumeEditor({
     let side = `
       <div style="
         width:220px;
-        height:1123px;
+        min-height:1123px;
         overflow:hidden;
         background:${accentDark};
         font-family:'DM Sans',sans-serif;

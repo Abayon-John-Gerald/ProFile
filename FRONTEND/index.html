@@ -7,8 +7,6 @@
   <title>ProFile - Resume Builder</title>
   <link rel="stylesheet" href="home.css">
 
-  <!-- ===== THEME + MOBILE OVERRIDES (loads after home.css) =====
-       Palette copied from the admin portal. To retheme later, change only the :root values. -->
   <style id="profile-theme">
     :root {
       --blue-dark: #0B2A5B;
@@ -22,75 +20,377 @@
       --border: #D1D5DB;
     }
 
-    html { -webkit-text-size-adjust: 100%; }
-    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
-    img, svg { max-width: 100%; }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    img,
+    svg {
+      max-width: 100%;
+    }
 
     /* header */
-    .site-header { background: var(--blue-dark); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
-    .site-header .logo { color: #fff; }
-    .site-header .logo span { color: var(--accent-yellow); }
-    .site-nav .nav-link { color: rgba(255, 255, 255, 0.8); }
-    .site-nav .nav-link:hover { color: #fff; }
-    .site-header .btn-ghost { color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.3); }
-    .site-header .btn-ghost:hover { background: rgba(255, 255, 255, 0.15); }
-    .site-header .btn-reset { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; }
-    .site-header .btn-reset:hover { background: rgba(255, 255, 255, 0.2); }
+    .site-header {
+      background: var(--blue-dark);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 36px;
+      height: 64px;
+    }
+
+    .site-header .logo {
+      color: #fff;
+      font-family: "DM Serif Display", serif;
+      font-size: 22px;
+      text-decoration: none;
+    }
+
+    .site-header .logo span {
+      color: var(--accent-yellow);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-nav .nav-link {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .site-nav .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-header .btn-ghost {
+      color: #fff;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .site-header .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .site-header .btn-reset {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .site-header .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hamburger:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hamburger svg {
+      display: block;
+    }
+
+    .hamburger .icon-close {
+      display: none;
+    }
+
+    .hamburger[aria-expanded="true"] .icon-menu {
+      display: none;
+    }
+
+    .hamburger[aria-expanded="true"] .icon-close {
+      display: block;
+    }
+
+    .mobile-menu {
+      display: none;
+      background: var(--blue-dark);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 0 16px;
+    }
+
+    .mobile-menu.open {
+      display: block;
+    }
+
+    .mobile-menu a,
+    .mobile-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 14px 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .mobile-menu a:hover,
+    .mobile-menu a.active,
+    .mobile-menu button:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-menu .menu-separator {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 8px 0;
+    }
 
     /* buttons */
-    .btn-primary { background: var(--blue-main); color: #fff; border-color: var(--blue-main); }
-    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
-    .btn-secondary { background: transparent; color: var(--blue-main); border: 1.5px solid var(--blue-main); }
-    .btn-secondary:hover { background: var(--blue-light); }
-    .search-btn { background: var(--blue-main); color: #fff; }
-    .search-btn:hover { background: var(--blue-dark); }
-    .search-wrap input:focus { border-color: var(--blue-main); outline: none; }
+    .btn-primary {
+      background: var(--blue-main);
+      color: #fff;
+      border-color: var(--blue-main);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--blue-main);
+      border: 1.5px solid var(--blue-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--blue-light);
+    }
+
+    .search-btn {
+      background: var(--blue-main);
+      color: #fff;
+    }
+
+    .search-btn:hover {
+      background: var(--blue-dark);
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--blue-main);
+      outline: none;
+    }
 
     /* text accents */
-    .hero-eyebrow, .section-kicker, .info-kicker { color: var(--blue-main); }
-    .section-title, .info-card h2, .workflow-card h3, .info-item strong { color: var(--blue-dark); }
-    .section-sub { color: var(--muted); }
-    .step-no { color: var(--accent-yellow); }
+    .hero-eyebrow,
+    .section-kicker,
+    .info-kicker {
+      color: var(--blue-main);
+    }
+
+    .section-title,
+    .info-card h2,
+    .workflow-card h3,
+    .info-item strong {
+      color: var(--blue-dark);
+    }
+
+    .section-sub {
+      color: var(--muted);
+    }
+
+    .step-no {
+      color: var(--accent-yellow);
+    }
 
     /* template cards */
-    .template-card:hover { border-color: var(--blue-main); }
-    .template-tag.tag-free { background: #D1FAE5; color: #065F46; }
+    .template-card:hover {
+      border-color: var(--blue-main);
+    }
+
+    .template-tag.tag-free {
+      background: #D1FAE5;
+      color: #065F46;
+    }
 
     /* footer */
-    .site-footer { background: var(--blue-dark); color: rgba(255, 255, 255, 0.8); }
+    .site-footer {
+      background: var(--blue-dark);
+      color: rgba(255, 255, 255, 0.8);
+    }
 
     /* welcome modal */
-    #welcomeOverlay { overflow-y: auto; }
-    @media (max-height: 700px) { #welcomeOverlay { align-items: flex-start !important; } }
+    #welcomeOverlay {
+      overflow-y: auto;
+    }
+
+    @media (max-height: 700px) {
+      #welcomeOverlay {
+        align-items: flex-start !important;
+      }
+    }
 
     /* ---------- Tablet ---------- */
     @media (max-width: 900px) {
-      .site-header { flex-wrap: wrap; gap: 10px; padding: 12px 16px !important; }
-      .site-nav { order: 3; width: 100%; display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
-      .header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+      .site-header {
+        padding: 12px 16px;
+        height: auto;
+        flex-wrap: nowrap;
+      }
 
-      .hero { display: flex !important; flex-direction: column; gap: 28px; }
-      .hero-visual { max-width: 460px; width: 100%; margin: 0 auto; overflow: hidden; }
-      .info-band { display: flex !important; flex-direction: column; gap: 16px; }
-      .template-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 14px; }
-      .workflow-grid { grid-template-columns: 1fr !important; }
-      .section-header { flex-direction: column; align-items: flex-start !important; gap: 6px; }
+      .site-nav,
+      .header-actions {
+        display: none;
+      }
+
+      .hamburger {
+        display: inline-flex;
+      }
+
+      .hero {
+        display: flex !important;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .hero-visual {
+        max-width: 460px;
+        width: 100%;
+        margin: 0 auto;
+        overflow: hidden;
+      }
+
+      .info-band {
+        display: flex !important;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .template-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 14px;
+      }
+
+      .workflow-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 6px;
+      }
     }
 
     /* ---------- Phone ---------- */
     @media (max-width: 640px) {
-      .hero h1 { font-size: clamp(28px, 8vw, 36px); line-height: 1.15; }
-      .hero-actions { display: flex; flex-direction: column; gap: 10px; }
-      .hero-actions a { width: 100%; text-align: center; }
-      .hero-stats { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
-      .hero-visual { display: none; }          /* decorative laptop mockup */
-      .template-grid { gap: 10px; }
-      .search-wrap { display: flex; gap: 8px; }
-      .search-wrap input { min-width: 0; flex: 1; font-size: 16px; }   /* 16px stops iOS zoom */
-      .btn-primary, .btn-secondary, .btn-ghost, .btn-reset, .search-btn { min-height: 44px; }
-      .header-actions { width: 100%; justify-content: space-between; margin-left: 0; }
-      .site-footer { padding-left: 16px; padding-right: 16px; text-align: center; }
-      .welcome-box { padding: 24px 20px !important; border-radius: 16px !important; }
+      .hero h1 {
+        font-size: clamp(28px, 8vw, 36px);
+        line-height: 1.15;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .hero-actions a {
+        width: 100%;
+        text-align: center;
+      }
+
+      .hero-stats {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .hero-visual {
+        display: none;
+      }
+
+      .template-grid {
+        gap: 10px;
+      }
+
+      .search-wrap {
+        display: flex;
+        gap: 8px;
+      }
+
+      .search-wrap input {
+        min-width: 0;
+        flex: 1;
+        font-size: 16px;
+      }
+
+      .btn-primary,
+      .btn-secondary,
+      .btn-ghost,
+      .btn-reset,
+      .search-btn {
+        min-height: 44px;
+      }
+
+      .site-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+        text-align: center;
+      }
+
+      .welcome-box {
+        padding: 24px 20px !important;
+        border-radius: 16px !important;
+      }
     }
   </style>
 </head>
@@ -104,7 +404,6 @@
     style="display:none; position:fixed; inset:0; background:rgba(11,42,91,0.6); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:24px;">
     <div class="welcome-box"
       style="background:white; border-radius:20px; padding:40px; width:100%; max-width:460px; box-shadow:0 20px 60px rgba(0,0,0,0.15); animation:popIn 0.4s cubic-bezier(.22,.68,0,1.2) both; font-family:'DM Sans',sans-serif;">
-
       <!-- Step 1: Pick role -->
       <div id="step1">
         <p
@@ -112,7 +411,6 @@
           Welcome to ProFile</p>
         <h2 style="font-family:'DM Serif Display',serif; font-size:26px; color:#0B2A5B; margin-bottom:8px;">First, tell
           us about yourself</h2>
-
         <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:28px;">
           <button onclick="selectRole('student')" id="btn-student"
             style="display:flex; align-items:center; gap:14px; padding:16px 18px; border:2px solid #D1D5DB; border-radius:12px; background:#F3F4F6; cursor:pointer; text-align:left; font-family:'DM Sans',sans-serif; width:100%; transition:border-color 0.15s;">
@@ -132,7 +430,6 @@
             </div>
           </button>
         </div>
-
         <button id="continueBtn" onclick="goToStep2()" disabled
           style="width:100%; height:44px; background:linear-gradient(135deg,#0B2A5B,#1E4E9C); color:#fff; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:not-allowed; opacity:0.4; transition:opacity 0.15s;">Continue
           →</button>
@@ -193,7 +490,6 @@
           style="display:block; width:100%; margin-top:12px; background:none; border:none; font-family:'DM Sans',sans-serif; font-size:12px; color:#6B7280; cursor:pointer; padding:8px;">Skip
           tutorial</button>
       </div>
-
     </div>
   </div>
 
@@ -215,17 +511,47 @@
       padding: 8px 0;
     }
 
-    /* ---------------------------------------------------
-       ACCURATE MOCKUP ENGINE CSS (For Templates 1-12)
-       --------------------------------------------------- */
-    .mock-bg { position: absolute; inset: 0; }
-    .mock-col { position: absolute; top: 0; bottom: 0; width: 35%; }
-    .mock-head { position: absolute; top: 0; left: 0; right: 0; }
-    .mock-circle { position: absolute; border-radius: 50%; }
-    .mock-rect { position: absolute; }
-    .mock-line { position: absolute; height: 2%; border-radius: 99px; background: #d4d0c8; }
-    .mock-title { position: absolute; height: 4%; border-radius: 2px; }
-    
+    .mock-bg {
+      position: absolute;
+      inset: 0;
+    }
+
+    .mock-col {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 35%;
+    }
+
+    .mock-head {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .mock-circle {
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .mock-rect {
+      position: absolute;
+    }
+
+    .mock-line {
+      position: absolute;
+      height: 2%;
+      border-radius: 99px;
+      background: #d4d0c8;
+    }
+
+    .mock-title {
+      position: absolute;
+      height: 4%;
+      border-radius: 2px;
+    }
+
     .template-preview {
       position: relative;
       width: 100%;
@@ -238,17 +564,45 @@
 
   <header class="site-header">
     <a class="logo" href="/index.html">Pro<span>File</span></a>
+
     <nav class="site-nav">
       <a class="nav-link" href="#features">Features</a>
       <a class="nav-link" href="#templates">Templates</a>
       <a class="nav-link" href="#how-it-works">How It Works</a>
     </nav>
+
     <div class="header-actions">
       <a class="btn-ghost" href="form.html?template=1">Start Building</a>
       <a class="btn-ghost" href="my-resume.html">Saved Resumes</a>
       <button onclick="logout()" class="btn-reset">Sign Out</button>
     </div>
+
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg class="icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+      </svg>
+      <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </svg>
+    </button>
   </header>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#features" onclick="closeMenu()">Features</a>
+    <a href="#templates" onclick="closeMenu()">Templates</a>
+    <a href="#how-it-works" onclick="closeMenu()">How It Works</a>
+    <div class="menu-separator"></div>
+    <a href="form.html?template=1">Start Building</a>
+    <a href="my-resume.html">Saved Resumes</a>
+    <div class="menu-separator"></div>
+    <button onclick="logout()">Sign Out</button>
+  </div>
 
   <main>
     <section class="hero-shell">
@@ -358,7 +712,6 @@
         </button>
       </div>
 
-      <!-- Clean Grid where JS injects the accurate mockups -->
       <div class="template-grid" id="templateGrid"></div>
     </section>
 
@@ -392,136 +745,55 @@
   <footer class="site-footer">ProFile - A Resume builder for focused, ATS-friendly applications.</footer>
 
   <script>
-    // ---------------------------------------------------
-    // RENDER TEMPLATE GRID WITH ACCURATE MOCKUPS
-    // ---------------------------------------------------
+    /* ── HAMBURGER MENU ── */
+    function openMenu() {
+      document.getElementById('mobileMenu').classList.add('open')
+      document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'true')
+      document.getElementById('hamburgerBtn').setAttribute('aria-label', 'Close menu')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    function closeMenu() {
+      document.getElementById('mobileMenu').classList.remove('open')
+      document.getElementById('hamburgerBtn').setAttribute('aria-expanded', 'false')
+      document.getElementById('hamburgerBtn').setAttribute('aria-label', 'Open menu')
+    }
+
+    document.getElementById('hamburgerBtn').addEventListener('click', () => {
+      const isOpen = document.getElementById('hamburgerBtn').getAttribute('aria-expanded') === 'true'
+      if (isOpen) closeMenu()
+      else openMenu()
+    })
+
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('mobileMenu')
+      const btn = document.getElementById('hamburgerBtn')
+      if (!menu.classList.contains('open')) return
+      if (menu.contains(e.target) || btn.contains(e.target)) return
+      closeMenu()
+    })
+
+    /* ── TEMPLATE GRID ── */
     const TEMPLATE_NAMES = {
-      '1': 'Classic Charcoal Sidebar', 
-      '2': 'Angled Modern Header', 
-      '3': 'Minimalist Serif', 
-      '4': 'Light Two-Column',
-      '5': 'Centered Navy Serif', 
-      '6': 'Navy Circle Curve', 
-      '7': 'Geometric Green Split', 
-      '8': 'Pastel Green Sidebar',
-      '9': 'Purple Block Split', 
-      '10': 'Green Banner Grid', 
-      '11': 'Dark Forest Timeline', 
-      '12': 'Brown Boxed Header'
+      '1': 'Classic Charcoal Sidebar', '2': 'Angled Modern Header', '3': 'Minimalist Serif', '4': 'Light Two-Column',
+      '5': 'Centered Navy Serif', '6': 'Navy Circle Curve', '7': 'Geometric Green Split', '8': 'Pastel Green Sidebar',
+      '9': 'Purple Block Split', '10': 'Green Banner Grid', '11': 'Dark Forest Timeline', '12': 'Brown Boxed Header'
     }
 
     function getTemplateMockup(templateNum) {
       const mocks = {
-        1: `<div class="mock-bg">
-              <div class="mock-col side-l" style="width:28%; background:#2C2C2C;"></div>
-              <div class="mock-rect" style="left:0; top:0; width:28%; height:24%; background:#3A3A3A;"></div>
-              <div class="mock-title" style="left:36%; top:8%; width:50%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:36%; top:14%; width:40%; background:#9a9690;"></div>
-              <div class="mock-line" style="left:36%; top:20%; width:55%;"></div>
-              <div class="mock-line" style="left:36%; top:25%; width:50%;"></div>
-              <div class="mock-line" style="left:8%; top:35%; width:15%; background:#8FB89A;"></div>
-              <div class="mock-line" style="left:8%; top:40%; width:12%; background:#444;"></div>
-            </div>`,
-        2: `<div class="mock-bg">
-              <div class="mock-head" style="height:22%; background:#4A5568; clip-path:polygon(0 0,100% 0,100% 75%,0 100%);"></div>
-              <div class="mock-title" style="left:8%; top:6%; width:50%; background:#fff; opacity:0.9;"></div>
-              <div class="mock-line" style="left:8%; top:14%; width:30%; background:rgba(255,255,255,0.5);"></div>
-              <div class="mock-line" style="left:8%; top:30%; width:60%; background:#4A5568;"></div>
-              <div class="mock-line" style="left:8%; top:35%; width:45%;"></div>
-              <div class="mock-line" style="left:8%; top:50%; width:80%;"></div>
-              <div class="mock-line" style="left:8%; top:55%; width:70%;"></div>
-            </div>`,
-        3: `<div class="mock-bg">
-              <div class="mock-title" style="left:10%; top:8%; width:60%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:10%; top:16%; width:40%;"></div>
-              <div class="mock-line" style="left:10%; top:22%; width:80%; background:#e5e5e5;"></div>
-              <div class="mock-line" style="left:10%; top:30%; width:50%; background:#2B3A2E;"></div>
-              <div class="mock-line" style="left:10%; top:36%; width:85%;"></div>
-              <div class="mock-line" style="left:10%; top:50%; width:45%; background:#2B3A2E;"></div>
-              <div class="mock-line" style="left:10%; top:56%; width:80%;"></div>
-            </div>`,
-        4: `<div class="mock-bg">
-              <div class="mock-col side-l" style="width:32%; background:#EDEAE3;"></div>
-              <div class="mock-title" style="left:40%; top:8%; width:50%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:40%; top:16%; width:30%;"></div>
-              <div class="mock-line" style="left:40%; top:25%; width:45%; background:#8FB89A;"></div>
-              <div class="mock-line" style="left:40%; top:32%; width:50%;"></div>
-              <div class="mock-line" style="left:40%; top:45%; width:45%; background:#8FB89A;"></div>
-              <div class="mock-line" style="left:8%; top:25%; width:20%; background:#2B3A2E;"></div>
-              <div class="mock-line" style="left:8%; top:40%; width:18%; background:#2B3A2E;"></div>
-            </div>`,
-        5: `<div class="mock-bg">
-              <div class="mock-head" style="height:15%; background:#0B132B;"></div>
-              <div class="mock-title" style="left:50%; transform:translateX(-50%); top:5%; width:50%; background:#fff;"></div>
-              <div class="mock-line" style="left:50%; transform:translateX(-50%); top:11%; width:30%; background:rgba(255,255,255,0.5);"></div>
-              <div class="mock-rect" style="left:50%; transform:translateX(-50%); top:18%; width:30%; height:4%; background:#0B132B; border-radius:99px;"></div>
-              <div class="mock-line" style="left:15%; top:28%; width:70%;"></div>
-              <div class="mock-line" style="left:10%; top:45%; width:38%; height:3%; background:#0B132B;"></div>
-              <div class="mock-line" style="left:52%; top:45%; width:38%; height:3%; background:#0B132B;"></div>
-            </div>`,
-        6: `<div class="mock-bg">
-              <div class="mock-col side-l" style="width:35%; background:#0B132B; border-radius:0 0 50% 0; height:70%;"></div>
-              <div class="mock-circle" style="left:7%; top:6%; width:21%; aspect-ratio:1; background:#d4d0c8;"></div>
-              <div class="mock-title" style="left:45%; top:10%; width:45%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:45%; top:18%; width:30%;"></div>
-              <div class="mock-line" style="left:45%; top:30%; width:45%; background:#0B132B; height:3%;"></div>
-              <div class="mock-line" style="left:45%; top:50%; width:45%; background:#0B132B; height:3%;"></div>
-            </div>`,
-        7: `<div class="mock-bg">
-              <div class="mock-circle" style="left:-10%; top:-10%; width:45%; aspect-ratio:1; background:#2F4C32;"></div>
-              <div class="mock-title" style="left:35%; top:10%; width:55%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:35%; top:18%; width:35%;"></div>
-              <div class="mock-line" style="left:0; top:35%; width:100%; height:1%; background:#111;"></div>
-              <div class="mock-line" style="left:34%; top:45%; width:1%; height:40%; background:#111;"></div>
-              <div class="mock-line" style="left:40%; top:45%; width:50%;"></div>
-              <div class="mock-line" style="left:40%; top:65%; width:50%;"></div>
-            </div>`,
-        8: `<div class="mock-bg">
-              <div class="mock-col side-l" style="width:35%; height:34%; background:#3A5F3E;"></div>
-              <div class="mock-col side-l" style="width:35%; height:66%; top:34%; background:#A3B89F;"></div>
-              <div class="mock-circle" style="left:7%; top:8%; width:21%; aspect-ratio:1; background:#d4d0c8;"></div>
-              <div class="mock-title" style="left:45%; top:10%; width:45%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:45%; top:18%; width:35%;"></div>
-              <div class="mock-line" style="left:45%; top:32%; width:50%;"></div>
-              <div class="mock-line" style="left:45%; top:48%; width:50%;"></div>
-            </div>`,
-        9: `<div class="mock-bg">
-              <div class="mock-col side-l" style="width:35%; background:#EEECEF;"></div>
-              <div class="mock-rect" style="left:8%; top:8%; width:19%; aspect-ratio:1; background:#6A4766; border-radius:15%;"></div>
-              <div class="mock-head" style="left:35%; width:65%; height:8%; background:#6A4766;"></div>
-              <div class="mock-rect" style="left:35%; top:28%; width:65%; height:4%; background:#6A4766;"></div>
-              <div class="mock-title" style="left:42%; top:10%; width:40%; background:#fff;"></div>
-              <div class="mock-line" style="left:42%; top:22%; width:50%;"></div>
-              <div class="mock-line" style="left:8%; top:35%; width:20%; background:#6A4766;"></div>
-            </div>`,
-        10: `<div class="mock-bg">
-              <div class="mock-head" style="height:15%; background:#1C291C;"></div>
-              <div class="mock-circle" style="left:5%; top:4%; width:10%; aspect-ratio:1; background:#d4d0c8;"></div>
-              <div class="mock-title" style="left:22%; top:5%; width:40%; background:#fff;"></div>
-              <div class="mock-head" style="top:15%; height:5%; background:#E9EDE8;"></div>
-              <div class="mock-col side-l" style="top:20%; width:33%; background:#F1F3F0;"></div>
-              <div class="mock-line" style="left:33.5%; top:20%; width:0.5%; height:80%; background:#ddd;"></div>
-              <div class="mock-line" style="left:8%; top:25%; width:20%; background:#1C291C;"></div>
-              <div class="mock-line" style="left:40%; top:25%; width:50%; background:#1C291C;"></div>
-            </div>`,
-        11: `<div class="mock-bg">
-              <div class="mock-col side-l" style="width:35%; background:#243424;"></div>
-              <div class="mock-circle" style="left:7%; top:6%; width:21%; aspect-ratio:1; background:#d4d0c8; border:2px solid rgba(255,255,255,0.3);"></div>
-              <div class="mock-title" style="left:45%; top:8%; width:50%; background:#1A1A18;"></div>
-              <div class="mock-line" style="left:45%; top:15%; width:35%;"></div>
-              <div class="mock-line" style="left:35%; top:22%; width:65%; height:1px; background:#243424;"></div>
-              <div class="mock-line" style="left:8%; top:40%; width:20%; height:2%; background:#fff;"></div>
-            </div>`,
-        12: `<div class="mock-bg">
-              <div class="mock-head" style="height:12%; background:#4A3B32;"></div>
-              <div class="mock-title" style="left:50%; transform:translateX(-50%); top:4%; width:50%; background:transparent; border:1px solid rgba(255,255,255,0.5);"></div>
-              <div class="mock-head" style="top:12%; height:5%; background:#F7F4F1; display:flex; justify-content:center; align-items:center; gap:4px;">
-                <div style="width:15%; height:30%; background:#9C826E; border-radius:99px;"></div>
-                <div style="width:15%; height:30%; background:#9C826E; border-radius:99px;"></div>
-              </div>
-              <div class="mock-rect" style="left:10%; top:25%; width:80%; height:12%; background:#F7F4F1; border-left:2px solid #4A3B32;"></div>
-              <div class="mock-line" style="left:14%; top:28%; width:20%; background:#4A3B32;"></div>
-            </div>`
+        1: `<div class="mock-bg"><div class="mock-col side-l" style="width:28%; background:#2C2C2C;"></div><div class="mock-rect" style="left:0; top:0; width:28%; height:24%; background:#3A3A3A;"></div><div class="mock-title" style="left:36%; top:8%; width:50%; background:#1A1A18;"></div><div class="mock-line" style="left:36%; top:14%; width:40%; background:#9a9690;"></div><div class="mock-line" style="left:36%; top:20%; width:55%;"></div><div class="mock-line" style="left:36%; top:25%; width:50%;"></div><div class="mock-line" style="left:8%; top:35%; width:15%; background:#8FB89A;"></div><div class="mock-line" style="left:8%; top:40%; width:12%; background:#444;"></div></div>`,
+        2: `<div class="mock-bg"><div class="mock-head" style="height:22%; background:#4A5568; clip-path:polygon(0 0,100% 0,100% 75%,0 100%);"></div><div class="mock-title" style="left:8%; top:6%; width:50%; background:#fff; opacity:0.9;"></div><div class="mock-line" style="left:8%; top:14%; width:30%; background:rgba(255,255,255,0.5);"></div><div class="mock-line" style="left:8%; top:30%; width:60%; background:#4A5568;"></div><div class="mock-line" style="left:8%; top:35%; width:45%;"></div><div class="mock-line" style="left:8%; top:50%; width:80%;"></div><div class="mock-line" style="left:8%; top:55%; width:70%;"></div></div>`,
+        3: `<div class="mock-bg"><div class="mock-title" style="left:10%; top:8%; width:60%; background:#1A1A18;"></div><div class="mock-line" style="left:10%; top:16%; width:40%;"></div><div class="mock-line" style="left:10%; top:22%; width:80%; background:#e5e5e5;"></div><div class="mock-line" style="left:10%; top:30%; width:50%; background:#2B3A2E;"></div><div class="mock-line" style="left:10%; top:36%; width:85%;"></div><div class="mock-line" style="left:10%; top:50%; width:45%; background:#2B3A2E;"></div><div class="mock-line" style="left:10%; top:56%; width:80%;"></div></div>`,
+        4: `<div class="mock-bg"><div class="mock-col side-l" style="width:32%; background:#EDEAE3;"></div><div class="mock-title" style="left:40%; top:8%; width:50%; background:#1A1A18;"></div><div class="mock-line" style="left:40%; top:16%; width:30%;"></div><div class="mock-line" style="left:40%; top:25%; width:45%; background:#8FB89A;"></div><div class="mock-line" style="left:40%; top:32%; width:50%;"></div><div class="mock-line" style="left:40%; top:45%; width:45%; background:#8FB89A;"></div><div class="mock-line" style="left:8%; top:25%; width:20%; background:#2B3A2E;"></div><div class="mock-line" style="left:8%; top:40%; width:18%; background:#2B3A2E;"></div></div>`,
+        5: `<div class="mock-bg"><div class="mock-head" style="height:15%; background:#0B132B;"></div><div class="mock-title" style="left:50%; transform:translateX(-50%); top:5%; width:50%; background:#fff;"></div><div class="mock-line" style="left:50%; transform:translateX(-50%); top:11%; width:30%; background:rgba(255,255,255,0.5);"></div><div class="mock-rect" style="left:50%; transform:translateX(-50%); top:18%; width:30%; height:4%; background:#0B132B; border-radius:99px;"></div><div class="mock-line" style="left:15%; top:28%; width:70%;"></div><div class="mock-line" style="left:10%; top:45%; width:38%; height:3%; background:#0B132B;"></div><div class="mock-line" style="left:52%; top:45%; width:38%; height:3%; background:#0B132B;"></div></div>`,
+        6: `<div class="mock-bg"><div class="mock-col side-l" style="width:35%; background:#0B132B; border-radius:0 0 50% 0; height:70%;"></div><div class="mock-circle" style="left:7%; top:6%; width:21%; aspect-ratio:1; background:#d4d0c8;"></div><div class="mock-title" style="left:45%; top:10%; width:45%; background:#1A1A18;"></div><div class="mock-line" style="left:45%; top:18%; width:30%;"></div><div class="mock-line" style="left:45%; top:30%; width:45%; background:#0B132B; height:3%;"></div><div class="mock-line" style="left:45%; top:50%; width:45%; background:#0B132B; height:3%;"></div></div>`,
+        7: `<div class="mock-bg"><div class="mock-circle" style="left:-10%; top:-10%; width:45%; aspect-ratio:1; background:#2F4C32;"></div><div class="mock-title" style="left:35%; top:10%; width:55%; background:#1A1A18;"></div><div class="mock-line" style="left:35%; top:18%; width:35%;"></div><div class="mock-line" style="left:0; top:35%; width:100%; height:1%; background:#111;"></div><div class="mock-line" style="left:34%; top:45%; width:1%; height:40%; background:#111;"></div><div class="mock-line" style="left:40%; top:45%; width:50%;"></div><div class="mock-line" style="left:40%; top:65%; width:50%;"></div></div>`,
+        8: `<div class="mock-bg"><div class="mock-col side-l" style="width:35%; height:34%; background:#3A5F3E;"></div><div class="mock-col side-l" style="width:35%; height:66%; top:34%; background:#A3B89F;"></div><div class="mock-circle" style="left:7%; top:8%; width:21%; aspect-ratio:1; background:#d4d0c8;"></div><div class="mock-title" style="left:45%; top:10%; width:45%; background:#1A1A18;"></div><div class="mock-line" style="left:45%; top:18%; width:35%;"></div><div class="mock-line" style="left:45%; top:32%; width:50%;"></div><div class="mock-line" style="left:45%; top:48%; width:50%;"></div></div>`,
+        9: `<div class="mock-bg"><div class="mock-col side-l" style="width:35%; background:#EEECEF;"></div><div class="mock-rect" style="left:8%; top:8%; width:19%; aspect-ratio:1; background:#6A4766; border-radius:15%;"></div><div class="mock-head" style="left:35%; width:65%; height:8%; background:#6A4766;"></div><div class="mock-rect" style="left:35%; top:28%; width:65%; height:4%; background:#6A4766;"></div><div class="mock-title" style="left:42%; top:10%; width:40%; background:#fff;"></div><div class="mock-line" style="left:42%; top:22%; width:50%;"></div><div class="mock-line" style="left:8%; top:35%; width:20%; background:#6A4766;"></div></div>`,
+        10: `<div class="mock-bg"><div class="mock-head" style="height:15%; background:#1C291C;"></div><div class="mock-circle" style="left:5%; top:4%; width:10%; aspect-ratio:1; background:#d4d0c8;"></div><div class="mock-title" style="left:22%; top:5%; width:40%; background:#fff;"></div><div class="mock-head" style="top:15%; height:5%; background:#E9EDE8;"></div><div class="mock-col side-l" style="top:20%; width:33%; background:#F1F3F0;"></div><div class="mock-line" style="left:33.5%; top:20%; width:0.5%; height:80%; background:#ddd;"></div><div class="mock-line" style="left:8%; top:25%; width:20%; background:#1C291C;"></div><div class="mock-line" style="left:40%; top:25%; width:50%; background:#1C291C;"></div></div>`,
+        11: `<div class="mock-bg"><div class="mock-col side-l" style="width:35%; background:#243424;"></div><div class="mock-circle" style="left:7%; top:6%; width:21%; aspect-ratio:1; background:#d4d0c8; border:2px solid rgba(255,255,255,0.3);"></div><div class="mock-title" style="left:45%; top:8%; width:50%; background:#1A1A18;"></div><div class="mock-line" style="left:45%; top:15%; width:35%;"></div><div class="mock-line" style="left:35%; top:22%; width:65%; height:1px; background:#243424;"></div><div class="mock-line" style="left:8%; top:40%; width:20%; height:2%; background:#fff;"></div></div>`,
+        12: `<div class="mock-bg"><div class="mock-head" style="height:12%; background:#4A3B32;"></div><div class="mock-title" style="left:50%; transform:translateX(-50%); top:4%; width:50%; background:transparent; border:1px solid rgba(255,255,255,0.5);"></div><div class="mock-head" style="top:12%; height:5%; background:#F7F4F1; display:flex; justify-content:center; align-items:center; gap:4px;"><div style="width:15%; height:30%; background:#9C826E; border-radius:99px;"></div><div style="width:15%; height:30%; background:#9C826E; border-radius:99px;"></div></div><div class="mock-rect" style="left:10%; top:25%; width:80%; height:12%; background:#F7F4F1; border-left:2px solid #4A3B32;"></div><div class="mock-line" style="left:14%; top:28%; width:20%; background:#4A3B32;"></div></div>`
       };
       return mocks[templateNum] || mocks[1];
     }
@@ -546,7 +818,6 @@
       grid.innerHTML = html
     }
 
-    //  Template search 
     function filterTemplates() {
       const q = document.getElementById('searchInput').value.toLowerCase()
       document.querySelectorAll('.template-card').forEach(card => {
@@ -554,12 +825,9 @@
       })
     }
 
-    // Welcome modal logic
     let selectedRole = null
     let currentTut = 1
     const totalTut = 4
-
-    // Theme colors used by the welcome modal (match the admin portal palette)
     const C_MAIN = '#1E4E9C'
     const C_LIGHT = '#E8F0FE'
     const C_BORDER = '#D1D5DB'
@@ -567,9 +835,7 @@
 
     async function checkOnboarding() {
       try {
-        const res = await fetch('/auth/me', {
-          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('profile_token') }
-        })
+        const res = await fetch('/auth/me', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('profile_token') } })
         const user = await res.json()
         if (!user.onboarded) {
           document.getElementById('welcomeOverlay').style.display = 'flex'
@@ -610,10 +876,7 @@
       }
       fetch('/api/onboard', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + localStorage.getItem('profile_token')
-        },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('profile_token') },
         body: JSON.stringify({ user_type: selectedRole })
       }).catch(() => { })
 
@@ -631,9 +894,7 @@
         document.getElementById('dot-' + currentTut).style.background = C_MAIN
         document.getElementById('dot-' + currentTut).style.transform = 'scale(1.3)'
         document.getElementById('backBtn').style.display = 'block'
-        if (currentTut === totalTut) {
-          document.getElementById('tutNextBtn').textContent = 'Get started →'
-        }
+        if (currentTut === totalTut) document.getElementById('tutNextBtn').textContent = 'Get started →'
       } else {
         closeWelcome()
       }
@@ -662,11 +923,9 @@
       document.getElementById('welcomeOverlay').style.display = 'none'
     }
 
-    // Run on load
     renderTemplateGrid()
     checkOnboarding()
   </script>
-
 </body>
 
 </html>
