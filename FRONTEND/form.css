@@ -593,3 +593,28 @@ body {
 .btn-reset-form:hover {
   background: #FDF0EE;
 }
+
+/* Builder layout safety: prevent grid children and form controls from being
+   wider than the form column (which otherwise makes the left edge look cut off). */
+.builder-layout,
+.form-panel,
+.preview-panel,
+.form-panel * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.form-panel {
+  width: 100%;
+  max-width: 100%;
+}
+.form-panel input,
+.form-panel select,
+.form-panel textarea,
+.form-panel button {
+  max-width: 100%;
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .builder-layout {
+    grid-template-columns: minmax(300px, 36vw) minmax(0, 1fr);
+  }
+}

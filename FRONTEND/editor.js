@@ -49,56 +49,71 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     })
   }
 
+  function getPageSize() {
+    return PAPER_SIZES[localStorage.getItem(PAPER_KEY)] || PAPER_SIZES.a4;
+  }
+
   function updatePageBreaks(resumeEl) {
     const wrapper = document.querySelector('.canvas-area');
+    if (!wrapper || !resumeEl) return;
+
+    const { w: PAGE_W, h: PAGE_H } = getPageSize();
     wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
     resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove());
 
-    let contentHeight = 0;
-    Array.from(resumeEl.children).forEach(child => {
-      if (child.classList.contains('page-break-line')) return;
-      const bottom = child.offsetTop + child.offsetHeight;
-      if (bottom > contentHeight) contentHeight = bottom;
+    // Measure actual rendered canvas content, not the fixed-height background.
+    const backgroundSelector = '[style*="height:1123px"], [style*="height:100%"]';
+    const backgrounds = Array.from(resumeEl.querySelectorAll(backgroundSelector)).map(el => ({
+      el, height: el.style.height, minHeight: el.style.minHeight
+    }));
+    backgrounds.forEach(({el}) => {
+      el.style.height = '0px';
+      el.style.minHeight = '0px';
     });
 
-    let pages = Math.max(1, Math.ceil(contentHeight / 1123));
-    if (pages > 5) pages = 5;
+    let contentHeight = PAGE_H;
+    Array.from(resumeEl.children).forEach(child => {
+      if (child.classList.contains('page-break-line')) return;
+      const top = parseFloat(child.style.top) || child.offsetTop || 0;
+      contentHeight = Math.max(contentHeight, top + Math.max(child.offsetHeight, child.scrollHeight || 0));
+    });
 
+    backgrounds.forEach(({el,height,minHeight}) => {
+      el.style.height = height;
+      el.style.minHeight = minHeight;
+    });
+
+    const pageCount = Math.max(1, Math.min(5, Math.ceil(contentHeight / PAGE_H)));
     resumeEl.style.display = 'none';
 
-    for (let i = 0; i < pages; i++) {
-      const pageWrapper = document.createElement('div');
-      pageWrapper.className = 'resume-page-wrapper';
-      // Removed overflow:hidden so content doesn't get cut off unexpectedly
-      pageWrapper.style.cssText = `
-        width: 794px; height: 1123px; margin-bottom: 24px; 
-        flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        background: white; position: relative; 
-      `;
+    for (let i = 0; i < pageCount; i++) {
+      const startY = i * PAGE_H;
+      const page = document.createElement('div');
+      page.className = 'resume-page-wrapper';
+      page.style.cssText = `width:${PAGE_W}px;height:${PAGE_H}px;flex:none;position:relative;overflow:hidden;background:#fff;margin:0 0 24px;box-shadow:0 4px 20px rgba(0,0,0,.15);`;
 
       const clone = resumeEl.cloneNode(true);
       clone.style.display = 'block';
       clone.style.position = 'absolute';
-      clone.style.top = `-${i * 1123}px`;
+      clone.style.top = `-${startY}px`;
       clone.style.left = '0';
+      clone.style.width = PAGE_W + 'px';
+      clone.style.height = contentHeight + 'px';
+      clone.style.minHeight = contentHeight + 'px';
       clone.style.margin = '0';
       clone.style.transform = 'none';
+      clone.style.overflow = 'visible';
 
-      // Stretch the template background to match the total content height
-      const bgEls = clone.querySelectorAll('[style*="height:1123px"], [style*="height:100%"]');
-      bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+      // Repeat full-height template backgrounds on every page, including sidebars.
+      clone.querySelectorAll(backgroundSelector).forEach(bg => {
+        const originalTop = parseFloat(bg.style.top) || 0;
+        bg.style.top = (startY + originalTop) + 'px';
+        bg.style.height = PAGE_H + 'px';
+        bg.style.minHeight = PAGE_H + 'px';
+      });
 
-      pageWrapper.appendChild(clone);
-
-      // Add the 40px safe margins
-      const maskTop = document.createElement('div');
-      maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-      const maskBottom = document.createElement('div');
-      maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-
-      pageWrapper.appendChild(maskTop);
-      pageWrapper.appendChild(maskBottom);
-      wrapper.appendChild(pageWrapper);
+      page.appendChild(clone);
+      wrapper.appendChild(page);
     }
 
     wrapper.style.background = '#E5E7EB';
@@ -106,7 +121,6 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     wrapper.style.display = 'flex';
     wrapper.style.flexDirection = 'column';
     wrapper.style.alignItems = 'center';
-
     window.dispatchEvent(new Event('resize'));
   }
 
@@ -267,15 +281,16 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const token = localStorage.getItem('profile_token')
     const key = getPdfKey()
 
-    const resumeEl = document.getElementById('resume').cloneNode(true)
-    resumeEl.style.display = 'block' // Make sure it's visible for Puppeteer
-    resumeEl.querySelectorAll('.page-break-line').forEach(el => el.remove())
+    const pageWrappers = Array.from(document.querySelectorAll('.canvas-area .resume-page-wrapper'));
+    const pdfHTML = pageWrappers.length
+      ? `<div class="pdf-pages">${pageWrappers.map(page => page.outerHTML).join('')}</div>`
+      : document.getElementById('resume').outerHTML;
 
     const options = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({
-        html: resumeEl.outerHTML,
+        html: pdfHTML,
         width: size.w,
         height: size.h,
         template: templateNum
@@ -477,22 +492,26 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   function scaleResumePreview() {
     const wrapper = document.querySelector('.canvas-area');
+    if (!wrapper) return;
     const pages = wrapper.querySelectorAll('.resume-page-wrapper');
-    if (!wrapper || !pages.length) return;
+    if (!pages.length) return;
+
+    const { w: PAGE_W, h: PAGE_H } = getPageSize();
 
     const wrapperStyle = window.getComputedStyle(wrapper);
     const paddingLeft = parseFloat(wrapperStyle.paddingLeft) || 0;
     const paddingRight = parseFloat(wrapperStyle.paddingRight) || 0;
     const availableWidth = wrapper.clientWidth - paddingLeft - paddingRight;
 
-    let scale = availableWidth / 794;
-    if (scale > 1) scale = 1;
-    if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
+    let scale = Math.min(1, availableWidth / PAGE_W);
+    if (window.innerWidth < 768) {
+      scale = Math.min(scale, (window.innerWidth - 32) / PAGE_W);
+    }
 
     pages.forEach(page => {
       page.style.transform = `scale(${scale})`;
       page.style.transformOrigin = 'top center';
-      page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
+      page.style.marginBottom = `${(PAGE_H * scale) - PAGE_H + 24}px`;
     });
   }
 
