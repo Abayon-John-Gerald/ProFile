@@ -8,13 +8,17 @@
   <link rel="stylesheet" href="home.css">
 
   <style id="profile-theme">
-:root {
-  --blue-dark: #0B5D2A;   /* Deep Green */
-  --blue-main: #168C42;   /* Mid Green */
-  --blue-light: #E8F5E9;  /* Light Green tint */
+    :root {
+      --blue-dark: #0B5D2A;
+      /* Deep Green */
+      --blue-main: #168C42;
+      /* Mid Green */
+      --blue-light: #E8F5E9;
+      /* Light Green tint */
 
       --accent-green: #2E7D32;
-      --accent-yellow: #F9A825; /* Gold/Yellow */
+      --accent-yellow: #F9A825;
+      /* Gold/Yellow */
       --text: #1A1A18;
       --muted: #6B7280;
       --bg: #F3F4F6;
@@ -331,68 +335,82 @@
       }
     }
 
-    /* ---------- Phone ---------- */
     @media (max-width: 640px) {
-      .hero h1 {
-        font-size: clamp(28px, 8vw, 36px);
-        line-height: 1.15;
+      .customize-bar {
+        grid-template-columns: 1fr;
+        /* 1 column on phones */
       }
 
-      .hero-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .hero-actions a {
+      .customize-group {
+        justify-content: space-between;
+        /* Space out label and input */
         width: 100%;
-        text-align: center;
       }
+    }  
 
-      .hero-stats {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
 
-      .hero-visual {
-        display: none;
-      }
+      /* ---------- Phone ---------- */
+      @media (max-width: 640px) {
+        .hero h1 {
+          font-size: clamp(28px, 8vw, 36px);
+          line-height: 1.15;
+        }
 
-      .template-grid {
-        gap: 10px;
-      }
+        .hero-actions {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
 
-      .search-wrap {
-        display: flex;
-        gap: 8px;
-      }
+        .hero-actions a {
+          width: 100%;
+          text-align: center;
+        }
 
-      .search-wrap input {
-        min-width: 0;
-        flex: 1;
-        font-size: 16px;
-      }
+        .hero-stats {
+          display: grid !important;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
 
-      .btn-primary,
-      .btn-secondary,
-      .btn-ghost,
-      .btn-reset,
-      .search-btn {
-        min-height: 44px;
-      }
+        .hero-visual {
+          display: none;
+        }
 
-      .site-footer {
-        padding-left: 16px;
-        padding-right: 16px;
-        text-align: center;
-      }
+        .template-grid {
+          gap: 10px;
+        }
 
-      .welcome-box {
-        padding: 24px 20px !important;
-        border-radius: 16px !important;
+        .search-wrap {
+          display: flex;
+          gap: 8px;
+        }
+
+        .search-wrap input {
+          min-width: 0;
+          flex: 1;
+          font-size: 16px;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-ghost,
+        .btn-reset,
+        .search-btn {
+          min-height: 44px;
+        }
+
+        .site-footer {
+          padding-left: 16px;
+          padding-right: 16px;
+          text-align: center;
+        }
+
+        .welcome-box {
+          padding: 24px 20px !important;
+          border-radius: 16px !important;
+        }
       }
-    }
   </style>
 </head>
 

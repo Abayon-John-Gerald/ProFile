@@ -192,14 +192,17 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       const align = data.textAlign || 'left';
       const spacing = data.lineSpacing || '1.45';
 
-      // Apply to text-content WITHOUT !important so structural elements can override it
       styleTag.innerHTML = `
         #resume, #resume * { 
           font-family: ${selectedFont} !important; 
         }
-        #resume .text-content, #resume .rs-content { 
-          text-align: ${align};
-          line-height: ${spacing};
+        #resume .text-content, 
+        #resume [style*="line-height"],
+        #resume [style*="text-align"] { 
+          text-align: ${align} !important;
+          line-height: ${spacing} !important;
+        }
+        #resume .text-content { 
           overflow-wrap: anywhere; 
           word-break: break-word; 
         }
@@ -310,33 +313,60 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     printStyle.innerHTML = `
       @media print {
         @page { size: A4 portrait; margin: 0; }
-        html, body { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; overflow: visible !important; }
-        body > *:not(.canvas-area) { display: none !important; }
-        
-        /* Make the canvas area background white and remove gaps */
-        .canvas-area { display: block !important; background: white !important; padding: 0 !important; margin: 0 !important; }
-        
-        /* Hide the raw hidden canvas entirely */
-        #resume { display: none !important; }
-        
-        /* Ensure the visual pages print cleanly, one per sheet */
-        .resume-page-wrapper { 
-          display: block !important; 
-          page-break-after: always; 
+        html, body { 
+          width: 100% !important; 
           margin: 0 !important; 
           padding: 0 !important; 
-          box-shadow: none !important; 
-          border: none !important; 
-          transform: none !important; 
+          background: white !important; 
+          overflow: visible !important; 
         }
-        .resume-page-wrapper:last-child { page-break-after: auto; }
+        /* Hide the UI */
+        body > *:not(.canvas-area) { display: none !important; }
         
-        /* Hide scrollbars */
-        ::-webkit-scrollbar { display: none; }
+        /* Reset canvas area */
+        .canvas-area { 
+          display: block !important; 
+          position: static !important;
+          margin: 0 !important; 
+          padding: 0 !important; 
+          background: white !important; 
+          height: auto !important;
+        }
+        
+        /* Hide the visual page wrappers */
+        .resume-page-wrapper { display: none !important; }
+        
+        /* Show and reset the raw canvas so it naturally paginates */
+        #resume { 
+          display: block !important; 
+          position: relative !important; 
+          width: 794px !important; 
+          min-height: 1123px !important; 
+          height: auto !important; 
+          box-shadow: none !important; 
+          overflow: visible !important; 
+          transform: none !important;
+        }
+        
+        /* Hide the dashed page-break lines if any exist */
+        .page-break-line { display: none !important; }
+        
+        /* Force backgrounds to print */
+        * { 
+          -webkit-print-color-adjust: exact !important; 
+          print-color-adjust: exact !important; 
+        }
       }
     `;
     document.head.appendChild(printStyle);
-    setTimeout(() => { window.print(); setTimeout(() => { const el = document.getElementById('dynamic-print-style'); if (el) el.remove(); }, 1000); }, 150);
+
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        const el = document.getElementById('dynamic-print-style');
+        if (el) el.remove();
+      }, 1000);
+    }, 150);
   }
 
   window.shareResume = async function (e) {
