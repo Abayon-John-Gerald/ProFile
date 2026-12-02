@@ -607,19 +607,9 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 <style>
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-@page { size: ${pdfW}px ${pdfH}px; margin: 0; }
-html, body { width: ${pdfW}px; margin: 0; padding: 0; background: #fff; }
-body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.pdf-pages { width: ${pdfW}px; margin: 0; padding: 0; }
-.resume-page-wrapper {
-  display: block !important; position: relative !important;
-  width: ${pdfW}px !important; height: ${pdfH}px !important;
-  min-height: ${pdfH}px !important; max-height: ${pdfH}px !important;
-  margin: 0 !important; padding: 0 !important; overflow: hidden !important;
-  box-shadow: none !important; break-after: page; page-break-after: always;
-}
-.resume-page-wrapper:last-child { break-after: auto; page-break-after: auto; }
-.resume-page-wrapper #resume { position: absolute !important; box-shadow: none !important; }
+html, body { width: ${pdfW}px; margin: 0; padding: 0; background: white; }
+#resume { position: relative; top: 0; left: 0; box-shadow: none; min-height: ${pdfH}px; height: auto; overflow: visible; }
+#resume [style*="height:1123px"], #resume [style*="height:100%"] { height: 100% !important; min-height: 100% !important; }
 .drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
 .page-break-line { display: none !important; }
