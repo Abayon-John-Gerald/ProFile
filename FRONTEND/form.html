@@ -40,15 +40,13 @@
       color: var(--text);
       margin: 0;
       overflow: hidden;
-      /* Prevent body scroll, let panels handle it */
     }
 
-    /* Fix #1: Builder Layout & Panel Collapse */
+    /* Fix Layout */
     .builder-layout {
       display: grid;
       grid-template-columns: 380px 1fr;
       height: calc(100vh - 52px);
-      /* Subtract header height */
       overflow: hidden;
     }
 
@@ -93,7 +91,7 @@
       color: var(--accent-yellow) !important;
     }
 
-    /* Form Elements */
+    /* ── FIXED FORM INTRO & LABELS ── */
     .form-intro h1 {
       color: var(--blue-dark);
       font-family: "DM Serif Display", serif;
@@ -107,15 +105,47 @@
       margin-bottom: 16px;
     }
 
-    .preview-label {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
     .paper-label {
       font-size: 12px;
       color: var(--muted);
       font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .preview-label {
+      padding: 12px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .template-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .template-row select {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      max-width: 260px;
+      outline: none;
+    }
+
+    .template-row select:focus {
+      border-color: var(--blue-main);
+      box-shadow: 0 0 0 3px rgba(22, 140, 66, 0.15);
     }
 
     .section-card {
@@ -215,7 +245,7 @@
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(11, 42, 91, 0.25);
+      box-shadow: 0 4px 14px rgba(11, 93, 42, 0.25);
     }
 
     .paper-btn {
@@ -298,7 +328,7 @@
       border-color: #168C42;
     }
 
-    /* Fix #8: Toolbar layout on desktop (nowrap + horizontal scroll) */
+    /* Toolbar */
     .customize-bar {
       display: flex;
       align-items: center;
@@ -327,25 +357,6 @@
       font-size: 12px;
       color: var(--muted);
       font-family: "DM Sans", sans-serif;
-    }
-
-    .color-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-      flex-shrink: 0;
-      transition: transform 0.1s;
-    }
-
-    .color-swatch:hover {
-      transform: scale(1.2);
-    }
-
-    .color-swatch.active {
-      border-color: white;
-      outline: 2px solid #168C42;
     }
 
     .customize-group label {
@@ -378,14 +389,26 @@
       min-width: 28px;
     }
 
-    .preview-label {
-      padding: 12px 16px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .color-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+      transition: transform 0.1s;
     }
 
-    /* Fix Preview Outer to handle stacked pages */
+    .color-swatch:hover {
+      transform: scale(1.2);
+    }
+
+    .color-swatch.active {
+      border-color: white;
+      outline: 2px solid #168C42;
+    }
+
+    /* Preview */
     .preview-wrap {
       width: 100%;
       padding: 0 16px 40px;
@@ -521,10 +544,8 @@
       cursor: pointer;
     }
 
-    /* ===================== MOBILE / TABLET ===================== */
+    /* Mobile */
     @media (max-width: 900px) {
-
-      /* Reset body scroll */
       body {
         overflow: auto;
         padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
@@ -547,7 +568,6 @@
         padding: 16px 14px !important;
       }
 
-      /* Hide preview initially on mobile, show form */
       .preview-panel {
         display: none !important;
         padding: 0 !important;
@@ -561,7 +581,6 @@
         display: flex !important;
       }
 
-      /* Bottom Bar */
       .mobile-tabs {
         display: flex;
         position: fixed;
@@ -599,7 +618,6 @@
         color: #fff;
       }
 
-      /* Mobile toolbar wraps into a grid */
       .customize-bar {
         flex-wrap: wrap;
         white-space: normal;
@@ -640,7 +658,6 @@
       select,
       textarea {
         font-size: 16px !important;
-        /* Prevent iOS zoom */
       }
 
       .section-header {
@@ -658,6 +675,15 @@
 
       .btn-add-custom-section {
         width: 100%;
+      }
+
+      .template-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .template-row select {
+        max-width: 100%;
       }
     }
   </style>

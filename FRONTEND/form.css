@@ -166,23 +166,12 @@ body {
   margin-bottom: 4px;
 }
 
-.form-intro p {
-  font-size: 13px;
-  color: var(--muted);
-}
-
 /* ── PAPER SIZE TOGGLE ── */
 .paper-toggle {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
-}
-
-.paper-label {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 500;
 }
 
 .paper-options {
