@@ -153,12 +153,11 @@ body {
     line-height: 1.45;
     word-break: break-word;
     overflow-wrap: anywhere;
-    /* ADDED: Forces long words to wrap */
     user-select: none !important;
     min-height: 28px;
     width: 100%;
     height: auto;
-    overflow: hidden;
+    overflow: visible;
     white-space: normal;
     word-wrap: break-word;
 }
