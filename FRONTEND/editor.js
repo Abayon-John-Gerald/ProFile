@@ -57,13 +57,14 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const wrapper = document.querySelector('.canvas-area');
     if (!wrapper) return;
 
-    // Cleanup old
+    // Cleanup old pages
     wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
 
-    // Measure content
-    let contentHeight = 0;
+    // Measure content height accurately
+    let contentHeight = 1123;
     Array.from(resumeEl.children).forEach(child => {
       if (child.classList.contains('page-break-line')) return;
+      if (child.style.display === 'none') return;
       const top = parseFloat(child.style.top) || 0;
       const bottom = top + child.offsetHeight;
       if (bottom > contentHeight) contentHeight = bottom;
@@ -73,7 +74,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     let pages = Math.max(1, Math.ceil(contentHeight / PAGE_H));
     if (pages > 5) pages = 5;
 
-    resumeEl.style.display = 'none'; // Hide raw
+    resumeEl.style.display = 'none'; // Hide the raw canvas
 
     for (let i = 0; i < pages; i++) {
       const pageWrapper = document.createElement('div');
@@ -85,7 +86,6 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
         transform-origin: top center;
       `;
 
-      // Clone the canvas and shift it up by the page offset
       const clone = resumeEl.cloneNode(true);
       clone.style.display = 'block';
       clone.style.position = 'absolute';
@@ -93,21 +93,16 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
       clone.style.left = '0';
       clone.style.margin = '0';
 
-      // Force template backgrounds to stretch to full content height (Issue #3)
-      clone.querySelectorAll('[style*="height:1123px"]').forEach(bg => bg.style.height = contentHeight + 'px');
-      clone.querySelectorAll('[style*="height:100%"]').forEach(bg => bg.style.height = contentHeight + 'px');
+      // STRETCH TEMPLATE BACKGROUNDS
+      // Forces fixed-height backgrounds (like sidebars) to span the full height of the multi-page document
+      clone.querySelectorAll('[style*="height:1123px"]').forEach(bg => {
+        bg.style.height = contentHeight + 'px';
+      });
+      clone.querySelectorAll('[style*="height:100%"]').forEach(bg => {
+        bg.style.height = contentHeight + 'px';
+      });
 
       pageWrapper.appendChild(clone);
-
-      // Add margins so content doesn't spill to the very edge (Issue #4)
-      const maskTop = document.createElement('div');
-      maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-      const maskBottom = document.createElement('div');
-      maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-
-      pageWrapper.appendChild(maskTop);
-      pageWrapper.appendChild(maskBottom);
-
       wrapper.appendChild(pageWrapper);
     }
 
@@ -318,7 +313,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     catch (e) { console.error('PDF error:', e); alert('Could not generate PDF. The server may be waking up, please try again in a few seconds.') }
   }
 
-    window.printResume = function () {
+  window.printResume = function () {
     const printStyle = document.createElement('style');
     printStyle.id = 'dynamic-print-style';
     printStyle.innerHTML = `
