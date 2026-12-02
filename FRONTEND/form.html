@@ -544,6 +544,21 @@
       cursor: pointer;
     }
 
+    /* ── MULTI-PAGE PREVIEW ── */
+    .resume-page-wrapper {
+      width: 794px;
+      height: 1123px;
+      background: white;
+      position: relative;
+      overflow: hidden;
+      /* This cuts off the text cleanly */
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transform-origin: top center;
+      flex-shrink: 0;
+      /* Ensures the clip is strict and doesn't allow rendering outside the box */
+      clip-path: inset(0 0 0 0);
+    }
+
     /* Mobile */
     @media (max-width: 900px) {
       body {
@@ -2320,7 +2335,7 @@
       saveDraft()
     }
 
-        function updatePageBreaks() {
+    function updatePageBreaks() {
       const wrapper = document.getElementById('previewOuter');
       const canvas = document.getElementById('previewResume');
       const activeRoot = document.getElementById('prev-t' + templateNum);
