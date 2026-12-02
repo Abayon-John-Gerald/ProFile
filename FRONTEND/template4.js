@@ -5,7 +5,7 @@ initResumeEditor({
   renderFromFormData({ data, buildHtmlElement }) {
     const fontSize = parseFloat(data.fontSize) || 12;
     const K = +(1.4 * fontSize / 12).toFixed(3);
-    const Z = `zoom:${K};`;
+    const Z = ``;;
 
     const accentDark = data.accentDark || localStorage.getItem('profile_accent_dark') || '#EDEAE3';
     const accentLight = data.accentLight || localStorage.getItem('profile_accent_light') || '#8FB89A';
