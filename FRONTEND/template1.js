@@ -14,7 +14,7 @@ initResumeEditor({
     );
 
     const K = +(1.4 * fontSize / 12).toFixed(3);
-    const Z = `zoom:${K};`;
+    const Z = ``;;
 
     const safeColor = (value, fallback) => {
       const color = String(value || '').trim();
