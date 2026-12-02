@@ -90,14 +90,14 @@ body {
 
 /* Keep grid children inside the viewport instead of letting their content
    establish an oversized intrinsic minimum height. */
-.builder-layout > .form-panel,
-.builder-layout > .preview-panel {
+.builder-layout>.form-panel,
+.builder-layout>.preview-panel {
   min-height: 0;
   min-width: 0;
   height: 100%;
 }
 
-.builder-layout > .form-panel {
+.builder-layout>.form-panel {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior-y: contain;
@@ -114,8 +114,8 @@ body {
     overflow: visible;
   }
 
-  .builder-layout > .form-panel,
-  .builder-layout > .preview-panel {
+  .builder-layout>.form-panel,
+  .builder-layout>.preview-panel {
     height: auto;
     min-height: 0;
   }
@@ -175,8 +175,8 @@ body {
 .paper-toggle {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .paper-label {
