@@ -40,10 +40,9 @@
       color: var(--text);
       margin: 0;
       overflow: hidden;
-      font-family: "DM Sans", sans-serif;
     }
 
-    /* ===== DESKTOP LAYOUT (Default) ===== */
+    /* Fix Layout */
     .builder-layout {
       display: grid;
       grid-template-columns: 380px 1fr;
@@ -58,7 +57,8 @@
       padding: 20px 16px 60px;
       background: var(--bg);
       border-right: 1px solid var(--border);
-      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
     }
 
     .preview-panel {
@@ -68,15 +68,9 @@
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      box-sizing: border-box;
-      position: relative;
     }
 
-    .mobile-tabs {
-      display: none;
-    }
-
-    /* ===== HEADER ===== */
+    /* Header */
     .header {
       background: var(--blue-dark) !important;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -97,7 +91,7 @@
       color: var(--accent-yellow) !important;
     }
 
-    /* ===== FORM INTRO ===== */
+    /* Form Intro */
     .form-intro h1 {
       color: var(--blue-dark);
       font-family: "DM Serif Display", serif;
@@ -154,7 +148,7 @@
       box-shadow: 0 0 0 3px rgba(22, 140, 66, 0.15);
     }
 
-    /* ===== SECTION CARDS ===== */
+    /* Sections */
     .section-card {
       background: #fff;
       border: 1px solid #E5E7EB;
@@ -168,7 +162,9 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      cursor: pointer;
+      cursor: default;
+      justify-content: flex-start !important;
+      text-align: left !important;
       padding: 12px 14px;
       user-select: none;
     }
@@ -210,10 +206,9 @@
     .section-body {
       padding: 4px 14px 14px;
       border-top: 1px solid var(--border);
-      display: none;
     }
 
-    /* ===== BUTTONS & FIELDS ===== */
+    /* Buttons & Fields */
     .btn-add {
       margin-top: 10px;
       width: 100%;
@@ -334,7 +329,7 @@
       border-color: #168C42;
     }
 
-    /* ===== TOOLBAR ===== */
+    /* Toolbar */
     .customize-bar {
       display: flex;
       align-items: center;
@@ -395,7 +390,7 @@
       min-width: 28px;
     }
 
-    /* ===== PREVIEW ===== */
+    /* Preview */
     .preview-wrap {
       width: 100%;
       padding: 0 16px 40px;
@@ -414,6 +409,7 @@
       border-radius: 8px;
     }
 
+    /* Multi-Page */
     .resume-page-wrapper {
       width: 794px;
       height: 1123px;
@@ -426,7 +422,7 @@
       clip-path: inset(0 0 0 0);
     }
 
-    /* ===== DRAG & DROP ===== */
+    /* Drag and Drop */
     .section-drag-handle,
     .entry-drag-handle,
     .custom-drag-handle {
@@ -452,7 +448,24 @@
       outline-offset: 3px;
     }
 
-    /* ===== CUSTOM SECTIONS & AI ===== */
+    .mv-btns {
+      display: none;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mv-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--blue-dark);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Custom Sections & AI */
     .custom-section-builder {
       background: var(--bg);
       border: 1.5px dashed var(--border);
@@ -525,7 +538,7 @@
       cursor: pointer;
     }
 
-    /* ===== MOBILE LAYOUT (Max Width: 900px) ===== */
+    /* Mobile */
     @media (max-width: 900px) {
       body {
         overflow: auto;
@@ -549,13 +562,11 @@
         padding: 16px 14px !important;
       }
 
-      /* Default: Show Form, Hide Preview */
       .preview-panel {
         display: none !important;
         padding: 0 !important;
       }
 
-      /* If body has .show-preview class: Hide Form, Show Preview */
       body.show-preview .form-panel {
         display: none !important;
       }
@@ -675,8 +686,6 @@
   </header>
 
   <div class="builder-layout">
-
-    <!-- LEFT PANEL: FORM -->
     <div class="form-panel" id="formPanel">
       <div class="form-intro">
         <h1>Build your resume</h1>
@@ -695,7 +704,6 @@
         </div>
       </div>
 
-      <!-- Section Cards -->
       <div class="section-card" id="sec-personal">
         <div class="section-header" onclick="toggleSection('sec-personal')">
           <button type="button" class="section-drag-handle" draggable="true" aria-label="Drag to reorder section"
@@ -708,17 +716,28 @@
         </div>
         <div class="section-body" id="body-sec-personal">
           <div class="field-grid">
-            <div class="field"><label>Full Name</label><input type="text" id="f-name" placeholder="e.g. Juan dela Cruz"
-                oninput="updatePreview()"></div>
-            <div class="field"><label>Job Title</label><input type="text" id="f-jobtitle"
-                placeholder="e.g. Web Developer" oninput="updatePreview()"></div>
-            <div class="field"><label>Location</label><input type="text" id="f-location"
-                placeholder="e.g. Manila, Philippines" oninput="updatePreview()"></div>
-            <div class="field"><label>Email</label><input type="email" id="f-email" placeholder="e.g. juan@email.com"
-                oninput="updatePreview()" onblur="validateEmail(this)"></div>
-            <div class="field"><label>Phone</label><input type="tel" id="f-phone" placeholder="e.g. 09123456789"
-                maxlength="11" inputmode="numeric"
-                oninput="this.value=this.value.replace(/\D/g,'').slice(0,11); updatePreview()"></div>
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="f-name" placeholder="e.g. Juan dela Cruz" oninput="updatePreview()">
+            </div>
+            <div class="field">
+              <label>Job Title</label>
+              <input type="text" id="f-jobtitle" placeholder="e.g. Web Developer" oninput="updatePreview()">
+            </div>
+            <div class="field">
+              <label>Location</label>
+              <input type="text" id="f-location" placeholder="e.g. Manila, Philippines" oninput="updatePreview()">
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="f-email" placeholder="e.g. juan@email.com" oninput="updatePreview()"
+                onblur="validateEmail(this)">
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" id="f-phone" placeholder="e.g. 09123456789" maxlength="11" inputmode="numeric"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,11); updatePreview()">
+            </div>
             <div class="field full">
               <label>Profile Photo <span class="hint">(optional)</span></label>
               <div class="photo-upload-wrap" id="photoUploadWrap" onclick="document.getElementById('f-photo').click()">
@@ -844,27 +863,34 @@
           <div class="field">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;">
               <label style="margin-bottom:0;">Brief summary about yourself</label>
-              <button class="btn-ai-assist" id="btnAiAssist" onclick="toggleAiPanel()"><span class="ai-sparkle">✦</span>
-                AI Assist</button>
+              <button class="btn-ai-assist" id="btnAiAssist" onclick="toggleAiPanel()">
+                <span class="ai-sparkle">✦</span> AI Assist
+              </button>
             </div>
 
+            <!-- AI ASSIST PANEL -->
             <div class="ai-assist-panel" id="aiAssistPanel" style="display:none;">
               <div class="ai-panel-header">
                 <span class="ai-panel-title">✦ AI Summary Generator</span>
                 <button class="ai-panel-close" onclick="toggleAiPanel()">✕</button>
               </div>
               <div class="ai-panel-body">
-                <p class="ai-panel-hint">Describe yourself or what you want — AI will read your filled-in job title,
-                  skills, and work experience automatically.</p>
+                <p class="ai-panel-hint">
+                  Describe yourself or what you want — AI will read your filled-in job title, skills, and work
+                  experience automatically.
+                </p>
                 <textarea id="aiPromptInput" class="ai-prompt-textarea" rows="3"
                   placeholder="e.g. Make it sound professional and confident. Focus on my frontend skills."
                   onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))runAiGenerate()"></textarea>
                 <div class="ai-panel-actions">
                   <span class="ai-shortcut-hint">Ctrl+Enter to generate</span>
-                  <button class="btn-ai-generate" id="btnGenerate" onclick="runAiGenerate()"><span
-                      id="generateBtnText">✦ Generate</span></button>
+                  <button class="btn-ai-generate" id="btnGenerate" onclick="runAiGenerate()">
+                    <span id="generateBtnText">✦ Generate</span>
+                  </button>
                 </div>
               </div>
+
+              <!-- RESULT AREA -->
               <div class="ai-result-area" id="aiResultArea" style="display:none;">
                 <div class="ai-result-label">Generated summary:</div>
                 <div class="ai-result-text" id="aiResultText"></div>
@@ -874,8 +900,13 @@
                   <button class="btn-ai-discard" onclick="discardAiResult()">✕ Discard</button>
                 </div>
               </div>
-              <div class="ai-error-area" id="aiErrorArea" style="display:none;"><span id="aiErrorText"></span></div>
+
+              <!-- ERROR AREA -->
+              <div class="ai-error-area" id="aiErrorArea" style="display:none;">
+                <span id="aiErrorText"></span>
+              </div>
             </div>
+            <!-- END AI ASSIST PANEL -->
 
             <textarea id="f-summary" rows="4"
               placeholder="e.g. A passionate web developer with 2 years of experience..."
@@ -908,14 +939,12 @@
         </div>
       </div>
 
-      <div class="form-actions" style="margin-top:20px;">
+      <div class="form-actions">
         <button class="btn-build" onclick="buildResume()">Build My Resume -></button>
       </div>
     </div>
 
-    <!-- RIGHT PANEL: PREVIEW -->
-    <div class="preview-panel" id="previewPanel">
-
+    <div class="preview-panel">
       <div class="customize-bar">
         <div class="customize-group">
           <label>Font</label>
@@ -927,6 +956,7 @@
             <option value="'Times New Roman', serif">Times New Roman</option>
           </select>
         </div>
+
         <div class="customize-group">
           <label>Align</label>
           <select id="textAlign" onchange="applyCustomizations()">
@@ -936,6 +966,7 @@
             <option value="justify">Justify</option>
           </select>
         </div>
+
         <div class="customize-group">
           <label>Spacing</label>
           <select id="lineSpacing" onchange="applyCustomizations()">
@@ -945,11 +976,13 @@
             <option value="1.8">Double (1.8)</option>
           </select>
         </div>
+
         <div class="customize-group">
           <label>Size</label>
           <input type="range" id="fontSize" min="9" max="15" value="12" step="1" oninput="applyCustomizations()">
           <span class="size-val" id="fontSizeVal">12px</span>
         </div>
+
         <div class="customize-group" id="accentColorGroup">
           <label>Color</label>
           <select id="colorPicker" onchange="handleColorChange(this)">
@@ -965,13 +998,14 @@
             style="font-size:11px;color:#6B7280;background:none;border:none;cursor:pointer;text-decoration:underline;">Reset</button>
         </div>
       </div>
-
+      <!-- MOVED INSIDE THE PREVIEW PANEL -->
       <div class="preview-label">Live Preview — <span id="templateLabel">Classic Sidebar</span></div>
-
       <div class="preview-wrap" style="width:100%;max-width:100%;">
         <div id="previewOuter" style="width:100%; position:relative;">
           <div id="previewResume"
             style="width:794px; min-height:1123px; height:auto; background:white; position:relative; overflow:visible; transform-origin:top left; font-size:13px;">
+
+            <!-- TEMPLATES 1-12: Empty containers. templateN.js's renderFromFormData draws into the active one. -->
             <div id="prev-t1" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
             <div id="prev-t2" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
             <div id="prev-t3" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
@@ -984,10 +1018,10 @@
             <div id="prev-t10" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
             <div id="prev-t11" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
             <div id="prev-t12" style="position:absolute;top:0;left:0;right:0;bottom:0;display:none;"></div>
+
           </div>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -999,6 +1033,7 @@
   </div>
 
   <style>
+    /* Same box rules the built resume gets from editor.js + styleN.css */
     #previewResume .rs-content {
       font-size: 16px;
       line-height: 1.45;
@@ -1010,8 +1045,11 @@
       padding: 0;
     }
   </style>
-
   <script>
+    // Hook for templateN.js. Each template file calls initResumeEditor({ templateNum, renderFromFormData, ... }).
+    // On this page we don't build an editor; we just capture the renderer so the live preview can use it.
+    // Only ONE template script is ever loaded per page, so the renderer is stored under a single slot
+    // (not keyed by cfg.templateNum). A wrong/missing templateNum inside templateN.js can no longer blank the preview.
     window.__previewRenderer = null
     window.__previewConfig = null
     window.__onRendererReady = null
