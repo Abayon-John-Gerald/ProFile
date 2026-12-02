@@ -6,19 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ProFile - Resume Builder</title>
   <link rel="stylesheet" href="home.css">
-
   <style id="profile-theme">
     :root {
       --blue-dark: #0B5D2A;
-      /* Deep Green */
       --blue-main: #168C42;
-      /* Mid Green */
       --blue-light: #E8F5E9;
-      /* Light Green tint */
-
       --accent-green: #2E7D32;
       --accent-yellow: #F9A825;
-      /* Gold/Yellow */
       --text: #1A1A18;
       --muted: #6B7280;
       --bg: #F3F4F6;
@@ -40,7 +34,7 @@
       max-width: 100%;
     }
 
-    /* header */
+    /* Header */
     .site-header {
       background: var(--blue-dark);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -122,7 +116,7 @@
       background: rgba(255, 255, 255, 0.2);
     }
 
-    /* hamburger */
+    /* Hamburger */
     .hamburger {
       display: none;
       width: 44px;
@@ -198,11 +192,11 @@
       margin: 8px 0;
     }
 
-    /* buttons */
+    /* Buttons */
     .btn-primary {
-      background: #168C42;
+      background: var(--blue-main);
       color: #fff;
-      border-color: #168C42;
+      border-color: var(--blue-main);
     }
 
     .btn-primary:hover {
@@ -212,8 +206,8 @@
 
     .btn-secondary {
       background: transparent;
-      color: #168C42;
-      border: 1.5px solid #168C42;
+      color: var(--blue-main);
+      border: 1.5px solid var(--blue-main);
     }
 
     .btn-secondary:hover {
@@ -221,7 +215,7 @@
     }
 
     .search-btn {
-      background: #168C42;
+      background: var(--blue-main);
       color: #fff;
     }
 
@@ -230,15 +224,15 @@
     }
 
     .search-wrap input:focus {
-      border-color: #168C42;
+      border-color: var(--blue-main);
       outline: none;
     }
 
-    /* text accents */
+    /* Text Accents */
     .hero-eyebrow,
     .section-kicker,
     .info-kicker {
-      color: #168C42;
+      color: var(--blue-main);
     }
 
     .section-title,
@@ -256,9 +250,9 @@
       color: var(--accent-yellow);
     }
 
-    /* template cards */
+    /* Template Cards */
     .template-card:hover {
-      border-color: #168C42;
+      border-color: var(--blue-main);
     }
 
     .template-tag.tag-free {
@@ -266,13 +260,13 @@
       color: #065F46;
     }
 
-    /* footer */
+    /* Footer */
     .site-footer {
       background: var(--blue-dark);
       color: rgba(255, 255, 255, 0.8);
     }
 
-    /* welcome modal */
+    /* Welcome Modal */
     #welcomeOverlay {
       overflow-y: auto;
     }
@@ -335,82 +329,68 @@
       }
     }
 
+    /* ---------- Phone ---------- */
     @media (max-width: 640px) {
-      .customize-bar {
-        grid-template-columns: 1fr;
-        /* 1 column on phones */
+      .hero h1 {
+        font-size: clamp(28px, 8vw, 36px);
+        line-height: 1.15;
       }
 
-      .customize-group {
-        justify-content: space-between;
-        /* Space out label and input */
+      .hero-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .hero-actions a {
         width: 100%;
+        text-align: center;
       }
-    }  
 
-
-      /* ---------- Phone ---------- */
-      @media (max-width: 640px) {
-        .hero h1 {
-          font-size: clamp(28px, 8vw, 36px);
-          line-height: 1.15;
-        }
-
-        .hero-actions {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .hero-actions a {
-          width: 100%;
-          text-align: center;
-        }
-
-        .hero-stats {
-          display: grid !important;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-        }
-
-        .hero-visual {
-          display: none;
-        }
-
-        .template-grid {
-          gap: 10px;
-        }
-
-        .search-wrap {
-          display: flex;
-          gap: 8px;
-        }
-
-        .search-wrap input {
-          min-width: 0;
-          flex: 1;
-          font-size: 16px;
-        }
-
-        .btn-primary,
-        .btn-secondary,
-        .btn-ghost,
-        .btn-reset,
-        .search-btn {
-          min-height: 44px;
-        }
-
-        .site-footer {
-          padding-left: 16px;
-          padding-right: 16px;
-          text-align: center;
-        }
-
-        .welcome-box {
-          padding: 24px 20px !important;
-          border-radius: 16px !important;
-        }
+      .hero-stats {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
       }
+
+      .hero-visual {
+        display: none;
+      }
+
+      .template-grid {
+        gap: 10px;
+      }
+
+      .search-wrap {
+        display: flex;
+        gap: 8px;
+      }
+
+      .search-wrap input {
+        min-width: 0;
+        flex: 1;
+        font-size: 16px;
+      }
+
+      .btn-primary,
+      .btn-secondary,
+      .btn-ghost,
+      .btn-reset,
+      .search-btn {
+        min-height: 44px;
+      }
+
+      .site-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+        text-align: center;
+      }
+
+      .welcome-box {
+        padding: 24px 20px !important;
+        border-radius: 16px !important;
+      }
+    }
   </style>
 </head>
 

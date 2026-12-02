@@ -8,12 +8,17 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap"
     rel="stylesheet">
   <style>
+    /* ===== THEME: Gordon College Green & Gold ===== */
     :root {
       --blue-dark: #0B5D2A;
+      /* Deep Green */
       --blue-main: #168C42;
+      /* Main Green */
       --blue-light: #E8F5E9;
+      /* Light Green tint */
       --accent-green: #2E7D32;
       --accent-yellow: #F9A825;
+      /* Gold */
       --text: #1A1A18;
       --muted: #6B7280;
       --bg: #F3F4F6;
@@ -290,7 +295,7 @@
     .filters select:focus,
     .filters input:focus {
       border-color: #168C42;
-      box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
+      box-shadow: 0 0 0 3px rgba(22, 140, 66, 0.15);
     }
 
     .filters-clear {
@@ -461,7 +466,7 @@
     .modal textarea:focus {
       outline: none;
       border-color: #168C42;
-      box-shadow: 0 0 0 3px rgba(30, 78, 156, 0.15);
+      box-shadow: 0 0 0 3px rgba(22, 140, 66, 0.15);
     }
 
     .modal-actions {
@@ -1137,6 +1142,7 @@
     function renderAdminPreview(root, renderer, data) {
       root.innerHTML = '';
 
+      // 1. Create a hidden source canvas to render the actual resume
       const sourceCanvas = document.createElement('div');
       sourceCanvas.style.cssText = `width: 794px; height: auto; min-height: 1123px; background: white; position: absolute; left: -9999px; top: 0; overflow: visible;`;
       document.body.appendChild(sourceCanvas);
@@ -1186,37 +1192,44 @@
         return el;
       }
 
+      // 2. Render the data
       renderer({ data, buildTextElement, buildHtmlElement, buildImageElement });
 
+      // 3. Measure height
       let contentHeight = 0;
       Array.from(captureDiv.children).forEach(child => {
         const bottom = child.offsetTop + child.offsetHeight;
         if (bottom > contentHeight) contentHeight = bottom;
       });
 
-      let pages = Math.max(1, Math.ceil(contentHeight / 1123));
+      const PAGE_H = 1123;
+      let pages = Math.max(1, Math.ceil(contentHeight / PAGE_H));
       if (pages > 5) pages = 5;
 
+      // 4. Build visual pages
       root.innerHTML = '';
-      root.style.cssText = `display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0;`;
+      root.style.cssText = `display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; background: #E5E7EB;`;
+
+      const scale = Math.min((window.innerWidth - 64) / 794, 1);
 
       for (let i = 0; i < pages; i++) {
         const pageWrapper = document.createElement('div');
-        pageWrapper.style.cssText = `width: 794px; height: 1123px; flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2); background: white; position: relative; overflow: hidden;`;
+        pageWrapper.style.cssText = `width: 794px; height: ${PAGE_H}px; flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2); background: white; position: relative; overflow: hidden; transform: scale(${scale}); transform-origin: top center;`;
 
         const clone = captureDiv.cloneNode(true);
         clone.style.display = 'block';
         clone.style.position = 'absolute';
-        clone.style.top = `-${i * 1123}px`;
+        clone.style.top = `-${i * PAGE_H}px`;
         clone.style.left = '0';
         clone.style.margin = '0';
 
-        // Stretch background
-        const bgEls = clone.querySelectorAll('[style*="height:1123px"]');
-        bgEls.forEach(bg => bg.style.height = contentHeight + 'px');
+        // Stretch template background
+        clone.querySelectorAll('[style*="height:1123px"]').forEach(bg => bg.style.height = contentHeight + 'px');
+        clone.querySelectorAll('[style*="height:100%"]').forEach(bg => bg.style.height = contentHeight + 'px');
 
         pageWrapper.appendChild(clone);
 
+        // Add 40px masks
         const maskTop = document.createElement('div');
         maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
         const maskBottom = document.createElement('div');
@@ -1225,16 +1238,13 @@
         pageWrapper.appendChild(maskTop);
         pageWrapper.appendChild(maskBottom);
 
+        // Compensate for the scale transform
+        pageWrapper.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
+
         root.appendChild(pageWrapper);
       }
 
-      const scale = Math.min((window.innerWidth - 64) / 794, (window.innerHeight - 150) / 1123, 1);
-      Array.from(root.children).forEach(page => {
-        page.style.transform = `scale(${scale})`;
-        page.style.transformOrigin = 'top center';
-        page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
-      });
-
+      // Cleanup
       document.body.removeChild(sourceCanvas);
     }
 
