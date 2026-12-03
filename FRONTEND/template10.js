@@ -603,7 +603,7 @@ initResumeEditor({
             html: `
                 <div style="
                     width:794px;
-                    height:132px;
+                    height:150px;
                     background:${accent};
                 "></div>
             `
@@ -617,9 +617,9 @@ initResumeEditor({
             buildImageElement({
                 src: data.photo,
                 left: 38,
-                top: 20,
-                width: 92,
-                height: 92,
+                top: 30,
+                width: 90,
+                height: 90,
                 borderRadius: '50%'
             });
         }
@@ -631,7 +631,7 @@ initResumeEditor({
         let header = `
             <div style="
                 padding:0 38px 0 0;
-                margin-top:29px;
+                margin-top:40px;
                 text-align:right;
                 box-sizing:border-box;
                 color:#FFFFFF;
@@ -677,7 +677,7 @@ initResumeEditor({
 
         buildHtmlElement({
             left: 0,
-            top: 132,
+            top: 150,
             width: 794,
             html: `
                 <div style="
@@ -740,7 +740,7 @@ initResumeEditor({
 
         buildHtmlElement({
             left: 0,
-            top: 132,
+            top: 150,
             width: 794,
             html: contactHTML
         });

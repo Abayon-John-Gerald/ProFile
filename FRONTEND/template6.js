@@ -9,7 +9,7 @@ initResumeEditor({
       15
     );
 
-    const accent = data.accentDark || '#0B132B';
+    const accent = data.accentDark || '#0B5D2A';
 
     const esc = v => String(v == null ? '' : v)
       .replace(/&/g, '&amp;')
@@ -489,7 +489,7 @@ initResumeEditor({
       ">
         <div style="
           text-align:right;
-          margin-top:36px;
+          margin-top:56px;
           margin-bottom:22px;
         ">
           <div style="

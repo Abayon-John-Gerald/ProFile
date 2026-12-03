@@ -819,8 +819,8 @@ initResumeEditor({
                 ${wrap}
             ">
                 <div style="
-                    margin-top:262px;
-                    margin-bottom:29px;
+                    margin-top:280px;
+                    margin-bottom:28px;
                     ${wrap}
                 ">
         `;

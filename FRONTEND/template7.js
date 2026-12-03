@@ -481,8 +481,8 @@ initResumeEditor({
                 src: data.photo,
                 left: 40,
                 top: 40,
-                width: 160,
-                height: 160,
+                width: 140,
+                height: 140,
                 borderRadius: '50%'
             });
         }

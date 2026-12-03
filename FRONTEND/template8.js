@@ -597,7 +597,7 @@ initResumeEditor({
         main += `
             <div style="
                 text-align:right;
-                margin-top:36px;
+                margin-top:56px;
                 margin-bottom:22px;
             ">
                 <div style="

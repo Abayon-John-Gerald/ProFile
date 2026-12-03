@@ -59,7 +59,7 @@ body {
 }
 
 .header-logo span {
-  color: #F9A825;
+    color: #F9A825 !important;
 }
 
 .header-right {

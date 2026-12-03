@@ -3,7 +3,7 @@ initResumeEditor({
     storageKey: 'profile_canvas_state_t5',
     renderFromFormData({ data, buildHtmlElement }) {
         const fontSize = Math.min(Math.max(parseFloat(data.fontSize) || 12, 9), 15)
-        const accent = data.accentDark || '#0B132B'
+        const accent = data.accentDark || '#0B5D2A'
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -12,7 +12,7 @@ initResumeEditor({
         const spacer = '<div style="height:8px;"></div>'
 
         // Fixed header and About Me area remain outside the movable section list.
-        let html = `<div style="width:794px;min-height:1123px;padding:30px 40px;box-sizing:border-box;font-family:'DM Serif Display',serif;color:#111;overflow:hidden;">`
+        let html = `<div style="width:794px;min-height:1123px;padding:70px 40px 40px;box-sizing:border-box;font-family:'DM Serif Display',serif;color:#111;overflow:hidden;">`
         html += `<div style="text-align:center;margin-bottom:12px;">`
         html += `<div style="font-family:'Playfair Display',serif;font-size:${fontSize * 2.4}px;font-weight:700;color:${accent};letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">${esc(data.name || 'Your Name')}</div>`
         html += `<div style="font-size:${fontSize + 3}px;color:#333;margin-bottom:10px;">${esc(data.jobtitle || 'Job Title')}</div>`

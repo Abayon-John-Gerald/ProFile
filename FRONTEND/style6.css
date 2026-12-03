@@ -49,7 +49,7 @@ body {
 }
 
 .header-logo span {
-  color: #F9A825;
+    color: #F9A825 !important;
 }
 
 .header-right {
@@ -259,5 +259,12 @@ body {
 
     .canvas-area {
         padding: 16px 8px 40px;
+    }
+}
+
+@media print,
+screen {
+    .canvas-area {
+        padding-top: 40px !important;
     }
 }
