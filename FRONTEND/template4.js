@@ -5,7 +5,7 @@ initResumeEditor({
   renderFromFormData({ data, buildHtmlElement }) {
     const fontSize = parseFloat(data.fontSize) || 12;
     const K = +(1.4 * fontSize / 12).toFixed(3);
-    const fs = n => +(n * K).toFixed(2);
+    const fs = n => +(n * K).toFixed(2);   // every small font goes through here so it follows the Size slider
     const Z = ``;;
 
     const accentDark = data.accentDark || localStorage.getItem('profile_accent_dark') || '#EDEAE3';

@@ -17,7 +17,7 @@ body {
 
 :root {
     --bg: #F3F4F6;
-    --accent: #0B132B;
+    --accent: #0B5D2A;
     --text: #1A1A18;
     --shadow: 0 2px 20px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
@@ -49,7 +49,7 @@ body {
 }
 
 .header-logo span {
-    color: #F9A825 !important;
+  color: #F9A825;
 }
 
 .header-right {
@@ -262,9 +262,50 @@ body {
     }
 }
 
-@media print,
-screen {
+/* ── LOGO (the pages use class="logo"; this file only had .header-logo) ── */
+.logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #F9A825;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+/* ── MOBILE HEADER (same as template 1) ── */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        height: auto;
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .header-right {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .header-right .btn-download,
+    .header-right .btn-ghost,
+    .header-right .btn-reset {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        min-height: 44px;
+        font-size: 13px;
+        padding: 8px;
+    }
+
     .canvas-area {
-        padding-top: 40px !important;
+        padding: 16px 8px 40px;
     }
 }

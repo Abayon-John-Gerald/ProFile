@@ -22,7 +22,6 @@
     const style = document.createElement('style')
     style.id = 'pf-notif-style'
     style.textContent = `
-      .pf-notif { margin-left: auto; }
       .pf-notif-wrap { position: relative; display: inline-flex; align-items: center; margin-right: 10px; vertical-align: middle; font-family: 'DM Sans', Arial, sans-serif; }
       .pf-notif-wrap.pf-floating { position: fixed; top: 14px; right: 16px; margin: 0; z-index: 9000; }
       .pf-notif-bell { position: relative; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: inherit; border: 1px solid rgba(120, 120, 120, 0.35); border-radius: 10px; cursor: pointer; padding: 0; }
@@ -51,6 +50,18 @@
       .pf-notif-dot { width: 8px; height: 8px; border-radius: 50%; background: #d64541; flex-shrink: 0; }
       .pf-notif-msg { font-size: 13px; line-height: 1.5; color: #4b5060; white-space: pre-wrap; overflow-wrap: anywhere; }
       .pf-notif-time { font-size: 11px; color: #9a978e; margin-top: 4px; }
+      @media (max-width: 640px) {
+        .pf-notif-wrap { position: static; }
+        .pf-notif-bell { width: 44px; height: 44px; }
+        /* full-width sheet under the header instead of a 360px box hanging off the bell (that clipped the text) */
+        .pf-notif-panel { position: fixed; left: 10px; right: 10px; top: 64px; width: auto; max-width: none; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); border-radius: 12px; }
+        .pf-notif-head { padding: 12px 14px; }
+        .pf-notif-markall { padding: 8px 10px; font-size: 13px; }
+        .pf-notif-item { padding: 12px 14px; gap: 10px; }
+        .pf-notif-title { font-size: 14px; flex-wrap: wrap; }
+        .pf-notif-msg { font-size: 14px; }
+        .pf-notif-wrap.pf-floating { top: 10px; right: 10px; position: fixed; }
+      }
     `
     document.head.appendChild(style)
   }
@@ -153,7 +164,16 @@
     isOpen = open
     els.panel.classList.toggle('open', open)
     els.bell.setAttribute('aria-expanded', open ? 'true' : 'false')
-    if (open) load()
+    if (open) {
+      // on phones the panel is a fixed full-width sheet: put it right under the bell / header
+      if (window.innerWidth <= 640) {
+        const r = els.bell.getBoundingClientRect()
+        els.panel.style.top = Math.max(8, Math.round(r.bottom + 8)) + 'px'
+      } else {
+        els.panel.style.top = ''
+      }
+      load()
+    }
   }
 
   /* ---------- mount ---------- */
@@ -184,7 +204,7 @@
 
     wrap.append(bell, panel)
 
-    const host = document.querySelector('.header-actions') || document.querySelector('.header-right');
+    const host = document.querySelector('.header-actions')
     if (host) {
       host.insertBefore(wrap, host.querySelector('.btn-reset') || null)
     } else {

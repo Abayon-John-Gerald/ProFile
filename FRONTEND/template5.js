@@ -7,12 +7,12 @@ initResumeEditor({
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-        const secHead = title => `<div style="background:${accent};border-radius:6px;color:white;font-size:${fontSize + 4}px;text-align:center;padding:5px 0;margin-bottom:10px;">${title}</div>`
+        const secHead = title => `<div style="background:${accent};border-radius:6px;color:white;font-size:${fontSize + 4}px;text-align:center;padding:5px 14px;box-sizing:border-box;margin-bottom:10px;">${title}</div>`
         const bar = 'border-left:2px solid #A0A0A0;padding-left:12px;'
         const spacer = '<div style="height:8px;"></div>'
 
         // Fixed header and About Me area remain outside the movable section list.
-        let html = `<div style="width:794px;min-height:1123px;padding:70px 40px 40px;box-sizing:border-box;font-family:'DM Serif Display',serif;color:#111;overflow:hidden;">`
+        let html = `<div style="width:794px;min-height:1123px;padding:30px 40px;box-sizing:border-box;font-family:'DM Serif Display',serif;color:#111;overflow:hidden;">`
         html += `<div style="text-align:center;margin-bottom:12px;">`
         html += `<div style="font-family:'Playfair Display',serif;font-size:${fontSize * 2.4}px;font-weight:700;color:${accent};letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;">${esc(data.name || 'Your Name')}</div>`
         html += `<div style="font-size:${fontSize + 3}px;color:#333;margin-bottom:10px;">${esc(data.jobtitle || 'Job Title')}</div>`

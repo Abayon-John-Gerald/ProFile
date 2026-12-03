@@ -1,4 +1,3 @@
-
 initResumeEditor({
   templateNum: 6,
   storageKey: 'profile_canvas_state_t6',
@@ -489,7 +488,7 @@ initResumeEditor({
       ">
         <div style="
           text-align:right;
-          margin-top:56px;
+          margin-top:36px;
           margin-bottom:22px;
         ">
           <div style="
