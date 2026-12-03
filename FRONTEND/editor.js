@@ -1,18 +1,3 @@
-/* =====================================================================
-   PFPaginate - shared page layout for the built resume (editor.js),
-   the live preview (form.html) and the admin review (admin.html).
-
-   What it does
-   1. layout():  walks the rendered resume and inserts invisible spacers so
-      no line, entry or heading is ever cut by a page edge. Every page has a
-      bottom margin (end of page) and every page after the first has a top
-      margin (header area), and nothing is placed inside them.
-   2. buildPages(): makes one fixed-size page per slice of the resume. The
-      template backgrounds (sidebars etc.) are stretched to the full height
-      of ALL pages, so they never depend on how much text a page holds.
-   Pages are counted from the real content, so deleting everything on page 2
-   removes page 2.
-   ===================================================================== */
 window.PFPaginate = (function () {
   var CANVAS_W = 794
   var PAPERS = { a4: { w: 794, h: 1123 }, letter: { w: 816, h: 1056 } }
@@ -45,7 +30,6 @@ window.PFPaginate = (function () {
     function isInline(el) { return cs(el).display.indexOf('inline') === 0 }
     function isMedia(el) { return /^(IMG|SVG|CANVAS|VIDEO)$/i.test(el.tagName) }
 
-    // Where must this box go? null = it already sits in a legal place.
     function dest(r) {
       var p = Math.floor((r.top + 0.5) / H)
       var limit = (p + 1) * H - B
@@ -54,7 +38,6 @@ window.PFPaginate = (function () {
       return null
     }
 
-    // Inserts a spacer (or nudges a top-level block) so `target` starts at y.
     function moveTo(target, y) {
       if (target.parentElement === root) {
         target.style.top = ((parseFloat(target.style.top) || 0) + (y - R(target).top)) + 'px'
@@ -74,14 +57,12 @@ window.PFPaginate = (function () {
 
     function push(el, d) {
       var target = el
-      // a cell of a row/grid moves together with its whole row/grid
       while (target.parentElement && target.parentElement !== root) {
         var pd = cs(target.parentElement)
         var row = pd.display.indexOf('grid') !== -1 || (pd.display.indexOf('flex') !== -1 && !/column/.test(pd.flexDirection))
         if (!row) break
         target = target.parentElement
       }
-      // keep a section heading together with the first entry below it
       var prev = target.previousElementSibling
       if (prev && !isSpacer(prev) && target.parentElement && prev === target.parentElement.firstElementChild && !isAbs(prev)) {
         var pr = R(prev), pp = Math.floor((pr.top + 0.5) / H)
@@ -90,7 +71,6 @@ window.PFPaginate = (function () {
       moveTo(target, d.y)
     }
 
-    // Splits a long paragraph at a line boundary. true = split made.
     function splitLeaf(el, limitY) {
       if (el.childNodes.length !== 1 || el.firstChild.nodeType !== 3) return false
       var tn = el.firstChild, txt = tn.nodeValue
@@ -162,14 +142,12 @@ window.PFPaginate = (function () {
       }
     }
 
-    // run: every top-level block is a container; its descendants are moved when they would cross a page edge
     Array.prototype.slice.call(root.children).forEach(function (top) {
       if (isSpacer(top)) return
       var c = top.firstElementChild
       while (c) { if (!isSpacer(c)) visit(c); c = c.nextElementSibling }
     })
 
-    // height of the real content (text / images only, so backgrounds and margins never create a blank page)
     var bottom = 0
     ;(function scan(el) {
       if (isSpacer(el)) return
@@ -183,7 +161,6 @@ window.PFPaginate = (function () {
     return out
   }
 
-  // Fills `host` with one wrapper per page (clones of `canvas`, shifted up by one page each).
   function buildPages(canvas, host, info, opts) {
     opts = opts || {}
     var paper = info.paper, s = info.scale, H = info.pageH
@@ -207,9 +184,6 @@ window.PFPaginate = (function () {
       clone.style.overflow = 'visible'
       clone.style.boxShadow = 'none'
       if (s !== 1) { clone.style.transformOrigin = '0 0'; clone.style.transform = 'scale(' + s + ')' }
-      // backgrounds (sidebars, bands) cover the full height of all pages, whatever the text amount
-      // Only blocks that already span (nearly) a full page are stretched; a header band that happens to say
-      // height:100% inside a 112px box must stay 112px.
       var SEL = '[style*="height:1123px"], [style*="height:100%"]'
       var srcBgs = canvas.querySelectorAll(SEL)
       Array.prototype.forEach.call(clone.querySelectorAll(SEL), function (bg, k) {
@@ -224,7 +198,6 @@ window.PFPaginate = (function () {
     }
   }
 
-  // On-screen only: dashed lines for the end-of-page and header areas. They are removed from print and PDF.
   function addGuides(w, info, i) {
     var paper = info.paper, s = info.scale
     function line(y, label, labelPos) {
@@ -243,7 +216,6 @@ window.PFPaginate = (function () {
     w.appendChild(tag)
   }
 
-  // Page HTML for the PDF server: no guides, no screen scaling, no shadows.
   function pdfPagesHTML(host) {
     var pages = Array.prototype.slice.call(host.querySelectorAll('.resume-page-wrapper'))
     return pages.map(function (p) {
@@ -254,7 +226,6 @@ window.PFPaginate = (function () {
     }).join('')
   }
 
-  // Shrinks the pages to the available width. Keeps the layout height correct (no gaps, no overlap).
   function fit(host, availWidth) {
     var pages = host.querySelectorAll('.resume-page-wrapper')
     if (!pages.length) return 1

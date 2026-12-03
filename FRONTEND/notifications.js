@@ -22,6 +22,7 @@
     const style = document.createElement('style')
     style.id = 'pf-notif-style'
     style.textContent = `
+      .pf-notif { margin-left: auto; }
       .pf-notif-wrap { position: relative; display: inline-flex; align-items: center; margin-right: 10px; vertical-align: middle; font-family: 'DM Sans', Arial, sans-serif; }
       .pf-notif-wrap.pf-floating { position: fixed; top: 14px; right: 16px; margin: 0; z-index: 9000; }
       .pf-notif-bell { position: relative; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: inherit; border: 1px solid rgba(120, 120, 120, 0.35); border-radius: 10px; cursor: pointer; padding: 0; }
@@ -183,7 +184,7 @@
 
     wrap.append(bell, panel)
 
-    const host = document.querySelector('.header-actions')
+    const host = document.querySelector('.header-actions') || document.querySelector('.header-right');
     if (host) {
       host.insertBefore(wrap, host.querySelector('.btn-reset') || null)
     } else {
