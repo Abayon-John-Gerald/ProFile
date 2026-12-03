@@ -608,8 +608,14 @@ app.post('/generate-pdf', requireAuth, pdfLimiter, async (req, res) => {
 ${cssMap[templateNum]}
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: ${pdfW}px; margin: 0; padding: 0; background: white; }
+@page { size: ${pdfW}px ${pdfH}px; margin: 0; }
 #resume { position: relative; top: 0; left: 0; box-shadow: none; min-height: ${pdfH}px; height: auto; overflow: visible; }
-#resume [style*="height:1123px"], #resume [style*="height:100%"] { height: 100% !important; min-height: 100% !important; }
+/* old single-canvas fallback only: the paged output below already has its backgrounds stretched to the right height */
+body > #resume [style*="height:1123px"], body > #resume [style*="height:100%"] { height: 100% !important; min-height: 100% !important; }
+.pdf-pages { width: ${pdfW}px; }
+.pdf-pages .resume-page-wrapper { margin: 0 !important; transform: none !important; box-shadow: none !important; break-after: page; page-break-after: always; break-inside: avoid; }
+.pdf-pages .resume-page-wrapper:last-child { break-after: auto; page-break-after: auto; }
+.pf-guide { display: none !important; }
 .drag-handle, .resize-grip { display: none !important; }
 .text.selected { outline: none !important; }
 .page-break-line { display: none !important; }

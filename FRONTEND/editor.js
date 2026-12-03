@@ -1,3 +1,276 @@
+/* =====================================================================
+   PFPaginate - shared page layout for the built resume (editor.js),
+   the live preview (form.html) and the admin review (admin.html).
+
+   What it does
+   1. layout():  walks the rendered resume and inserts invisible spacers so
+      no line, entry or heading is ever cut by a page edge. Every page has a
+      bottom margin (end of page) and every page after the first has a top
+      margin (header area), and nothing is placed inside them.
+   2. buildPages(): makes one fixed-size page per slice of the resume. The
+      template backgrounds (sidebars etc.) are stretched to the full height
+      of ALL pages, so they never depend on how much text a page holds.
+   Pages are counted from the real content, so deleting everything on page 2
+   removes page 2.
+   ===================================================================== */
+window.PFPaginate = (function () {
+  var CANVAS_W = 794
+  var PAPERS = { a4: { w: 794, h: 1123 }, letter: { w: 816, h: 1056 } }
+  var MARGIN_TOP = 44      // blank header area at the top of pages 2, 3, ...
+  var MARGIN_BOTTOM = 44   // blank area at the end of every page
+  var ATOMIC_MAX = 150     // blocks up to this tall are moved as one piece
+  var MAX_PAGES = 10
+
+  function geometry(paperKey) {
+    var paper = PAPERS[paperKey] || PAPERS.a4
+    var scale = paper.w / CANVAS_W
+    return { paper: paper, scale: scale, pageH: paper.h / scale }   // pageH is in canvas units
+  }
+
+  function layout(root, paperKey) {
+    var g = geometry(paperKey)
+    var H = g.pageH, T = MARGIN_TOP, B = MARGIN_BOTTOM
+    var out = { paper: g.paper, scale: g.scale, pageH: H, pages: 1, contentBottom: 0, marginTop: T, marginBottom: B }
+    if (!root || !root.isConnected || !root.getClientRects().length) return out
+
+    function cs(el) { return getComputedStyle(el) }
+    function baseTop() { return root.getBoundingClientRect().top }
+    function R(el) {
+      var r = el.getBoundingClientRect(), b = baseTop()
+      return { top: r.top - b, bottom: r.bottom - b, height: r.height }
+    }
+    function isSpacer(el) { return el.classList && el.classList.contains('pf-pg-spacer') }
+    function kids(el) { return Array.prototype.filter.call(el.children, function (c) { return !isSpacer(c) }) }
+    function isAbs(el) { var p = cs(el).position; return p === 'absolute' || p === 'fixed' }
+    function isInline(el) { return cs(el).display.indexOf('inline') === 0 }
+    function isMedia(el) { return /^(IMG|SVG|CANVAS|VIDEO)$/i.test(el.tagName) }
+
+    // Where must this box go? null = it already sits in a legal place.
+    function dest(r) {
+      var p = Math.floor((r.top + 0.5) / H)
+      var limit = (p + 1) * H - B
+      if (r.bottom > limit + 0.5) return { y: (p + 1) * H + T, kind: 'bottom', limit: limit }
+      if (p >= 1 && r.top < p * H + T - 0.5) return { y: p * H + T, kind: 'top', limit: limit }
+      return null
+    }
+
+    // Inserts a spacer (or nudges a top-level block) so `target` starts at y.
+    function moveTo(target, y) {
+      if (target.parentElement === root) {
+        target.style.top = ((parseFloat(target.style.top) || 0) + (y - R(target).top)) + 'px'
+        return
+      }
+      var sp = document.createElement('div')
+      sp.className = 'pf-pg-spacer'
+      sp.setAttribute('aria-hidden', 'true')
+      sp.style.cssText = 'display:block;height:0;margin:0;padding:0;border:0;flex:none;pointer-events:none;'
+      target.parentNode.insertBefore(sp, target)
+      for (var i = 0; i < 3; i++) {                 // margins can shift the result by a px or two: correct it
+        var diff = y - R(target).top
+        if (Math.abs(diff) < 0.5) break
+        sp.style.height = Math.max(0, (parseFloat(sp.style.height) || 0) + diff) + 'px'
+      }
+    }
+
+    function push(el, d) {
+      var target = el
+      // a cell of a row/grid moves together with its whole row/grid
+      while (target.parentElement && target.parentElement !== root) {
+        var pd = cs(target.parentElement)
+        var row = pd.display.indexOf('grid') !== -1 || (pd.display.indexOf('flex') !== -1 && !/column/.test(pd.flexDirection))
+        if (!row) break
+        target = target.parentElement
+      }
+      // keep a section heading together with the first entry below it
+      var prev = target.previousElementSibling
+      if (prev && !isSpacer(prev) && target.parentElement && prev === target.parentElement.firstElementChild && !isAbs(prev)) {
+        var pr = R(prev), pp = Math.floor((pr.top + 0.5) / H)
+        if (pr.height <= 46 && pr.top > pp * H + T + 60) target = prev
+      }
+      moveTo(target, d.y)
+    }
+
+    // Splits a long paragraph at a line boundary. true = split made.
+    function splitLeaf(el, limitY) {
+      if (el.childNodes.length !== 1 || el.firstChild.nodeType !== 3) return false
+      var tn = el.firstChild, txt = tn.nodeValue
+      var style = cs(el)
+      var lh = parseFloat(style.lineHeight)
+      if (!lh || isNaN(lh)) lh = (parseFloat(style.fontSize) || 12) * 1.2
+      var cand = [], re = /\s+/g, m
+      while ((m = re.exec(txt))) cand.push(m.index)
+      if (cand.length < 3) return false
+      var range = document.createRange()
+      function info(k) {
+        range.setStart(tn, 0); range.setEnd(tn, k)
+        var rects = Array.prototype.filter.call(range.getClientRects(), function (r) { return r.height > 0 })
+        if (!rects.length) return null
+        var base = baseTop(), bottom = -Infinity, tops = []
+        rects.forEach(function (r) {
+          bottom = Math.max(bottom, (r.top + r.bottom) / 2 + lh / 2)
+          tops.push(r.top)
+        })
+        tops.sort(function (a, b) { return a - b })
+        var lines = 1
+        for (var i = 1; i < tops.length; i++) if (tops[i] - tops[i - 1] > lh * 0.5) lines++
+        return { bottom: bottom - base, lines: lines }
+      }
+      var full = info(txt.length)
+      if (!full || full.lines < 4) return false
+      var maxLines = full.lines - 2                        // never leave a single line behind
+      var lo = 0, hi = cand.length - 1, best = -1
+      while (lo <= hi) {
+        var mid = (lo + hi) >> 1, inf = info(cand[mid])
+        if (inf && inf.bottom <= limitY + 0.5 && inf.lines <= maxLines) { best = mid; lo = mid + 1 } else hi = mid - 1
+      }
+      if (best < 0) return false
+      var bi = info(cand[best])
+      if (!bi || bi.lines < 2) return false                // never leave a single line on the old page
+      var first = txt.slice(0, cand[best]).replace(/\s+$/, '')
+      var rest = txt.slice(cand[best]).replace(/^\s+/, '')
+      if (!first || !rest) return false
+      var clone = el.cloneNode(false)
+      clone.textContent = rest
+      el.textContent = first
+      el.parentNode.insertBefore(clone, el.nextSibling)
+      return true
+    }
+
+    function visit(el) {
+      if (isSpacer(el) || isAbs(el)) return
+      for (var guard = 0; guard < 25; guard++) {
+        var r = R(el)
+        if (r.height < 0.5) return
+        var d = dest(r)
+        if (!d) return
+        var list = kids(el)
+        var leaf = list.length === 0 || list.some(isInline)
+        var fitsPage = r.height <= H - T - B
+
+        if (r.height <= ATOMIC_MAX) { push(el, d); return }                 // small block: move it whole
+
+        if (!leaf) {                                                         // big container: handle each child
+          var c = el.firstElementChild
+          while (c) { if (!isSpacer(c)) visit(c); c = c.nextElementSibling }
+          return
+        }
+        // big text block
+        if (d.kind === 'bottom' && el.parentElement !== root && splitLeaf(el, d.limit)) return           // clone follows and is visited next
+        if (!fitsPage && d.kind === 'bottom') return                         // nothing sensible left to do
+        push(el, d)
+        if (!fitsPage) return
+      }
+    }
+
+    // run: every top-level block is a container; its descendants are moved when they would cross a page edge
+    Array.prototype.slice.call(root.children).forEach(function (top) {
+      if (isSpacer(top)) return
+      var c = top.firstElementChild
+      while (c) { if (!isSpacer(c)) visit(c); c = c.nextElementSibling }
+    })
+
+    // height of the real content (text / images only, so backgrounds and margins never create a blank page)
+    var bottom = 0
+    ;(function scan(el) {
+      if (isSpacer(el)) return
+      var ownText = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && /\S/.test(n.nodeValue) })
+      if (ownText || isMedia(el)) { var r = R(el); if (r.height > 0) bottom = Math.max(bottom, r.bottom) }
+      if (isMedia(el)) return
+      kids(el).forEach(scan)
+    })(root)
+    out.contentBottom = bottom
+    out.pages = Math.min(MAX_PAGES, Math.max(1, Math.floor((bottom - 0.5) / H) + 1))
+    return out
+  }
+
+  // Fills `host` with one wrapper per page (clones of `canvas`, shifted up by one page each).
+  function buildPages(canvas, host, info, opts) {
+    opts = opts || {}
+    var paper = info.paper, s = info.scale, H = info.pageH
+    var totalH = info.pages * H
+    for (var i = 0; i < info.pages; i++) {
+      var w = document.createElement('div')
+      w.className = 'resume-page-wrapper'
+      w.setAttribute('data-page', String(i + 1))
+      w.style.cssText = 'width:' + paper.w + 'px;height:' + paper.h + 'px;margin-bottom:24px;flex-shrink:0;' +
+        'background:#fff;position:relative;overflow:hidden;transform-origin:top center;' +
+        (opts.flat ? '' : 'box-shadow:0 4px 20px rgba(0,0,0,0.15);')
+      var clone = canvas.cloneNode(true)
+      clone.style.display = 'block'
+      clone.style.position = 'absolute'
+      clone.style.left = '0'
+      clone.style.top = '-' + (i * paper.h) + 'px'
+      clone.style.margin = '0'
+      clone.style.width = CANVAS_W + 'px'
+      clone.style.height = 'auto'
+      clone.style.minHeight = '0'
+      clone.style.overflow = 'visible'
+      clone.style.boxShadow = 'none'
+      if (s !== 1) { clone.style.transformOrigin = '0 0'; clone.style.transform = 'scale(' + s + ')' }
+      // backgrounds (sidebars, bands) cover the full height of all pages, whatever the text amount
+      // Only blocks that already span (nearly) a full page are stretched; a header band that happens to say
+      // height:100% inside a 112px box must stay 112px.
+      var SEL = '[style*="height:1123px"], [style*="height:100%"]'
+      var srcBgs = canvas.querySelectorAll(SEL)
+      Array.prototype.forEach.call(clone.querySelectorAll(SEL), function (bg, k) {
+        if (/^(IMG|SVG|CANVAS)$/i.test(bg.tagName) || bg.closest('.img-element')) return
+        var src = srcBgs[k]
+        if (src && src.getBoundingClientRect().height < H * 0.85) return
+        bg.style.height = totalH + 'px'
+      })
+      w.appendChild(clone)
+      if (!opts.flat) addGuides(w, info, i)
+      host.appendChild(w)
+    }
+  }
+
+  // On-screen only: dashed lines for the end-of-page and header areas. They are removed from print and PDF.
+  function addGuides(w, info, i) {
+    var paper = info.paper, s = info.scale
+    function line(y, label, labelPos) {
+      var l = document.createElement('div')
+      l.className = 'pf-guide'
+      l.style.cssText = 'position:absolute;left:0;right:0;top:' + y + 'px;border-top:1px dashed rgba(100,116,139,0.55);pointer-events:none;z-index:9000;'
+      w.appendChild(l)
+    }
+    line((info.pageH - info.marginBottom) * s)
+    if (i > 0) line(info.marginTop * s)
+    var tag = document.createElement('div')
+    tag.className = 'pf-guide'
+    tag.textContent = 'Page ' + (i + 1) + ' of ' + info.pages
+    tag.style.cssText = 'position:absolute;left:0;right:0;bottom:' + (info.marginBottom * s / 2 - 7) + 'px;text-align:center;' +
+      "font:500 10px 'DM Sans',Arial,sans-serif;letter-spacing:0.06em;color:rgba(100,116,139,0.9);pointer-events:none;z-index:9000;"
+    w.appendChild(tag)
+  }
+
+  // Page HTML for the PDF server: no guides, no screen scaling, no shadows.
+  function pdfPagesHTML(host) {
+    var pages = Array.prototype.slice.call(host.querySelectorAll('.resume-page-wrapper'))
+    return pages.map(function (p) {
+      var c = p.cloneNode(true)
+      Array.prototype.forEach.call(c.querySelectorAll('.pf-guide'), function (n) { n.remove() })
+      c.style.transform = ''; c.style.margin = '0'; c.style.boxShadow = 'none'
+      return c.outerHTML
+    }).join('')
+  }
+
+  // Shrinks the pages to the available width. Keeps the layout height correct (no gaps, no overlap).
+  function fit(host, availWidth) {
+    var pages = host.querySelectorAll('.resume-page-wrapper')
+    if (!pages.length) return 1
+    var w = parseFloat(pages[0].style.width) || CANVAS_W
+    var scale = Math.min(1, availWidth / w)
+    Array.prototype.forEach.call(pages, function (p) {
+      var h = parseFloat(p.style.height) || 1123
+      p.style.transform = scale < 1 ? 'scale(' + scale + ')' : ''
+      p.style.marginBottom = (h * scale - h + 24) + 'px'
+    })
+    return scale
+  }
+
+  return { layout: layout, buildPages: buildPages, pdfPagesHTML: pdfPagesHTML, fit: fit, geometry: geometry, PAPERS: PAPERS, CANVAS_W: CANVAS_W }
+})()
+
 function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   const SERVER = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://profile-07v0.onrender.com'
   const PAPER_KEY = 'profile_paper_size'
@@ -55,56 +328,17 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   function updatePageBreaks(resumeEl) {
     const wrapper = document.querySelector('.canvas-area');
-    if (!wrapper) return;
+    if (!wrapper || !resumeEl) return;
 
-    // Cleanup old pages
+    // remove the old pages, show the raw canvas so it can be measured
     wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
+    resumeEl.style.display = 'block';
 
-    // Measure content height accurately
-    let contentHeight = 1123;
-    Array.from(resumeEl.children).forEach(child => {
-      if (child.classList.contains('page-break-line')) return;
-      if (child.style.display === 'none') return;
-      const top = parseFloat(child.style.top) || 0;
-      const bottom = top + child.offsetHeight;
-      if (bottom > contentHeight) contentHeight = bottom;
-    });
+    // 1) keep text from being cut by a page edge  2) one fixed-size page per slice, backgrounds stretched to all pages
+    const info = PFPaginate.layout(resumeEl, localStorage.getItem(PAPER_KEY) || 'a4');
+    PFPaginate.buildPages(resumeEl, wrapper, info);
 
-    const PAGE_H = 1123;
-    let pages = Math.max(1, Math.ceil(contentHeight / PAGE_H));
-    if (pages > 5) pages = 5;
-
-    resumeEl.style.display = 'none'; // Hide the raw canvas
-
-    for (let i = 0; i < pages; i++) {
-      const pageWrapper = document.createElement('div');
-      pageWrapper.className = 'resume-page-wrapper';
-      pageWrapper.style.cssText = `
-        width: 794px; height: ${PAGE_H}px; margin-bottom: 24px; 
-        flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        background: white; position: relative; overflow: hidden;
-        transform-origin: top center;
-      `;
-
-      const clone = resumeEl.cloneNode(true);
-      clone.style.display = 'block';
-      clone.style.position = 'absolute';
-      clone.style.top = `-${i * PAGE_H}px`;
-      clone.style.left = '0';
-      clone.style.margin = '0';
-
-      // STRETCH TEMPLATE BACKGROUNDS
-      // Forces fixed-height backgrounds (like sidebars) to span the full height of the multi-page document
-      clone.querySelectorAll('[style*="height:1123px"]').forEach(bg => {
-        bg.style.height = contentHeight + 'px';
-      });
-      clone.querySelectorAll('[style*="height:100%"]').forEach(bg => {
-        bg.style.height = contentHeight + 'px';
-      });
-
-      pageWrapper.appendChild(clone);
-      wrapper.appendChild(pageWrapper);
-    }
+    resumeEl.style.display = 'none'; // hide the raw canvas; the pages are what the person sees, prints and exports
 
     wrapper.style.background = '#E5E7EB';
     wrapper.style.padding = '24px 0';
@@ -116,14 +350,16 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   }
 
   function applyPaperSize(size) {
-    const s = PAPER_SIZES[size] || PAPER_SIZES.a4
+    const key = PAPER_SIZES[size] ? size : 'a4'
     const resume = document.getElementById('resume')
     if (!resume) return
-    resume.style.width = s.w + 'px'
-    resume.style.minHeight = s.h + 'px'
+    // The canvas is always drawn 794px wide (that is what the templates are designed for).
+    // Letter pages are made by scaling the finished pages, see PFPaginate.buildPages.
+    resume.style.width = PFPaginate.CANVAS_W + 'px'
+    resume.style.minHeight = PFPaginate.geometry(key).pageH + 'px'
     resume.style.height = 'auto'
     resume.style.overflow = 'visible'
-    localStorage.setItem(PAPER_KEY, size)
+    localStorage.setItem(PAPER_KEY, key)
     if (typeof scaleResumePreview === 'function') setTimeout(scaleResumePreview, 50);
   }
   window.applyPaperSize = applyPaperSize
@@ -168,6 +404,20 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover'
     img.style.borderRadius = opts.borderRadius ?? '0'; img.style.display = 'block'; img.draggable = false
     el.appendChild(img); resume.appendChild(el); return el
+  }
+
+  // Draws the resume from the data, then lays out the pages. Called again once web fonts have loaded,
+  // because a different font changes the text height and therefore where the pages break.
+  let lastData = null
+  function renderResume(data) {
+    lastData = data
+    const resumeEl = document.getElementById('resume')
+    resumeEl.querySelectorAll('.text').forEach(el => el.remove())
+    renderFromFormData({ data, buildTextElement, buildHtmlElement, buildImageElement })
+    updatePageBreaks(resumeEl)
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { if (lastData) renderResume(lastData) }).catch(() => { })
   }
 
   function loadFormData() {
@@ -219,8 +469,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
           child.querySelectorAll('.text').forEach(el => el.remove())
         }
       })
-      renderFromFormData({ data, buildTextElement, buildHtmlElement, buildImageElement })
-      updatePageBreaks(resumeEl)
+      renderResume(data)
       return true
     } catch (e) {
       console.warn('Could not load form data:', e)
@@ -234,9 +483,7 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     try {
       const data = JSON.parse(raw)
       applyPaperSize(data.paperSize || 'a4')
-      document.querySelectorAll('#resume .text').forEach(el => el.remove())
-      renderFromFormData({ data, buildTextElement, buildHtmlElement, buildImageElement })
-      updatePageBreaks(document.getElementById('resume'))
+      renderResume(data)
       return true
     } catch (e) { return false }
   }
@@ -272,9 +519,11 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
     const token = localStorage.getItem('profile_token')
     const key = getPdfKey()
 
-    const pageWrappers = Array.from(document.querySelectorAll('.canvas-area .resume-page-wrapper'));
-    const pdfHTML = pageWrappers.length
-      ? `<div class="pdf-pages">${pageWrappers.map(page => page.outerHTML).join('')}</div>`
+    // Clean copy of the pages: no on-screen scaling, margins, shadows or page guides (those broke the PDF on phones)
+    const canvasArea = document.querySelector('.canvas-area')
+    const pagesHtml = canvasArea ? PFPaginate.pdfPagesHTML(canvasArea) : ''
+    const pdfHTML = pagesHtml
+      ? `<div class="pdf-pages">${pagesHtml}</div>`
       : document.getElementById('resume').outerHTML;
 
     const options = {
@@ -314,39 +563,47 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
   }
 
   window.printResume = function () {
+    const sizeKey = localStorage.getItem(PAPER_KEY) || 'a4'
+    const paper = PAPER_SIZES[sizeKey] || PAPER_SIZES.a4
+    const old = document.getElementById('dynamic-print-style'); if (old) old.remove()
     const printStyle = document.createElement('style');
     printStyle.id = 'dynamic-print-style';
+    // Print the finished pages (every page, one per sheet), not the raw canvas.
     printStyle.innerHTML = `
       @media print {
-        @page { size: A4 portrait; margin: 0; }
-        html, body { width: 100% !important; margin: 0 !important; padding: 0 !important; background: white !important; overflow: visible !important; }
+        @page { size: ${paper.w}px ${paper.h}px; margin: 0; }
+        html, body { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: #fff !important; overflow: visible !important; height: auto !important; }
         body > *:not(.canvas-area) { display: none !important; }
-        
-        .canvas-area { 
-          display: block !important; 
+
+        .canvas-area {
+          display: block !important;
           position: static !important;
-          margin: 0 !important; 
-          padding: 0 !important; 
-          background: white !important; 
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #fff !important;
           height: auto !important;
+          min-height: 0 !important;
+          overflow: visible !important;
         }
-        
-        /* Hide the UI visual pages */
-        .resume-page-wrapper { display: none !important; }
-        
-        /* Show the raw canvas for natural printing */
-        #resume { 
-          display: block !important; 
-          position: relative !important; 
-          width: 794px !important; 
-          min-height: 1123px !important; 
-          height: auto !important; 
-          box-shadow: none !important; 
-          overflow: visible !important; 
+
+        .canvas-area > #resume { display: none !important; }
+
+        .canvas-area > .resume-page-wrapper {
+          display: block !important;
+          position: relative !important;
+          width: ${paper.w}px !important;
+          height: ${paper.h}px !important;
+          margin: 0 !important;
           transform: none !important;
+          box-shadow: none !important;
+          overflow: hidden !important;
+          break-after: page;
+          page-break-after: always;
+          break-inside: avoid;
         }
-        
-        .page-break-line { display: none !important; }
+        .canvas-area > .resume-page-wrapper:last-child { break-after: auto; page-break-after: auto; }
+
+        .pf-guide, .page-break-line { display: none !important; }
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       }
     `;
@@ -462,23 +719,16 @@ function initResumeEditor({ templateNum, storageKey, renderFromFormData }) {
 
   function scaleResumePreview() {
     const wrapper = document.querySelector('.canvas-area');
-    const pages = wrapper.querySelectorAll('.resume-page-wrapper');
-    if (!wrapper || !pages.length) return;
+    if (!wrapper) return;
 
     const wrapperStyle = window.getComputedStyle(wrapper);
     const paddingLeft = parseFloat(wrapperStyle.paddingLeft) || 0;
     const paddingRight = parseFloat(wrapperStyle.paddingRight) || 0;
-    const availableWidth = wrapper.clientWidth - paddingLeft - paddingRight;
+    let availableWidth = wrapper.clientWidth - paddingLeft - paddingRight;
+    if (window.innerWidth < 768) availableWidth = Math.min(availableWidth, window.innerWidth - 32);
 
-    let scale = availableWidth / 794;
-    if (scale > 1) scale = 1;
-    if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
-
-    pages.forEach(page => {
-      page.style.transform = `scale(${scale})`;
-      // Compensate for the space left behind by transform
-      page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
-    });
+    // Screen-only shrink to fit. The PDF and print copies never use this (see pdfPagesHTML / printResume).
+    PFPaginate.fit(wrapper, availableWidth);
   }
 
   window.addEventListener('resize', scaleResumePreview);

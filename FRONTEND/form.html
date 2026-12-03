@@ -1446,6 +1446,7 @@
       padding: 0;
     }
   </style>
+  <script src="editor.js"></script>
   <script>
     // Hook for templateN.js. Each template file calls initResumeEditor({ templateNum, renderFromFormData, ... }).
     // On this page we don't build an editor; we just capture the renderer so the live preview can use it.
@@ -1725,20 +1726,12 @@
        =================================================================== */
     function scalePreview() {
       const outer = document.getElementById('previewOuter');
-      const pages = outer.querySelectorAll('.resume-page-wrapper');
-      if (!outer || !pages.length) return;
-
+      if (!outer || !outer.parentElement) return;
       const parentWidth = outer.parentElement.clientWidth;
       if (!parentWidth) return;
-
-      const avail = parentWidth - 32;
-      let scale = avail > 0 ? Math.min(avail / 794, 1) : 1;
-      if (window.innerWidth < 768) scale = Math.min(scale, (window.innerWidth - 32) / 794);
-
-      pages.forEach(page => {
-        page.style.transform = `scale(${scale})`;
-        page.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
-      });
+      let avail = parentWidth - 32;
+      if (window.innerWidth < 768) avail = Math.min(avail, window.innerWidth - 32);
+      PFPaginate.fit(outer, avail);
     }
 
     function setPaper(size) {
@@ -1770,7 +1763,8 @@
         document.head.appendChild(styleTag)
       }
 
-      // FIX: Use !important to force the font size to override the template's inline hardcoded sizes
+      // Font family, alignment and spacing are forced like the built resume does. Font SIZES come from the template itself
+      // (so the name stays bigger than the body text, exactly like the built resume).
       let css = `
         #previewResume, #previewResume * { 
           font-family: ${font} !important; 
@@ -1782,12 +1776,8 @@
           line-height: ${spacing} !important;
         }
         #previewResume .rs-content { 
-          font-size: ${sizeNum}px !important; 
           overflow-wrap: anywhere; 
           word-break: break-word; 
-        }
-        #previewResume [style*="font-size"] {
-          font-size: ${sizeNum}px !important;
         }
       `
 
@@ -2708,6 +2698,7 @@
       window.addEventListener('orientationchange', () => setTimeout(scalePreview, 200))
       window.addEventListener('pagehide', () => { clearTimeout(saveTimer); saveDraft() })
       loadRendererScript()
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (initialised) updatePreview() }).catch(() => { })
 
       const serverData = await fetchServerResume()   // null when there is no ?id=, no token, or the request failed
       loadSavedForm(serverData)
@@ -2721,56 +2712,20 @@
       const activeRoot = document.getElementById('prev-t' + templateNum);
       if (!wrapper || !canvas || !activeRoot) return;
 
-      // Cleanup old pages
+      // remove the old pages, show the raw canvas so it can be measured
       wrapper.querySelectorAll('.resume-page-wrapper').forEach(el => el.remove());
       canvas.style.display = 'block';
 
-      // Measure content height accurately
-      let contentHeight = 1123;
-      Array.from(activeRoot.children).forEach(child => {
-        if (child.style.display === 'none') return;
-        const top = parseFloat(child.style.top) || 0;
-        const bottom = top + child.offsetHeight;
-        if (bottom > contentHeight) contentHeight = bottom;
-      });
-
-      const PAGE_H = 1123;
-      let pages = Math.max(1, Math.ceil(contentHeight / PAGE_H));
-      if (pages > 5) pages = 5;
-
-      for (let i = 0; i < pages; i++) {
-        const pageWrapper = document.createElement('div');
-        pageWrapper.className = 'resume-page-wrapper';
-        pageWrapper.style.cssText = `
-          width: 794px; height: ${PAGE_H}px; margin-bottom: 24px; 
-          flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-          background: white; position: relative; overflow: hidden;
-          transform-origin: top center;
-        `;
-
-        const clone = canvas.cloneNode(true);
-        clone.style.display = 'block';
-        clone.style.position = 'absolute';
-        clone.style.top = `-${i * PAGE_H}px`;
-        clone.style.left = '0';
-        clone.style.margin = '0';
-
-        // STRETCH TEMPLATE BACKGROUNDS
-        // Forces fixed-height backgrounds (like sidebars) to span the full height of the multi-page document
-        clone.querySelectorAll('[style*="height:1123px"]').forEach(bg => {
-          bg.style.height = contentHeight + 'px';
-        });
-        clone.querySelectorAll('[style*="height:100%"]').forEach(bg => {
-          bg.style.height = contentHeight + 'px';
-        });
-
-        pageWrapper.appendChild(clone);
-        wrapper.appendChild(pageWrapper);
-      }
+      // 1) no text is cut by a page edge (each page has an end-of-page and a header margin)
+      // 2) one fixed-size page per slice; sidebars/backgrounds fill every page whatever the text amount
+      // 3) page count follows the content: empty the 2nd page and it disappears
+      const info = PFPaginate.layout(activeRoot, paperSize);
+      PFPaginate.buildPages(canvas, wrapper, info);
 
       canvas.style.display = 'none';
       scalePreview();
     }
+
     initForm()
   </script>
 </body>

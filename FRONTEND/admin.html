@@ -1103,6 +1103,13 @@
         const tplNum = parseInt(resume.template_num, 10) || 1;
         const scriptId = 'tpl-script-' + tplNum;
 
+        // editor.js is loaded on this page now (for PFPaginate), so make sure the template script talks to this
+        // capture stub and never starts the student editor here.
+        window.__previewRenderer = null;
+        window.initResumeEditor = function (cfg) {
+          if (cfg && typeof cfg.renderFromFormData === 'function') window.__previewRenderer = cfg.renderFromFormData;
+        };
+
         // Ensure the template script is loaded
         if (!document.getElementById(scriptId)) {
           await new Promise((resolve, reject) => {
@@ -1142,15 +1149,39 @@
     function renderAdminPreview(root, renderer, data) {
       root.innerHTML = '';
 
-      // 1. Create a hidden source canvas to render the actual resume
+      // 1. Hidden source canvas: the resume is drawn here once, exactly like the student's built page
       const sourceCanvas = document.createElement('div');
-      sourceCanvas.style.cssText = `width: 794px; height: auto; min-height: 1123px; background: white; position: absolute; left: -9999px; top: 0; overflow: visible;`;
+      sourceCanvas.id = 'pf-admin-src';
+      sourceCanvas.style.cssText = 'width: 794px; height: auto; min-height: 1123px; background: white; position: absolute; left: -9999px; top: 0; overflow: visible;';
       document.body.appendChild(sourceCanvas);
 
       const captureDiv = document.createElement('div');
       captureDiv.id = 'resume';
       captureDiv.style.cssText = 'width: 794px; min-height: 1123px; height: auto; position: relative; overflow: visible;';
       sourceCanvas.appendChild(captureDiv);
+
+      // same font / alignment / spacing the student chose (the built resume applies these too)
+      const paperKey = (data && data.paperSize === 'letter') ? 'letter' : 'a4';
+      const chosenFont = (data && data.fontFamily) || "'DM Sans', sans-serif";
+      const fontName = chosenFont.replace(/'/g, '').split(',')[0].trim();
+      if (fontName && !['Times New Roman', 'Georgia', 'DM Sans'].includes(fontName) && !document.getElementById('pf-admin-font')) {
+        const link = document.createElement('link');
+        link.id = 'pf-admin-font';
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=' + fontName.replace(/ /g, '+') + ':wght@300;400;700&display=swap';
+        document.head.appendChild(link);
+      }
+      let styleTag = document.getElementById('pf-admin-style');
+      if (!styleTag) { styleTag = document.createElement('style'); styleTag.id = 'pf-admin-style'; document.head.appendChild(styleTag); }
+      const align = (data && data.textAlign) || 'left';
+      const spacing = (data && data.lineSpacing) || '1.45';
+      styleTag.textContent = `
+        #pf-admin-src #resume, #pf-admin-src #resume *, #viewerCanvas #resume, #viewerCanvas #resume * { font-family: ${chosenFont} !important; }
+        #pf-admin-src #resume .rs-content, #pf-admin-src #resume [style*="line-height"], #pf-admin-src #resume [style*="text-align"],
+        #viewerCanvas #resume .rs-content, #viewerCanvas #resume [style*="line-height"], #viewerCanvas #resume [style*="text-align"] {
+          text-align: ${align} !important; line-height: ${spacing} !important;
+        }
+      `;
 
       const px = v => (typeof v === 'number' ? v : parseInt(v) || 0);
 
@@ -1178,6 +1209,7 @@
 
       function buildImageElement(opts = {}) {
         const el = document.createElement('div');
+        el.className = 'img-element';
         el.style.position = 'absolute';
         el.style.left = (opts.left ?? 0) + 'px';
         el.style.top = (opts.top ?? 0) + 'px';
@@ -1192,60 +1224,22 @@
         return el;
       }
 
-      // 2. Render the data
-      renderer({ data, buildTextElement, buildHtmlElement, buildImageElement });
+      // 2. Draw the data
+      try {
+        renderer({ data, buildTextElement, buildHtmlElement, buildImageElement });
 
-      // 3. Measure height
-      let contentHeight = 0;
-      Array.from(captureDiv.children).forEach(child => {
-        const bottom = child.offsetTop + child.offsetHeight;
-        if (bottom > contentHeight) contentHeight = bottom;
-      });
+        // 3. Same page layout as the student's built resume: text is never cut, backgrounds fill every page.
+        //    (The old 40px white masks that hid the top and bottom of each page are gone.)
+        const info = PFPaginate.layout(captureDiv, paperKey);
 
-      const PAGE_H = 1123;
-      let pages = Math.max(1, Math.ceil(contentHeight / PAGE_H));
-      if (pages > 5) pages = 5;
-
-      // 4. Build visual pages
-      root.innerHTML = '';
-      root.style.cssText = `display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; background: #E5E7EB;`;
-
-      const scale = Math.min((window.innerWidth - 64) / 794, 1);
-
-      for (let i = 0; i < pages; i++) {
-        const pageWrapper = document.createElement('div');
-        pageWrapper.style.cssText = `width: 794px; height: ${PAGE_H}px; flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2); background: white; position: relative; overflow: hidden; transform: scale(${scale}); transform-origin: top center;`;
-
-        const clone = captureDiv.cloneNode(true);
-        clone.style.display = 'block';
-        clone.style.position = 'absolute';
-        clone.style.top = `-${i * PAGE_H}px`;
-        clone.style.left = '0';
-        clone.style.margin = '0';
-
-        // Stretch template background
-        clone.querySelectorAll('[style*="height:1123px"]').forEach(bg => bg.style.height = contentHeight + 'px');
-        clone.querySelectorAll('[style*="height:100%"]').forEach(bg => bg.style.height = contentHeight + 'px');
-
-        pageWrapper.appendChild(clone);
-
-        // Add 40px masks
-        const maskTop = document.createElement('div');
-        maskTop.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-        const maskBottom = document.createElement('div');
-        maskBottom.style.cssText = `position: absolute; bottom: 0; left: 0; width: 100%; height: 40px; background: white; z-index: 9999; pointer-events: none;`;
-
-        pageWrapper.appendChild(maskTop);
-        pageWrapper.appendChild(maskBottom);
-
-        // Compensate for the scale transform
-        pageWrapper.style.marginBottom = `${(1123 * scale) - 1123 + 24}px`;
-
-        root.appendChild(pageWrapper);
+        // 4. Visual pages
+        root.style.cssText = 'display: flex; flex-direction: column; align-items: center; padding: 24px 0; background: #E5E7EB;';
+        PFPaginate.buildPages(captureDiv, root, info);
+        const avail = Math.min(root.clientWidth || window.innerWidth, window.innerWidth) - 32;
+        PFPaginate.fit(root, avail);
+      } finally {
+        document.body.removeChild(sourceCanvas);
       }
-
-      // Cleanup
-      document.body.removeChild(sourceCanvas);
     }
 
     function closeViewer() {
@@ -1326,6 +1320,7 @@
     updateFilterCount()
     if (token && me && me.role === 'admin') loadResumes()
   </script>
+  <script src="editor.js"></script>
 </body>
 
 </html>
