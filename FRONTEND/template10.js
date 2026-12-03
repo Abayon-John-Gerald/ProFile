@@ -745,7 +745,7 @@ initResumeEditor({
             html: contactHTML
         });
 
-        // ==========================================
+                // ==========================================
         // BODY BACKGROUNDS
         // ==========================================
 
@@ -759,7 +759,7 @@ initResumeEditor({
                 <div style="
                     width:260px;
                     height:calc(1123px - ${bodyTop}px);
-                    background:${sidebarBg};
+                    background:#FFFFFF;
                 "></div>
             `
         });

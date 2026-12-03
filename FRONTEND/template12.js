@@ -12,7 +12,7 @@ initResumeEditor({
       15
     );
 
-    const accent = data.accentDark || '#4A3B32';
+    const accent = data.accentDark || '#0B5D2A';
     const accentLight = data.accentLight || '#9C826E';
 
     const text = '#342F2B';
@@ -114,7 +114,7 @@ initResumeEditor({
         width:100%;
         height:100%;
         box-sizing:border-box;
-        background:${accent};
+        background:data.accentDark;
         display:flex;
         flex-direction:column;
         justify-content:center;

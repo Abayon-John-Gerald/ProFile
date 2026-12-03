@@ -5,6 +5,7 @@ initResumeEditor({
   renderFromFormData({ data, buildHtmlElement }) {
     const fontSize = parseFloat(data.fontSize) || 12;
     const K = +(1.4 * fontSize / 12).toFixed(3);
+    const fs = n => +(n * K).toFixed(2);
     const Z = ``;;
 
     const accentDark = data.accentDark || localStorage.getItem('profile_accent_dark') || '#EDEAE3';
@@ -72,7 +73,7 @@ initResumeEditor({
 
       return `
         <div style="
-          font-size:7px;
+          font-size:${fs(7)}px;
           font-weight:700;
           color:${palette.label};
           letter-spacing:0.12em;
@@ -88,7 +89,7 @@ initResumeEditor({
 
     const mainHead = t => `
       <div style="
-        font-size:8px;
+        font-size:${fs(8)}px;
         font-weight:700;
         letter-spacing:0.1em;
         text-transform:uppercase;
@@ -127,7 +128,7 @@ initResumeEditor({
         <div style="${Z}">
           ${sideHead('Contact', true, contactColors)}
           <div style="
-            font-size:8px;
+            font-size:${fs(8)}px;
             color:${contactColors.text};
             line-height:1.7;
             overflow-wrap:anywhere;
@@ -148,7 +149,7 @@ initResumeEditor({
     if (eduList.length) {
       const items = eduList.map(e => `
         ${e.year ? `
-          <div style="font-size:7px;color:${eduColors.text};margin-bottom:1px;">
+          <div style="font-size:${fs(7)}px;color:${eduColors.text};margin-bottom:1px;">
             ${esc(e.year)}
           </div>` : ''}
 
@@ -169,7 +170,7 @@ initResumeEditor({
         <div style="${Z}">
           ${sideHead('Education', false, eduColors)}
           <div style="
-            font-size:8px;
+            font-size:${fs(8)}px;
             color:${eduColors.text};
             margin-bottom:8px;
           ">
@@ -206,7 +207,7 @@ initResumeEditor({
         <div style="${Z}">
           ${sideHead('Skills', true, skillColors)}
           <div style="
-            font-size:8px;
+            font-size:${fs(8)}px;
             color:${skillColors.text};
             line-height:1.6;
           ">
@@ -234,7 +235,7 @@ initResumeEditor({
           </span>
 
           ${l.level ? `
-            <span style="font-size:7px;color:${langColors.text};">
+            <span style="font-size:${fs(7)}px;color:${langColors.text};">
               (${esc(l.level)})
             </span>` : ''}
         </div>
@@ -244,7 +245,7 @@ initResumeEditor({
         <div style="${Z}">
           ${sideHead('Languages', true, langColors)}
           <div style="
-            font-size:8px;
+            font-size:${fs(8)}px;
             color:${langColors.text};
           ">
             ${items}
@@ -282,7 +283,7 @@ initResumeEditor({
 
           ${c.date ? `
             <div style="
-              font-size:7px;
+              font-size:${fs(7)}px;
               color:${certColors.text};
             ">
               ${esc(c.date)}
@@ -294,7 +295,7 @@ initResumeEditor({
         <div style="${Z}">
           ${sideHead('Certifications', true, certColors)}
           <div style="
-            font-size:8px;
+            font-size:${fs(8)}px;
             color:${certColors.text};
           ">
             ${items}
@@ -332,13 +333,13 @@ initResumeEditor({
               justify-content:space-between;
               align-items:baseline;
             ">
-              <b style="font-size:9px;color:#1A1A18;">
+              <b style="font-size:${fs(9)}px;color:#1A1A18;">
                 ${esc(j.title)}
               </b>
 
               ${j.duration ? `
                 <span style="
-                  font-size:7px;
+                  font-size:${fs(7)}px;
                   color:#7A776E;
                   white-space:nowrap;
                 ">
@@ -348,7 +349,7 @@ initResumeEditor({
 
             ${j.company ? `
               <div style="
-                font-size:8px;
+                font-size:${fs(8)}px;
                 color:#555;
                 font-style:italic;
                 margin-bottom:1px;
@@ -358,7 +359,7 @@ initResumeEditor({
 
             ${j.desc ? `
               <div style="
-                font-size:8px;
+                font-size:${fs(8)}px;
                 color:#444;
                 line-height:1.4;
               ">
@@ -371,7 +372,7 @@ initResumeEditor({
       sectionHtml['sec-work'] = `
         <div style="${Z}">
           ${mainHead('Work Experience')}
-          <div style="font-size:9px;color:#1A1A18;">
+          <div style="font-size:${fs(9)}px;color:#1A1A18;">
             ${items}
           </div>
         </div>`;
@@ -391,20 +392,20 @@ initResumeEditor({
           border-left:2.5px solid ${accentLight};
         ">
           ${a.year ? `
-            <div style="font-size:7px;color:#7A776E;">
+            <div style="font-size:${fs(7)}px;color:#7A776E;">
               ${esc(a.year)}
             </div>` : ''}
 
           <div style="
             font-weight:600;
-            font-size:8px;
+            font-size:${fs(8)}px;
             color:#1A1A18;
           ">
             ${esc(a.name)}
           </div>
 
           ${a.issuer ? `
-            <div style="font-size:7px;color:#555;">
+            <div style="font-size:${fs(7)}px;color:#555;">
               ${esc(a.issuer)}
             </div>` : ''}
         </div>
@@ -414,7 +415,7 @@ initResumeEditor({
         <div style="${Z}">
           ${mainHead('Awards &amp; Achievements')}
           <div style="
-            font-size:9px;
+            font-size:${fs(9)}px;
             color:#1A1A18;
             display:grid;
             grid-template-columns:1fr 1fr;
@@ -438,7 +439,7 @@ initResumeEditor({
       return `
         <div style="margin-top:10px;">
           <div style="
-            font-size:8px;
+            font-size:${fs(8)}px;
             font-weight:600;
             color:#2B3A2E;
             letter-spacing:0.12em;
@@ -452,7 +453,7 @@ initResumeEditor({
 
           ${items.map(i => `
             <div style="
-              font-size:8px;
+              font-size:${fs(8)}px;
               color:#555;
               margin-bottom:3px;
               line-height:1.5;
@@ -465,7 +466,7 @@ initResumeEditor({
 
     if (customs) {
       sectionHtml['sec-custom'] = `
-        <div style="margin-top:8px;font-size:9px;color:#1A1A18;${Z}">
+        <div style="margin-top:8px;font-size:${fs(9)}px;color:#1A1A18;${Z}">
           ${customs}
         </div>`;
     }
@@ -603,7 +604,7 @@ initResumeEditor({
         <div style="${Z}">
           ${mainHead('Profile')}
           <div style="
-            font-size:9px;
+            font-size:${fs(9)}px;
             color:#555;
             line-height:1.55;
             margin-bottom:8px;

@@ -444,8 +444,8 @@ initResumeEditor({
         // ==========================================
 
         buildHtmlElement({
-            left: 544,
-            top: 823,
+            left: 594,
+            top: 873,
             width: 400,
             html: `
                 <div style="
@@ -459,8 +459,8 @@ initResumeEditor({
         });
 
         buildHtmlElement({
-            left: -100,
-            top: -100,
+            left: -150,
+            top: -150,
             width: 300,
             html: `
                 <div style="
@@ -553,8 +553,8 @@ initResumeEditor({
             html: `
                 <div style="
                     width:794px;
-                    height:2px;
-                    background:#111;
+                    height:1px;
+                    background:#E5E7EB;
                 "></div>
             `
         });
