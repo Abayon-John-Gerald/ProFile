@@ -620,7 +620,7 @@ initResumeEditor({
             buildImageElement({
                 src: data.photo,
                 left: 50,
-                top: 42,
+                top: 60,
                 width: 160,
                 height: 160,
                 borderRadius: '16px'

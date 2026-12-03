@@ -3,7 +3,7 @@ initResumeEditor({
   templateNum: 12,
   storageKey: 'profile_canvas_state_t12',
 
-  renderFromFormData({ data, buildHtmlElement }) {
+  renderFromFormData({ data, buildHtmlElement, buildImageElement }) {
     const W = 794;
     const H = 1123;
 
@@ -114,7 +114,7 @@ initResumeEditor({
         width:100%;
         height:100%;
         box-sizing:border-box;
-        background:data.accentDark;
+        background:${accent};
         display:flex;
         flex-direction:column;
         justify-content:center;
@@ -148,6 +148,20 @@ initResumeEditor({
       </div>
       `
     );
+
+    // --------------------------------------------------
+    // PROFILE PHOTO
+    // --------------------------------------------------
+    if (data.photo) {
+      buildImageElement({
+        src: data.photo,
+        left: 30,
+        top: 16,
+        width: 80,
+        height: 80,
+        borderRadius: '50%'
+      });
+    }
 
     // --------------------------------------------------
     // CONTACT STRIP
