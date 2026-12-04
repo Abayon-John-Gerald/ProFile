@@ -454,9 +454,9 @@ initResumeEditor({
         });
 
         buildHtmlElement({
-            left: -40,
-            top: -40,
-            width: 300,
+            left: -30,
+            top: -30,
+            width: 280,
             html: `
                 <div style="
                     width:280px;
