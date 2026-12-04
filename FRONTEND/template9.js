@@ -1,4 +1,3 @@
-
 initResumeEditor({
     templateNum: 9,
     storageKey: 'profile_canvas_state_t9',
@@ -47,9 +46,9 @@ initResumeEditor({
 
         const validSections = new Set(defaultOrder);
 
-        const savedOrder = Array.isArray(data.sectionOrder)
-            ? data.sectionOrder
-            : [];
+        const savedOrder = Array.isArray(data.sectionOrder) ?
+            data.sectionOrder :
+            [];
 
         const orderedSections = [
             ...new Set(
@@ -201,16 +200,15 @@ initResumeEditor({
                             ${esc(l.name)}
                         </span>
 
-                        ${
-                            l.level
-                                ? `<span style="
+                        ${l.level
+                        ? `<span style="
                                     flex:0 1 auto;
                                     font-size:${fontSize}px;
                                     color:${mutedColor};
                                     ${wrapStyle}
                                 ">${esc(l.level)}</span>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -255,27 +253,25 @@ initResumeEditor({
                                 ${esc(e.school)}
                             </div>
 
-                            ${
-                                e.year
-                                    ? `<div style="
+                            ${e.year
+                        ? `<div style="
                                         flex:0 1 auto;
                                         font-size:${fontSize}px;
                                         color:${mutedColor};
                                         ${wrapStyle}
                                     ">${esc(e.year)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            e.course
-                                ? `<div style="
+                        ${e.course
+                        ? `<div style="
                                     font-size:${fontSize + 1}px;
                                     line-height:1.45;
                                     ${wrapStyle}
                                 ">${esc(e.course)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -320,29 +316,27 @@ initResumeEditor({
                                 ${esc(w.title)}
                             </div>
 
-                            ${
-                                w.duration
-                                    ? `<div style="
+                            ${w.duration
+                        ? `<div style="
                                         flex:0 1 auto;
                                         font-size:${fontSize}px;
                                         color:${mutedColor};
                                         ${wrapStyle}
                                     ">${esc(w.duration)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            w.company
-                                ? `<div style="
+                        ${w.company
+                        ? `<div style="
                                     font-size:${fontSize + 1}px;
                                     color:${accent};
                                     font-weight:600;
                                     margin-bottom:6px;
                                     ${wrapStyle}
                                 ">${esc(w.company)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                 `;
 
                 if (w.desc) {
@@ -421,27 +415,25 @@ initResumeEditor({
                                 ${esc(a.name)}
                             </div>
 
-                            ${
-                                a.issuer
-                                    ? `<div style="
+                            ${a.issuer
+                        ? `<div style="
                                         font-size:${fontSize}px;
                                         color:${mutedColor};
                                         margin-top:2px;
                                     ">${esc(a.issuer)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            a.year
-                                ? `<div style="
+                        ${a.year
+                        ? `<div style="
                                     flex:0 1 auto;
                                     font-size:${fontSize}px;
                                     color:${mutedColor};
                                     ${wrapStyle}
                                 ">${esc(a.year)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -485,28 +477,26 @@ initResumeEditor({
                                 ${esc(c.name)}
                             </div>
 
-                            ${
-                                c.date
-                                    ? `<div style="
+                            ${c.date
+                        ? `<div style="
                                         flex:0 1 auto;
                                         font-size:${fontSize}px;
                                         color:${mutedColor};
                                         ${wrapStyle}
                                     ">${esc(c.date)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            c.org
-                                ? `<div style="
+                        ${c.org
+                        ? `<div style="
                                     font-size:${fontSize}px;
                                     color:${mutedColor};
                                     margin-top:3px;
                                     ${wrapStyle}
                                 ">${esc(c.org)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -727,17 +717,16 @@ initResumeEditor({
                         ${esc(data.name)}
                     </div>
 
-                    ${
-                        data.jobtitle
-                            ? `<div style="
+                    ${data.jobtitle
+                ? `<div style="
                                 font-size:${fontSize + 3}px;
                                 line-height:1.4;
                                 color:${accent};
                                 font-weight:600;
                                 ${wrapStyle}
                             ">${esc(data.jobtitle)}</div>`
-                            : ''
-                    }
+                : ''
+            }
                 </div>
         `;
 

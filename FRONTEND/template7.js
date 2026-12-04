@@ -443,7 +443,7 @@ initResumeEditor({
             top: 803,
             width: 400,
             html: `
-                <div style="
+                <div class="decorative-circle" style="
                     width:400px;
                     height:400px;
                     background:${accent};
@@ -454,9 +454,9 @@ initResumeEditor({
         });
 
         buildHtmlElement({
-            left: -30,
-            top: -30,
-            width: 280,
+            left: 40,
+            top: 40,
+            width: 300,
             html: `
                 <div style="
                     width:280px;

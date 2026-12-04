@@ -1,4 +1,3 @@
-
 initResumeEditor({
     templateNum: 11,
     storageKey: 'profile_canvas_state_t11',
@@ -48,9 +47,9 @@ initResumeEditor({
 
         const validSections = new Set(defaultOrder);
 
-        const savedOrder = Array.isArray(data.sectionOrder)
-            ? data.sectionOrder
-            : [];
+        const savedOrder = Array.isArray(data.sectionOrder) ?
+            data.sectionOrder :
+            [];
 
         const order = [
             ...new Set(savedOrder.filter(id => validSections.has(id))),
@@ -209,27 +208,25 @@ initResumeEditor({
                                 ${esc(entry.school)}
                             </div>
 
-                            ${
-                                entry.year
-                                    ? `<div style="
+                            ${entry.year
+                        ? `<div style="
                                         font-size:${fontSize}px;
                                         color:${p.muted};
                                         ${wrap}
                                     ">${esc(entry.year)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            entry.course
-                                ? `<div style="
+                        ${entry.course
+                        ? `<div style="
                                     font-size:${fontSize + 1}px;
                                     color:${p.muted};
                                     line-height:1.45;
                                     ${wrap}
                                 ">${esc(entry.course)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -277,42 +274,38 @@ initResumeEditor({
                                 ${esc(entry.title)}
                             </div>
 
-                            ${
-                                entry.duration
-                                    ? `<div style="
+                            ${entry.duration
+                        ? `<div style="
                                         font-size:${fontSize}px;
                                         color:${p.muted};
                                         ${wrap}
                                     ">${esc(entry.duration)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            entry.company
-                                ? `<div style="
+                        ${entry.company
+                        ? `<div style="
                                     font-size:${fontSize + 1}px;
                                     font-weight:600;
                                     color:${isSide('sec-work') ? p.muted : accent};
                                     margin-bottom:6px;
                                     ${wrap}
                                 ">${esc(entry.company)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
 
-                        ${
-                            entry.desc
-                                ? `<div style="
+                        ${entry.desc
+                        ? `<div style="
                                     font-size:${fontSize + 1}px;
                                     line-height:1.5;
                                     color:${p.text};
                                     ${wrap}
                                 ">
-                                    ${
-                                        String(entry.desc)
-                                            .split('\n')
-                                            .filter(line => line.trim())
-                                            .map(line => `
+                                    ${String(entry.desc)
+                            .split('\n')
+                            .filter(line => line.trim())
+                            .map(line => `
                                                 <div style="
                                                     display:flex;
                                                     align-items:flex-start;
@@ -329,10 +322,10 @@ initResumeEditor({
                                                     </span>
                                                 </div>
                                             `).join('')
-                                    }
-                                </div>`
-                                : ''
                         }
+                                </div>`
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -372,15 +365,14 @@ initResumeEditor({
                             ${esc(entry.name)}
                         </span>
 
-                        ${
-                            entry.level
-                                ? `<span style="
+                        ${entry.level
+                        ? `<span style="
                                     font-size:${fontSize}px;
                                     color:${p.muted};
                                     ${wrap}
                                 ">${esc(entry.level)}</span>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -471,26 +463,24 @@ initResumeEditor({
                                 ${esc(entry.name)}
                             </div>
 
-                            ${
-                                entry.issuer
-                                    ? `<div style="
+                            ${entry.issuer
+                        ? `<div style="
                                         font-size:${fontSize}px;
                                         color:${p.muted};
                                         margin-top:3px;
                                     ">${esc(entry.issuer)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            entry.year
-                                ? `<div style="
+                        ${entry.year
+                        ? `<div style="
                                     font-size:${fontSize}px;
                                     color:${p.muted};
                                     ${wrap}
                                 ">${esc(entry.year)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -537,27 +527,25 @@ initResumeEditor({
                                 ${esc(entry.name)}
                             </div>
 
-                            ${
-                                entry.date
-                                    ? `<div style="
+                            ${entry.date
+                        ? `<div style="
                                         font-size:${fontSize}px;
                                         color:${p.muted};
                                         ${wrap}
                                     ">${esc(entry.date)}</div>`
-                                    : ''
-                            }
+                        : ''
+                    }
                         </div>
 
-                        ${
-                            entry.org
-                                ? `<div style="
+                        ${entry.org
+                        ? `<div style="
                                     font-size:${fontSize}px;
                                     color:${p.muted};
                                     margin-top:3px;
                                     ${wrap}
                                 ">${esc(entry.org)}</div>`
-                                : ''
-                        }
+                        : ''
+                    }
                     </div>
                 `;
             });
@@ -779,17 +767,16 @@ initResumeEditor({
                     ${esc(data.name)}
                 </div>
 
-                ${
-                    data.jobtitle
-                        ? `<div style="
+                ${data.jobtitle
+                ? `<div style="
                             font-size:${fontSize + 3}px;
                             color:${mutedColor};
                             letter-spacing:0.5px;
                             line-height:1.4;
                             ${wrap}
                         ">${esc(data.jobtitle)}</div>`
-                        : ''
-                }
+                : ''
+            }
             </div>
         `;
 

@@ -144,18 +144,20 @@ window.PFPaginate = (function () {
 
     Array.prototype.slice.call(root.children).forEach(function (top) {
       if (isSpacer(top)) return
+      // Ignore decorative circles that are meant to stay on page 1
+      if (top.querySelector('.decorative-circle')) return;
       var c = top.firstElementChild
       while (c) { if (!isSpacer(c)) visit(c); c = c.nextElementSibling }
     })
 
     var bottom = 0
-    ;(function scan(el) {
-      if (isSpacer(el)) return
-      var ownText = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && /\S/.test(n.nodeValue) })
-      if (ownText || isMedia(el)) { var r = R(el); if (r.height > 0) bottom = Math.max(bottom, r.bottom) }
-      if (isMedia(el)) return
-      kids(el).forEach(scan)
-    })(root)
+      ; (function scan(el) {
+        if (isSpacer(el)) return
+        var ownText = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && /\S/.test(n.nodeValue) })
+        if (ownText || isMedia(el)) { var r = R(el); if (r.height > 0) bottom = Math.max(bottom, r.bottom) }
+        if (isMedia(el)) return
+        kids(el).forEach(scan)
+      })(root)
     out.contentBottom = bottom
     out.pages = Math.min(MAX_PAGES, Math.max(1, Math.floor((bottom - 0.5) / H) + 1))
     return out
@@ -184,7 +186,7 @@ window.PFPaginate = (function () {
       clone.style.overflow = 'visible'
       clone.style.boxShadow = 'none'
       if (s !== 1) { clone.style.transformOrigin = '0 0'; clone.style.transform = 'scale(' + s + ')' }
-      var SEL = '[style*="height:1123px"], [style*="height:100%"]'
+      var SEL = '[style*="height:1123px"], [style*="height:100%"], [style*="min-height:1123px"]'
       var srcBgs = canvas.querySelectorAll(SEL)
       Array.prototype.forEach.call(clone.querySelectorAll(SEL), function (bg, k) {
         if (/^(IMG|SVG|CANVAS)$/i.test(bg.tagName) || bg.closest('.img-element')) return
