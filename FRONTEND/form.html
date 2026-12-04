@@ -70,6 +70,16 @@
       flex-direction: column;
     }
 
+    #previewResume .text {
+      overflow: hidden !important;
+      max-height: 100% !important;
+    }
+
+    .page-number,
+    .page-indicator {
+      display: none !important;
+    }
+
     /* Header */
     .header {
       background: var(--blue-dark) !important;
@@ -422,6 +432,12 @@
       clip-path: inset(0 0 0 0);
     }
 
+    .resume-page-wrapper .text,
+    .resume-page-wrapper .rs-content {
+      overflow: hidden !important;
+      max-height: 100% !important;
+    }
+
     /* Drag and Drop */
     .section-drag-handle,
     .entry-drag-handle,
@@ -675,6 +691,7 @@
         max-width: 100%;
       }
     }
+
     /* Clear all */
     .btn-clear-all {
       font-family: inherit;
@@ -1045,10 +1062,21 @@
     }
 
     @keyframes aiDots {
-      0% { content: ''; }
-      25% { content: '.'; }
-      50% { content: '..'; }
-      75% { content: '...'; }
+      0% {
+        content: '';
+      }
+
+      25% {
+        content: '.';
+      }
+
+      50% {
+        content: '..';
+      }
+
+      75% {
+        content: '...';
+      }
     }
 
     /* Preview error message */
@@ -1075,7 +1103,6 @@
         display: none;
       }
     }
-     
   </style>
 </head>
 
