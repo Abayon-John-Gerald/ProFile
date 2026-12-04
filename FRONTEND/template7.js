@@ -439,23 +439,8 @@ initResumeEditor({
         // ==========================================
 
         buildHtmlElement({
-            left: 514,
-            top: 803,
-            width: 400,
-            html: `
-                <div class="decorative-circle" style="
-                    width:400px;
-                    height:400px;
-                    background:${accent};
-                    border-radius:50%;
-                    opacity:0.9;
-                "></div>
-            `
-        });
-
-        buildHtmlElement({
-            left: 40,
-            top: 40,
+            left: -20,
+            top: 0,
             width: 300,
             html: `
                 <div style="
