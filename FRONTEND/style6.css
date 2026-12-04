@@ -49,7 +49,7 @@ body {
 }
 
 .header-logo span {
-  color: #F9A825;
+    color: #F9A825;
 }
 
 .header-right {
@@ -262,7 +262,9 @@ body {
     }
 }
 
+
 /* ── LOGO (the pages use class="logo"; this file only had .header-logo) ── */
+
 .logo {
     font-family: 'DM Serif Display', serif;
     font-size: 22px;
@@ -278,7 +280,9 @@ body {
     overflow-x: hidden;
 }
 
+
 /* ── MOBILE HEADER (same as template 1) ── */
+
 @media (max-width: 768px) {
     .header {
         flex-direction: column;

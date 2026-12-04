@@ -1,4 +1,3 @@
-
 initResumeEditor({
     templateNum: 8,
     storageKey: 'profile_canvas_state_t8',
@@ -41,9 +40,9 @@ initResumeEditor({
             'sec-custom'
         ];
 
-        const savedOrder = Array.isArray(data.sectionOrder)
-            ? data.sectionOrder
-            : [];
+        const savedOrder = Array.isArray(data.sectionOrder) ?
+            data.sectionOrder :
+            [];
 
         const orderedSections = [
             ...new Set(
@@ -213,14 +212,13 @@ initResumeEditor({
                         ">
                             <span>${esc(l.name)}</span>
 
-                            ${
-                                l.level
-                                    ? `<span style="
+                            ${l.level
+                            ? `<span style="
                                         font-size:${fontSize}px;
                                         opacity:0.85;
                                     ">(${esc(l.level)})</span>`
-                                    : ''
-                            }
+                            : ''
+                        }
                         </div>
                     `;
                 });
@@ -258,27 +256,25 @@ initResumeEditor({
                                 ${esc(c.name)}
                             </div>
 
-                            ${
-                                c.org
-                                    ? `<div style="
+                            ${c.org
+                            ? `<div style="
                                         font-size:${fontSize}px;
                                         opacity:0.9;
                                     ">
                                         ${esc(c.org)}
                                     </div>`
-                                    : ''
-                            }
+                            : ''
+                        }
 
-                            ${
-                                c.date
-                                    ? `<div style="
+                            ${c.date
+                            ? `<div style="
                                         font-size:${fontSize}px;
                                         opacity:0.9;
                                     ">
                                         ${esc(c.date)}
                                     </div>`
-                                    : ''
-                            }
+                            : ''
+                        }
                         </div>
                     `;
                 });
@@ -322,13 +318,12 @@ initResumeEditor({
                                 </span>
                             </div>
 
-                            ${
-                                e.course
-                                    ? `<div style="font-size:${fontSize + 1}px;">
+                            ${e.course
+                            ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(e.course)}
                                     </div>`
-                                    : ''
-                            }
+                            : ''
+                        }
                         </div>
                     `;
                 });
@@ -439,14 +434,13 @@ initResumeEditor({
                             <span>
                                 ${esc(a.name)}
 
-                                ${
-                                    a.issuer
-                                        ? '<br><span style="font-size:' +
-                                          fontSize + 'px;">' +
-                                          esc(a.issuer) +
-                                          '</span>'
-                                        : ''
-                                }
+                                ${a.issuer
+                            ? '<br><span style="font-size:' +
+                            fontSize + 'px;">' +
+                            esc(a.issuer) +
+                            '</span>'
+                            : ''
+                        }
                             </span>
 
                             <span style="white-space:nowrap;">

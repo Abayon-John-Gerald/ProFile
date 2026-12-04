@@ -200,7 +200,7 @@ initResumeEditor({
     };
 
     /* SECTION ORDER + COLUMNS */
-    const defaultOrder = ['sec-personal','sec-work','sec-edu','sec-cert','sec-awards','sec-languages','sec-skills','sec-custom'];
+    const defaultOrder = ['sec-personal', 'sec-work', 'sec-edu', 'sec-cert', 'sec-awards', 'sec-languages', 'sec-skills', 'sec-custom'];
     const defaultColumns = {
       'sec-personal': 'side', 'sec-work': 'main', 'sec-edu': 'side', 'sec-cert': 'main',
       'sec-awards': 'main', 'sec-languages': 'side', 'sec-skills': 'side', 'sec-custom': 'main'

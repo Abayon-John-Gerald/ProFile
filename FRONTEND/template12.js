@@ -1,4 +1,3 @@
-
 initResumeEditor({
   templateNum: 12,
   storageKey: 'profile_canvas_state_t12',
@@ -54,6 +53,7 @@ initResumeEditor({
       const str = String(value || '');
       if (!str.trim()) return size * lineHeight;
 
+      // Better estimation: count characters and account for word wrapping
       const charsPerLine = Math.max(15, Math.floor(width / (size * 0.53)));
       const lines = str.split('\n').reduce((total, part) => {
         return total + Math.max(1, Math.ceil(part.length / charsPerLine));
@@ -75,9 +75,8 @@ initResumeEditor({
     const validSections = new Set(defaultOrder);
 
     const order = (() => {
-      const supplied = Array.isArray(data.sectionOrder)
-        ? data.sectionOrder.filter(id => validSections.has(id))
-        : [];
+      const supplied = Array.isArray(data.sectionOrder) ?
+        data.sectionOrder.filter(id => validSections.has(id)) : [];
 
       return [
         ...new Set([...supplied, ...defaultOrder])
@@ -231,8 +230,7 @@ initResumeEditor({
     let cursor = contactTop + contactHeight + 12;
 
     if (String(data.summary || '').trim()) {
-      const summaryHeight =
-        estimateTextHeight(data.summary, CONTENT_W - 44, fontSize, 1.55) + 42;
+      const summaryHeight = estimateTextHeight(data.summary, CONTENT_W - 44, fontSize, 1.55) + 60;
 
       add(
         CONTENT_X,

@@ -39,9 +39,9 @@ initResumeEditor({
       'sec-custom'
     ];
 
-    const savedOrder = Array.isArray(data.sectionOrder)
-      ? data.sectionOrder
-      : [];
+    const savedOrder = Array.isArray(data.sectionOrder) ?
+      data.sectionOrder :
+      [];
 
     // Preserve the user's order while removing invalid IDs
     // and duplicates. Append any missing sections.
@@ -127,13 +127,12 @@ initResumeEditor({
               margin-bottom:6px;
             ">
               <span>${esc(l.name)}</span>
-              ${
-                l.level
-                  ? `<span style="font-size:${fontSize - 1}px;opacity:0.8;">
+              ${l.level
+              ? `<span style="font-size:${fontSize - 1}px;opacity:0.8;">
                       (${esc(l.level)})
                     </span>`
-                  : ''
-              }
+              : ''
+            }
             </div>
           `;
         });
@@ -205,13 +204,12 @@ initResumeEditor({
                 <span style="opacity:0.8;">${esc(e.year)}</span>
               </div>
 
-              ${
-                e.course
-                  ? `<div style="font-size:${fontSize + 1}px;">
+              ${e.course
+              ? `<div style="font-size:${fontSize + 1}px;">
                       ${esc(e.course)}
                     </div>`
-                  : ''
-              }
+              : ''
+            }
             </div>
           `;
         });
@@ -303,14 +301,13 @@ initResumeEditor({
             ">
               <span>
                 ${esc(a.name)}
-                ${
-                  a.issuer
-                    ? '<br><span style="font-size:' +
-                      fontSize + 'px;">' +
-                      esc(a.issuer) +
-                      '</span>'
-                    : ''
-                }
+                ${a.issuer
+              ? '<br><span style="font-size:' +
+              fontSize + 'px;">' +
+              esc(a.issuer) +
+              '</span>'
+              : ''
+            }
               </span>
 
               <span style="opacity:0.8;">
@@ -346,21 +343,19 @@ initResumeEditor({
                 ${esc(c.name)}
               </div>
 
-              ${
-                c.org
-                  ? `<div style="font-size:${fontSize + 1}px;">
+              ${c.org
+              ? `<div style="font-size:${fontSize + 1}px;">
                       ${esc(c.org)}
                     </div>`
-                  : ''
-              }
+              : ''
+            }
 
-              ${
-                c.date
-                  ? `<div style="font-size:${fontSize + 1}px;">
+              ${c.date
+              ? `<div style="font-size:${fontSize + 1}px;">
                       ${esc(c.date)}
                     </div>`
-                  : ''
-              }
+              : ''
+            }
             </div>
           `;
         });
