@@ -554,6 +554,10 @@
       cursor: pointer;
     }
 
+    .mobile-tabs {
+      display: none;
+    }
+
     /* Mobile */
     @media (max-width: 900px) {
       body {
@@ -1398,10 +1402,10 @@
         <div class="customize-group">
           <label>Spacing</label>
           <select id="lineSpacing" onchange="applyCustomizations()">
-            <option value="1.2">Tight (1.2)</option>
-            <option value="1.45" selected>Normal (1.45)</option>
-            <option value="1.6">Loose (1.6)</option>
-            <option value="1.8">Double (1.8)</option>
+            <option value="1.2">Tight</option>
+            <option value="1.45" selected>Normal</option>
+            <option value="1.6">Loose</option>
+            <option value="1.8">Double</option>
           </select>
         </div>
 
@@ -1414,7 +1418,7 @@
         <div class="customize-group" id="accentColorGroup">
           <label>Color</label>
           <select id="colorPicker" onchange="handleColorChange(this)">
-            <option value="#0B5D2A|#F9A825">Gordon College (Green/Gold)</option>
+            <option value="#0B5D2A|#F9A825">Green / Gold</option>
             <option value="#2C2C2C|#8FB89A">Charcoal / Sage</option>
             <option value="#1B3A5C|#7EB5D6">Navy / Blue</option>
             <option value="#4A2040|#C48AB0">Plum / Pink</option>
