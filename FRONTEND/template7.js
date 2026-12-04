@@ -190,14 +190,13 @@ initResumeEditor({
                         ">
                             <span>${esc(l.name)}</span>
 
-                            ${
-                                l.level
-                                    ? `<span style="
+                            ${l.level
+                            ? `<span style="
                                         font-size:${fontSize}px;
                                         opacity:0.8;
                                     ">(${esc(l.level)})</span>`
-                                    : ''
-                            }
+                            : ''
+                        }
                         </div>
                     `;
                 });
@@ -232,13 +231,12 @@ initResumeEditor({
                                 </span>
                             </div>
 
-                            ${
-                                e.course
-                                    ? `<div style="font-size:${fontSize + 1}px;">
+                            ${e.course
+                            ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(e.course)}
                                     </div>`
-                                    : ''
-                            }
+                            : ''
+                        }
                         </div>
                     `;
                 });
@@ -339,14 +337,13 @@ initResumeEditor({
                             <span>
                                 ${esc(a.name)}
 
-                                ${
-                                    a.issuer
-                                        ? '<br><span style="font-size:' +
-                                          fontSize + 'px;">' +
-                                          esc(a.issuer) +
-                                          '</span>'
-                                        : ''
-                                }
+                                ${a.issuer
+                            ? '<br><span style="font-size:' +
+                            fontSize + 'px;">' +
+                            esc(a.issuer) +
+                            '</span>'
+                            : ''
+                        }
                             </span>
 
                             <span style="opacity:0.8;">
@@ -385,21 +382,19 @@ initResumeEditor({
                                 ${esc(c.name)}
                             </div>
 
-                            ${
-                                c.org
-                                    ? `<div style="font-size:${fontSize + 1}px;">
+                            ${c.org
+                            ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(c.org)}
                                     </div>`
-                                    : ''
-                            }
+                            : ''
+                        }
 
-                            ${
-                                c.date
-                                    ? `<div style="font-size:${fontSize + 1}px;">
+                            ${c.date
+                            ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(c.date)}
                                     </div>`
-                                    : ''
-                            }
+                            : ''
+                        }
                         </div>
                     `;
                 });
@@ -444,8 +439,8 @@ initResumeEditor({
         // ==========================================
 
         buildHtmlElement({
-            left: 594,
-            top: 873,
+            left: 514,
+            top: 803,
             width: 400,
             html: `
                 <div style="
@@ -459,13 +454,13 @@ initResumeEditor({
         });
 
         buildHtmlElement({
-            left: -150,
-            top: -150,
+            left: -40,
+            top: -40,
             width: 300,
             html: `
                 <div style="
-                    width:300px;
-                    height:300px;
+                    width:280px;
+                    height:280px;
                     background:${accent};
                     border-radius:50%;
                 "></div>
@@ -481,13 +476,13 @@ initResumeEditor({
                 src: data.photo,
                 left: 40,
                 top: 40,
-                width: 140,
-                height: 140,
+                width: 160,
+                height: 160,
                 borderRadius: '50%'
             });
         }
 
-                // ==========================================
+        // ==========================================
         // FIXED NAME, JOB TITLE, AND SUMMARY
         // ==========================================
 
@@ -520,9 +515,8 @@ initResumeEditor({
                     ${esc(data.jobtitle)}
                 </div>
 
-                ${
-                    data.summary
-                        ? `<div style="
+                ${data.summary
+                ? `<div style="
                             font-size:${fontSize + 1}px;
                             line-height:1.45;
                             max-height: 130px;
@@ -530,8 +524,8 @@ initResumeEditor({
                         ">
                             ${esc(data.summary)}
                         </div>`
-                        : ''
-                }
+                : ''
+            }
             </div>
         `;
 
